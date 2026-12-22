@@ -261,6 +261,9 @@ footer.aba{overflow:hidden;padding-top:60px}
 .grito-letra2{max-width:680px;border-left:8px solid var(--vermelho);padding:4px 0 4px 24px}
 .grito-verso{margin:0 0 26px;font-family:var(--titulo);font-weight:400;text-transform:uppercase;font-size:clamp(28px,4.6vw,48px);line-height:1.06;letter-spacing:.4px;color:#fff;text-shadow:0 3px 14px rgba(0,0,0,.6)}
 .grito-sempre{font-size:clamp(40px,7vw,76px)!important;margin:8px 0 0!important;color:var(--vivo)!important;text-shadow:0 2px 0 #921217,0 3px 14px rgba(0,0,0,.6)!important}
+.grito h2 span{color:var(--amarelo);text-shadow:0 1px 0 #d9a400,0 2px 0 #c49300,0 3px 0 #a87e00,0 4px 0 #8c6900}
+.grito-sempre .gs-az{color:#4C86FF;text-shadow:0 2px 0 #1F3F9E,0 3px 14px rgba(0,0,0,.6)}
+.grito-sempre .gs-vm{color:var(--vivo);text-shadow:0 2px 0 #921217,0 3px 14px rgba(0,0,0,.6)}
 .grito-verso:nth-child(4){transition-delay:.36s}
 .grito-verso:nth-child(2){transition-delay:.12s}.grito-verso:nth-child(3){transition-delay:.24s}
 .grito-fim{position:relative;margin-top:8px;padding:0 24px 72px!important;background:none;text-align:center;font-family:var(--titulo);text-transform:uppercase;line-height:.9;overflow:hidden}
