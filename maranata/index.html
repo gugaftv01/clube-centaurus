@@ -6,7 +6,13 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Maranata · Clube Centaurus</title>
 <meta name="theme-color" content="#060F2B">
-<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Maranata">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../style.css">
 <style>
@@ -82,5 +88,9 @@ a.adm-bt{display:inline-flex;align-items:center;text-decoration:none}
   </div>
 </main>
 <script type="module" src="maranata.js"></script>
+<script>
+// usa o mesmo guardador do site, para o Maranata abrir mesmo com internet fraca e poder ser instalado
+if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
+</script>
 </body>
 </html>
