@@ -233,9 +233,14 @@
 </div>
 
 <div id="aviso" role="dialog" aria-modal="true" aria-labelledby="aviso-t">
-  <h3 id="aviso-t">Em breve</h3>
-  <p>O Portal do Membro está sendo preparado.</p>
-  <button type="button" id="fechar">Voltar</button>
+  <div class="portal-caixa">
+    <div class="portal-topo">
+      <h3 id="aviso-t">Portal do Membro</h3>
+      <button type="button" id="fechar" aria-label="Fechar o Portal do Membro">Voltar</button>
+    </div>
+    <p class="portal-sub">Escolha a sua unidade para ver os membros.</p>
+    <ul class="unidades" id="unidades"></ul>
+  </div>
 </div>
 
 <script src="script.js" defer></script>

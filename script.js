@@ -304,9 +304,41 @@
   ioSec.observe($('.about')); ioSec.observe($('.about2'));
 
   // ===== Portal do Membro =====
+  // ===== Portal do Membro: unidades =====
+  // Para colocar o ícone de uma unidade, troque icone: '' pelo nome do arquivo (ex.: 'unidade-delta.webp').
+  // Para colocar os membros, escreva os nomes em membros: ['Nome 1', 'Nome 2'].
+  // Membros: só o primeiro nome de cada um (decisão do Victor, site público).
+  const UNIDADES = [
+    { nome: 'Delta', simbolo: 'Δ', icone: '', membros: [] },
+    { nome: 'Zeta',  simbolo: 'Ζ', icone: '', membros: [] },
+    { nome: 'Gama',  simbolo: 'Γ', icone: '', membros: [] },
+    { nome: 'Beta',  simbolo: 'Β', icone: '', membros: [] },
+    { nome: 'Sigma', simbolo: 'Σ', icone: '', membros: [] },
+    { nome: 'Alfa',  simbolo: 'Α', icone: '', membros: [] }
+  ];
+  const listaUnidades = $('#unidades');
+  const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  listaUnidades.innerHTML = UNIDADES.map((u, i) => `
+    <li>
+      <button type="button" class="unidade-btn" aria-expanded="false" aria-controls="membros-${i}">
+        <span class="unidade-ico" aria-hidden="true">${u.icone ? `<img src="${esc(u.icone)}" alt="" width="64" height="64" loading="lazy">` : u.simbolo}</span>
+        <span class="unidade-nome">${esc(u.nome)}</span>
+        <span class="unidade-seta" aria-hidden="true">›</span>
+      </button>
+      <div class="membros" id="membros-${i}" hidden>
+        ${u.membros.length ? `<ul>${u.membros.map(m => `<li>${esc(m)}</li>`).join('')}</ul>` : '<p class="vazio">Em breve, os membros da unidade ' + esc(u.nome) + ' vão aparecer aqui.</p>'}
+      </div>
+    </li>`).join('');
+  listaUnidades.addEventListener('click', e => {
+    const b = e.target.closest('.unidade-btn');
+    if (!b) return;
+    const aberto = b.getAttribute('aria-expanded') === 'true';
+    b.setAttribute('aria-expanded', String(!aberto));
+    document.getElementById(b.getAttribute('aria-controls')).hidden = aberto;
+  });
   const aviso = $('#aviso');
-  $('#portal').addEventListener('click', () => { aviso.classList.add('ativo'); $('#fechar').focus(); });
-  const fechar = () => { if (aviso.classList.contains('ativo')) { aviso.classList.remove('ativo'); $('#portal').focus(); } };
+  $('#portal').addEventListener('click', () => { aviso.classList.add('ativo'); document.body.style.overflow = 'hidden'; $('#fechar').focus(); });
+  const fechar = () => { if (aviso.classList.contains('ativo')) { aviso.classList.remove('ativo'); document.body.style.overflow = ''; $('#portal').focus(); } };
   $('#fechar').addEventListener('click', fechar);
   addEventListener('keydown', e => { if (e.key === 'Escape') fechar(); });
 }
