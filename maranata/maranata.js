@@ -192,13 +192,25 @@ function prepararSenha(user, fs, db) {
     caixa.innerHTML = `<form class="adm-senha" novalidate>
       <h3 style="margin:14px 0 6px">${modo === 'entrar' ? 'Digite a senha do Site de edição' : modo === 'trocar' ? 'Escolha a nova senha' : 'Crie a senha do Site de edição'}</h3>
       ${criar ? '<p class="adm-dica">Pelo menos 6 caracteres. Ela vai ser pedida sempre que alguém abrir o Site de edição.</p>' : ''}
-      <label class="adm-campo"><span>Senha</span><input type="password" name="s1" autocomplete="${criar ? 'new-password' : 'current-password'}" required minlength="6"></label>
-      ${criar ? '<label class="adm-campo"><span>Repita a senha</span><input type="password" name="s2" autocomplete="new-password" required minlength="6"></label>' : ''}
+      <label class="adm-campo"><span>Senha</span><span class="adm-senha-campo"><input type="password" name="s1" autocomplete="${criar ? 'new-password' : 'current-password'}" required minlength="6"><button type="button" class="adm-olho" aria-label="Mostrar senha" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 5C6.5 5 2.7 9.4 1.6 12c1.1 2.6 4.9 7 10.4 7s9.3-4.4 10.4-7C21.3 9.4 17.5 5 12 5zm0 11.5A4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 0 1 0 9zm0-2.3a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4z" fill="currentColor"/></svg></button></span></label>
+      ${criar ? '<label class="adm-campo"><span>Repita a senha</span><span class="adm-senha-campo"><input type="password" name="s2" autocomplete="new-password" required minlength="6"><button type="button" class="adm-olho" aria-label="Mostrar senha" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 5C6.5 5 2.7 9.4 1.6 12c1.1 2.6 4.9 7 10.4 7s9.3-4.4 10.4-7C21.3 9.4 17.5 5 12 5zm0 11.5A4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 0 1 0 9zm0-2.3a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4z" fill="currentColor"/></svg></button></span></label><p class="erro adm-igual" aria-live="polite"></p>' : ''}
       <p class="erro" aria-live="polite"></p>
       <div class="adm-quem"><button class="adm-bt" type="submit">${criar ? 'Salvar senha' : 'Entrar'}</button><button type="button" class="adm-bt sec" data-cancelar>Cancelar</button></div>
     </form>`;
     const f = caixa.querySelector('form'), erro = f.querySelector('.erro');
     f.querySelector('[data-cancelar]').addEventListener('click', () => { caixa.hidden = true; caixa.innerHTML = ''; });
+    // olhinho: mostra ou esconde o que foi digitado
+    f.querySelectorAll('.adm-olho').forEach(b => b.addEventListener('click', ev => {
+      ev.preventDefault();
+      const inp = b.previousElementSibling, ver = inp.type === 'password';
+      inp.type = ver ? 'text' : 'password';
+      b.setAttribute('aria-pressed', String(ver));
+      b.setAttribute('aria-label', ver ? 'Esconder senha' : 'Mostrar senha');
+    }));
+    // avisa na hora se as duas senhas não estão iguais
+    const aviso = f.querySelector('.adm-igual');
+    const conferirIguais = () => { if (aviso) aviso.textContent = f.s2.value && f.s1.value !== f.s2.value ? 'As senhas não estão iguais.' : ''; };
+    if (aviso) { f.s1.addEventListener('input', conferirIguais); f.s2.addEventListener('input', conferirIguais); }
     f.s1.focus();
     f.addEventListener('submit', async ev => {
       ev.preventDefault();
@@ -207,7 +219,7 @@ function prepararSenha(user, fs, db) {
       try {
         if (criar) {
           if (s1.length < 6) { erro.textContent = 'A senha precisa ter pelo menos 6 caracteres.'; return; }
-          if (s1 !== f.s2.value) { erro.textContent = 'As duas senhas não são iguais.'; return; }
+          if (s1 !== f.s2.value) { erro.textContent = 'As senhas não estão iguais.'; return; }
           const r = await resumir(s1);
           await fs.setDoc(docSenha, { ...r, atualizadoEm: fs.serverTimestamp() });
           salvo = r;
