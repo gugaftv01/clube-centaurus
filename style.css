@@ -386,6 +386,7 @@ a:focus-visible{outline:3px solid var(--amarelo);outline-offset:2px}
 .ag-mes{margin:0;font-family:var(--titulo);font-weight:400;text-transform:uppercase;font-size:clamp(24px,4.5vw,36px);color:var(--azul);text-align:center}
 .ag-mes{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
 .ag-escudo{width:clamp(30px,6vw,44px);height:auto;flex:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+.ag-emblema{width:auto;height:clamp(32px,6.4vw,46px);margin-left:-4px}
 .ag-nav{width:48px;height:48px;border-radius:50%;border:0;background:var(--vermelho);color:#fff;font:700 26px/1 system-ui,sans-serif;cursor:pointer}
 .ag-nav:focus-visible,.ag-dia:focus-visible{outline:3px solid var(--amarelo);outline-offset:2px}
 .ag-grade{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
