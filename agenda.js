@@ -5,6 +5,7 @@ import { firebaseConfig } from './firebase-config.js';
 
 export const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
 
+const ESCUDO = new URL('escudo-480.webp', import.meta.url).href;
 export const TIPOS = {
   // cada ícone: um círculo na cor do tipo com o desenho branco por cima
   reuniao: { nome: 'Reunião', curto: 'Reunião', cor: '#2A57DA', g: '<circle cx="9" cy="9" r="2.6"/><circle cx="15.4" cy="9.6" r="2.2"/><path d="M4.6 17.4c0-2.8 2-4.6 4.4-4.6s4.4 1.8 4.4 4.6z"/><path d="M14.2 17.4c0-1.4-.4-2.6-1.1-3.5.6-.6 1.4-.9 2.3-.9 2 0 3.6 1.6 3.6 4.4z"/>' },
@@ -71,7 +72,7 @@ export function montar(el, opcoes = {}) {
   const doDia = k => eventos.filter(e => e.data === k);
 
   const desenhar = () => {
-    $('.ag-mes').textContent = `${MESES[mes]} de ${ano}`;
+    $('.ag-mes').innerHTML = `<span>${MESES[mes]} de ${ano}</span><img class="ag-escudo" src="${ESCUDO}" alt="" width="40" height="40" decoding="async">`;
     const primeiro = new Date(ano, mes, 1).getDay();
     const total = new Date(ano, mes + 1, 0).getDate();
     const hojeK = chave(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());

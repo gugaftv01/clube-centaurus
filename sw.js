@@ -1,6 +1,6 @@
 // Clube Centaurus: guarda o site no aparelho para abrir rápido, até com internet fraca.
 // Troque o número da versão quando quiser forçar todo mundo a baixar tudo de novo.
-const VERSAO = 'centaurus-v1';
+const VERSAO = 'centaurus-v2';
 const BASE = ['./', 'index.html', 'style.css', 'script.js', 'escudo-480.webp', 'icon-192.png', 'manifest.webmanifest'];
 
 self.addEventListener('install', e => {
@@ -34,8 +34,8 @@ self.addEventListener('fetch', e => {
   // Página, estilo e código: tenta a internet primeiro (pra ver as novidades), senão usa o guardado
   if (req.mode === 'navigate' || /\.(css|js|webmanifest)$/.test(url.pathname) || url.pathname.endsWith('/')) {
     e.respondWith(
-      fetch(req).then(res => guardar(req, res))
-        .catch(() => caches.match(req).then(r => r || caches.match('index.html')))
+      fetch(req, { cache: 'no-cache' }).then(res => guardar(req, res))
+        .catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || caches.match('index.html')))
     );
     return;
   }
