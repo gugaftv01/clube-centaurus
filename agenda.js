@@ -7,11 +7,11 @@ export const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
 
 export const TIPOS = {
   // cada ícone: um círculo na cor do tipo com o desenho branco por cima
-  reuniao: { nome: 'Reunião', cor: '#2A57DA', g: '<circle cx="9" cy="9" r="2.6"/><circle cx="15.4" cy="9.6" r="2.2"/><path d="M4.6 17.4c0-2.8 2-4.6 4.4-4.6s4.4 1.8 4.4 4.6z"/><path d="M14.2 17.4c0-1.4-.4-2.6-1.1-3.5.6-.6 1.4-.9 2.3-.9 2 0 3.6 1.6 3.6 4.4z"/>' },
-  'sem-reuniao': { nome: 'Sem reunião', cor: '#D21E26', g: '<rect x="5.5" y="6.6" width="13" height="11.4" rx="2" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M5.5 9.6h13" stroke="#fff" stroke-width="1.8"/><path d="M8.6 5.2v2.6M15.4 5.2v2.6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><path d="M9.8 12l4.4 4.2M14.2 12l-4.4 4.2" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/>' },
-  acampamento: { nome: 'Acampamento ou Campori', cor: '#1E7A3C', g: '<path d="M12 6.4l-6.8 11.2h13.6z"/><path d="M12 11.2l-2.3 6.4h4.6z" fill="#1E7A3C"/><path d="M12 6.4V4.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M12 4.2l3 1-3 1z"/>' },
-  atividade: { nome: 'Atividade', cor: '#7A3FB0', g: '<path d="M12 4.6l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z"/>' },
-  alerta: { nome: 'Aviso', cor: '#F4C64B', escuro: true, g: '<path d="M12 5.2l7.4 12.8H4.6z" fill="#3A2A00"/><path d="M12 10v3.8" stroke="#F4C64B" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="16.2" r="1.05" fill="#F4C64B"/>' }
+  reuniao: { nome: 'Reunião', curto: 'Reunião', cor: '#2A57DA', g: '<circle cx="9" cy="9" r="2.6"/><circle cx="15.4" cy="9.6" r="2.2"/><path d="M4.6 17.4c0-2.8 2-4.6 4.4-4.6s4.4 1.8 4.4 4.6z"/><path d="M14.2 17.4c0-1.4-.4-2.6-1.1-3.5.6-.6 1.4-.9 2.3-.9 2 0 3.6 1.6 3.6 4.4z"/>' },
+  'sem-reuniao': { nome: 'Sem reunião', curto: 'Sem reunião', cor: '#D21E26', g: '<rect x="5.5" y="6.6" width="13" height="11.4" rx="2" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M5.5 9.6h13" stroke="#fff" stroke-width="1.8"/><path d="M8.6 5.2v2.6M15.4 5.2v2.6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><path d="M9.8 12l4.4 4.2M14.2 12l-4.4 4.2" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/>' },
+  acampamento: { nome: 'Acampamento ou Campori', curto: 'Acampamento', cor: '#1E7A3C', g: '<path d="M12 6.4l-6.8 11.2h13.6z"/><path d="M12 11.2l-2.3 6.4h4.6z" fill="#1E7A3C"/><path d="M12 6.4V4.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M12 4.2l3 1-3 1z"/>' },
+  atividade: { nome: 'Atividade', curto: 'Atividade', cor: '#7A3FB0', g: '<path d="M12 4.6l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z"/>' },
+  alerta: { nome: 'Aviso', curto: 'Aviso', cor: '#F4C64B', escuro: true, g: '<path d="M12 5.2l7.4 12.8H4.6z" fill="#3A2A00"/><path d="M12 10v3.8" stroke="#F4C64B" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="16.2" r="1.05" fill="#F4C64B"/>' }
 };
 
 const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
@@ -65,7 +65,7 @@ export function montar(el, opcoes = {}) {
     <div class="ag-grade" role="grid"></div>
     <p class="ag-aviso" hidden></p>
     <div class="ag-detalhe" hidden></div>
-    <ul class="ag-legenda">${Object.entries(TIPOS).map(([k, t]) => `<li>${icone(k)}<span>${t.nome}</span></li>`).join('')}</ul>`;
+    <ul class="ag-legenda">${Object.entries(TIPOS).map(([k, t]) => `<li>${icone(k, 'ag-ico ag-ico-g')}<span>${t.nome}</span></li>`).join('')}</ul>`;
   const $ = s => el.querySelector(s);
 
   const doDia = k => eventos.filter(e => e.data === k);
@@ -82,7 +82,7 @@ export function montar(el, opcoes = {}) {
       const rotulo = `${d} de ${MESES[mes]}` + (evs.length ? `: ${evs.map(e => (TIPOS[e.tipo] || TIPOS.atividade).nome + (e.titulo ? ', ' + e.titulo : '')).join('; ')}` : '');
       html += `<button type="button" role="gridcell" class="ag-dia${k === hojeK ? ' hoje' : ''}${k === diaSel ? ' sel' : ''}${evs.length ? ' tem' : ''}" data-dia="${k}" aria-label="${esc(rotulo)}">
         <span class="ag-num">${d}</span>
-        <span class="ag-evs">${evs.slice(0, 3).map(e => `<span class="ag-ev">${icone(e.tipo)}<span class="ag-ev-t">${esc(e.titulo || (TIPOS[e.tipo] || TIPOS.atividade).nome)}</span></span>`).join('')}${evs.length > 3 ? `<span class="ag-mais">+${evs.length - 3}</span>` : ''}</span>
+        <span class="ag-evs">${evs.slice(0, 3).map(e => `<span class="ag-ev">${icone(e.tipo)}<span class="ag-ev-t">${esc((TIPOS[e.tipo] || TIPOS.atividade).curto)}</span></span>`).join('')}${evs.length > 3 ? `<span class="ag-mais">+${evs.length - 3}</span>` : ''}</span>
       </button>`;
     }
     $('.ag-grade').innerHTML = html;
@@ -107,9 +107,9 @@ export function montar(el, opcoes = {}) {
       ${edita() ? `
       <form class="ag-form">
         <p class="ag-det-tit">Marcar neste dia</p>
-        <label>Tipo
-          <select name="tipo">${Object.entries(TIPOS).map(([k, t]) => `<option value="${k}">${t.nome}</option>`).join('')}</select>
-        </label>
+        <fieldset class="ag-tipos"><legend>Tipo</legend>
+          ${Object.entries(TIPOS).map(([k, t], i) => `<label class="ag-tipo"><input type="radio" name="tipo" value="${k}"${i === 0 ? ' checked' : ''}>${icone(k, 'ag-ico ag-ico-g')}<span>${t.nome}</span></label>`).join('')}
+        </fieldset>
         <label>O que vai ter
           <input name="titulo" maxlength="120" placeholder="Ex.: Reunião às 19h na igreja" autocomplete="off">
         </label>
@@ -157,7 +157,7 @@ export function montar(el, opcoes = {}) {
     const titulo = f.querySelector('[name=titulo]').value.trim().slice(0, 120);
     bt.disabled = true; msg.textContent = 'Salvando...';
     try {
-      await api.salvar({ data: diaSel, tipo: f.querySelector('[name=tipo]').value, titulo });
+      await api.salvar({ data: diaSel, tipo: (f.querySelector('[name=tipo]:checked') || {}).value || 'atividade', titulo });
       delete cache[`${ano}-${mes}`];
       await carregar();
     } catch (err) {
