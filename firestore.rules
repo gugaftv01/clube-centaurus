@@ -15,7 +15,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['data', 'tipo', 'titulo', 'atualizadoEm'])
         && request.resource.data.data is string
         && request.resource.data.data.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
-        && request.resource.data.tipo in ['reuniao', 'sem-reuniao', 'acampamento', 'atividade', 'alerta']
+        && request.resource.data.tipo in ['reuniao', 'sem-reuniao', 'acampamento', 'atividade', 'alerta', 'fanfarra']
         && request.resource.data.titulo is string
         && request.resource.data.titulo.size() <= 120;
       allow delete: if podeEditar();
