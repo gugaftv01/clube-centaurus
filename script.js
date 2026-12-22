@@ -349,9 +349,10 @@
         <span class="unidade-seta" aria-hidden="true">›</span>
       </button>
       <div class="membros" id="membros-${u.i}" hidden>
+        <p class="membros-tit">Ranking da unidade ${esc(u.nome)}</p>
         ${u.membros.length
-          ? `<ul>${[...u.membros].sort(porPontos).map(m => `<li><span>${esc(m.nome)}</span><b>${pts(m.pontos)} pts</b></li>`).join('')}</ul>`
-          : '<p class="vazio">Em breve, os membros da unidade ' + esc(u.nome) + ' vão aparecer aqui.</p>'}
+          ? `<ol>${[...u.membros].sort(porPontos).map((m, j) => `<li><span class="mpos">${j + 1}º</span><span class="mnome">${esc(m.nome)}</span><b>${pts(m.pontos)} pts</b></li>`).join('')}</ol>`
+          : '<p class="vazio">Em breve, os desbravadores da unidade ' + esc(u.nome) + ' e os pontos de cada um vão aparecer aqui.</p>'}
       </div>
     </li>`).join('');
   listaUnidades.addEventListener('click', e => {
@@ -365,9 +366,12 @@
   const todos = UNIDADES.flatMap(u => u.membros.map(m => ({ ...m, unidade: u.nome }))).sort(porPontos).slice(0, 10);
   $('#top10').innerHTML = Array.from({ length: 10 }, (_, k) => {
     const m = todos[k];
+    const medalha = ['ouro', 'prata', 'bronze'][k];
+    const cls = [medalha ? 'podio ' + medalha : '', m ? '' : 'vago'].join(' ').trim();
+    const selo = medalha ? `<span class="selo">${k + 1}º lugar · premiado</span>` : '';
     return m
-      ? `<li><span class="pos">${k + 1}</span><span class="nome">${esc(m.nome)}<span class="uni">${esc(m.unidade)}</span></span><span class="pts">${pts(m.pontos)}</span></li>`
-      : `<li class="vago"><span class="pos">${k + 1}</span><span class="nome">Em breve</span><span class="pts">–</span></li>`;
+      ? `<li class="${cls}"><span class="pos">${k + 1}</span><span class="nome">${selo}${esc(m.nome)}<span class="uni">${esc(m.unidade)}</span></span><span class="pts">${pts(m.pontos)}</span></li>`
+      : `<li class="${cls}"><span class="pos">${k + 1}</span><span class="nome">${selo}Em breve</span><span class="pts">–</span></li>`;
   }).join('');
   // abas do ranking
   const rkAbas = [$('#rk-aba-uni'), $('#rk-aba-mem')];
