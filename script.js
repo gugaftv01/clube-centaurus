@@ -33,6 +33,7 @@
 
   // ===== Quem somos: palavras se juntam =====
   const junta = $('.junta');
+  const escJunta = $('.junta-escudo');
   const w1 = $('.w1'), w2 = $('.w2');
   const l1 = montar(w1), l2 = montar(w2);
   const todas = [...l1, ...l2];
@@ -40,11 +41,16 @@
 
   const desenharTitulo = () => {
     const p = progresso;
-    const e = 1 - Math.pow(1 - Math.min(p / 0.75, 1), 3);
+    // 1º o escudo vai para o fundo e some; depois QUEM e SOMOS chegam
+    const pe = Math.min(1, p / 0.32);
+    escJunta.style.transform = `translate(-50%,-50%) scale(${1 - 0.8 * pe})`;
+    escJunta.style.opacity = 1 - pe;
+    const pw = Math.min(1, Math.max(0, (p - 0.28) / 0.55));
+    const e = 1 - Math.pow(1 - pw, 3);
     const dist = (1 - e);
     w1.style.transform = `translateY(${-dist * 70}vh) rotateX(${-dist * 70}deg) translateZ(${-dist * 300}px)`;
     w2.style.transform = `translateY(${dist * 70}vh) rotateX(${dist * 70}deg) translateZ(${-dist * 300}px)`;
-    w1.style.opacity = w2.style.opacity = Math.min(1, 0.15 + p * 2);
+    w1.style.opacity = w2.style.opacity = p < 0.28 ? 0 : Math.min(1, (p - 0.28) * 4);
     todas.forEach((l, i) => {
       l.s.textContent = l.alvo;
     });
