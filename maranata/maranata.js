@@ -57,5 +57,121 @@ async function iniciar() {
     area.hidden = false;
     if (!cal) cal = montar(document.getElementById('agenda-adm'), { api });
     else cal.usar(api);
+    if (!editoresProntos) { editoresProntos = true; prepararTextos(fs, db); prepararPortal(fs, db); }
   });
+}
+
+let editoresProntos = false;
+
+// ===== abas do painel =====
+const abas = [...document.querySelectorAll('.adm-abas [role=tab]')];
+abas.forEach((a, i) => {
+  const abrir = () => abas.forEach(x => {
+    const sel = x === a;
+    x.setAttribute('aria-selected', String(sel));
+    x.tabIndex = sel ? 0 : -1;
+    document.getElementById(x.getAttribute('aria-controls')).hidden = !sel;
+  });
+  a.addEventListener('click', abrir);
+  a.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const n = abas[(i + (e.key === 'ArrowRight' ? 1 : abas.length - 1)) % abas.length];
+    n.click(); n.focus();
+  });
+});
+
+// texto do site (HTML) para o formato do painel: **vermelho**, __azul__, linhas
+const paraTexto = el => {
+  const c = el.cloneNode(true);
+  c.querySelectorAll('br').forEach(b => b.replaceWith('\n'));
+  c.querySelectorAll('strong, b').forEach(b => {
+    const mark = b.classList.contains('hl-vm') ? '**' : '__';
+    b.replaceWith(mark + b.textContent + mark);
+  });
+  return c.textContent.replace(/[ \t]*\n[ \t]*/g, '\n').replace(/[ \t]+/g, ' ').trim();
+};
+
+const msgSalvar = (form, txt, erro) => {
+  const m = form.querySelector('.adm-msg');
+  m.textContent = txt; m.classList.toggle('erro', !!erro);
+};
+
+async function prepararTextos(fs, db) {
+  const form = document.getElementById('f-textos');
+  try {
+    const [html, snap] = await Promise.all([
+      fetch('../index.html', { cache: 'no-store' }).then(r => r.text()),
+      fs.getDoc(fs.doc(db, 'conteudo', 'site'))
+    ]);
+    const salvos = (snap.exists() && snap.data().textos) || {};
+    const pag = new DOMParser().parseFromString(html, 'text/html');
+    const vistos = new Set(), campos = [];
+    pag.querySelectorAll('[data-edit]').forEach(el => {
+      const k = el.dataset.edit;
+      if (vistos.has(k)) return;
+      vistos.add(k);
+      campos.push({ k, rotulo: el.dataset.rotulo || k, numero: el.dataset.tipo === 'numero', padrao: el.dataset.tipo === 'numero' ? (el.dataset.alvo || el.textContent.trim()) : paraTexto(el) });
+    });
+    form.innerHTML = campos.map(c => `
+      <label class="adm-campo"><span>${esc(c.rotulo)}</span>
+        ${c.numero
+          ? `<input type="number" min="0" max="99999" inputmode="numeric" name="${esc(c.k)}" value="${esc(salvos[c.k] ?? c.padrao)}">`
+          : `<textarea name="${esc(c.k)}" maxlength="3000">${esc(salvos[c.k] ?? c.padrao)}</textarea>`}
+      </label>`).join('') + `
+      <div class="adm-salvar"><button type="submit" class="adm-bt">Salvar textos</button><span class="adm-msg" role="status"></span></div>`;
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const textos = {};
+      campos.forEach(c => {
+        const v = String(form.querySelector(`[name="${c.k}"]`).value).trim().slice(0, 3000);
+        if (v && v !== c.padrao) textos[c.k] = v;
+      });
+      msgSalvar(form, 'Salvando...');
+      try {
+        await fs.setDoc(fs.doc(db, 'conteudo', 'site'), { textos, atualizadoEm: fs.serverTimestamp() });
+        msgSalvar(form, 'Pronto, salvo. O site já mostra os textos novos.');
+      } catch (err) { msgSalvar(form, 'Não deu para salvar. Confira se o seu e-mail tem permissão.', true); }
+    });
+  } catch (e) {
+    form.innerHTML = '<p class="erro">Não deu para carregar os textos agora. Recarregue a página.</p>';
+  }
+}
+
+const UNIDADES = ['Delta', 'Zeta', 'Gama', 'Beta', 'Sigma', 'Alfa'];
+const primeiroNome = t => String(t).trim().split(/\s+/)[0].slice(0, 30);
+
+async function prepararPortal(fs, db) {
+  const form = document.getElementById('f-portal');
+  try {
+    const snap = await fs.getDoc(fs.doc(db, 'conteudo', 'portal'));
+    const salvos = (snap.exists() && snap.data().unidades) || [];
+    form.innerHTML = UNIDADES.map((nome, i) => {
+      const u = salvos.find(x => x && x.nome === nome) || {};
+      const lista = (u.membros || []).map(m => `${m.nome}: ${Number(m.pontos) || 0}`).join('\n');
+      return `<div class="adm-campo"><span>Unidade ${esc(nome)}</span>
+        <label>Pontos da unidade <input type="number" min="0" max="999999" inputmode="numeric" name="pts-${i}" value="${Number(u.pontos) || 0}"></label>
+        <label>Desbravadores e pontos (um por linha)<textarea name="mem-${i}" placeholder="Ana: 30&#10;Pedro: 25">${esc(lista)}</textarea></label>
+        <small>Só o primeiro nome aparece no site.</small>
+      </div>`;
+    }).join('') + `
+      <div class="adm-salvar"><button type="submit" class="adm-bt">Salvar portal</button><span class="adm-msg" role="status"></span></div>`;
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const unidades = UNIDADES.map((nome, i) => ({
+        nome,
+        pontos: Math.max(0, parseInt(form.querySelector(`[name="pts-${i}"]`).value, 10) || 0),
+        membros: form.querySelector(`[name="mem-${i}"]`).value.split('\n').map(l => l.trim()).filter(Boolean).slice(0, 80).map(l => {
+          const m = l.match(/^(.*?)[\s:;,-]+(\d+)\s*$/);
+          return { nome: primeiroNome(m ? m[1] : l), pontos: m ? parseInt(m[2], 10) : 0 };
+        }).filter(m => m.nome)
+      }));
+      msgSalvar(form, 'Salvando...');
+      try {
+        await fs.setDoc(fs.doc(db, 'conteudo', 'portal'), { unidades, atualizadoEm: fs.serverTimestamp() });
+        msgSalvar(form, 'Pronto, salvo. O Portal do Membro já mostra os pontos novos.');
+      } catch (err) { msgSalvar(form, 'Não deu para salvar. Confira se o seu e-mail tem permissão.', true); }
+    });
+  } catch (e) {
+    form.innerHTML = '<p class="erro">Não deu para carregar o portal agora. Recarregue a página.</p>';
+  }
 }

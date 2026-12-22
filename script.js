@@ -337,9 +337,10 @@
   const pts = n => `${Number(n) || 0}`;
   const porPontos = (a, b) => (Number(b.pontos) || 0) - (Number(a.pontos) || 0);
   // ranking das unidades, da maior pontuação para a menor (empate mantém a ordem da lista)
-  const ordem = UNIDADES.map((u, i) => ({ ...u, i })).sort((a, b) => porPontos(a, b) || a.i - b.i);
   const listaUnidades = $('#unidades');
-  listaUnidades.innerHTML = ordem.map((u, k) => `
+  const desenharPortal = lista => {
+    const ordem = lista.map((u, i) => ({ ...u, i })).sort((a, b) => porPontos(a, b) || a.i - b.i);
+    listaUnidades.innerHTML = ordem.map((u, k) => `
     <li>
       <button type="button" class="unidade-btn" aria-expanded="false" aria-controls="membros-${u.i}">
         <span class="unidade-pos" aria-label="${k + 1}º lugar">${k + 1}º</span>
@@ -355,6 +356,29 @@
           : '<p class="vazio">Em breve, os desbravadores da unidade ' + esc(u.nome) + ' e os pontos de cada um vão aparecer aqui.</p>'}
       </div>
     </li>`).join('');
+    // ranking dos membros: só os 10 primeiros de todas as unidades
+    const todos = lista.flatMap(u => u.membros.map(m => ({ ...m, unidade: u.nome }))).sort(porPontos).slice(0, 10);
+    $('#top10').innerHTML = Array.from({ length: 10 }, (_, k) => {
+      const m = todos[k];
+      const medalha = ['ouro', 'prata', 'bronze'][k];
+      const cls = [medalha ? 'podio ' + medalha : '', m ? '' : 'vago'].join(' ').trim();
+      const selo = medalha ? `<span class="selo">${k + 1}º lugar · premiado</span>` : '';
+      return m
+        ? `<li class="${cls}"><span class="pos">${k + 1}</span><span class="nome">${selo}${esc(m.nome)}<span class="uni">${esc(m.unidade)}</span></span><span class="pts">${pts(m.pontos)}</span></li>`
+        : `<li class="${cls}"><span class="pos">${k + 1}</span><span class="nome">${selo}Em breve</span><span class="pts">–</span></li>`;
+    }).join('');
+  };
+  desenharPortal(UNIDADES);
+  // o painel Maranata salva pontos e membros no Firebase; conteudo.js chama isto com os dados novos
+  window.centaurusPortal = dados => {
+    if (!Array.isArray(dados)) return;
+    const lista = UNIDADES.map(u => {
+      const d = dados.find(x => x && x.nome === u.nome) || {};
+      const membros = Array.isArray(d.membros) ? d.membros.filter(m => m && m.nome).map(m => ({ nome: String(m.nome).split(/\s+/)[0].slice(0, 30), pontos: Number(m.pontos) || 0 })) : u.membros;
+      return { ...u, pontos: d.pontos != null ? Number(d.pontos) || 0 : u.pontos, membros };
+    });
+    desenharPortal(lista);
+  };
   listaUnidades.addEventListener('click', e => {
     const b = e.target.closest('.unidade-btn');
     if (!b) return;
@@ -362,17 +386,6 @@
     b.setAttribute('aria-expanded', String(!aberto));
     document.getElementById(b.getAttribute('aria-controls')).hidden = aberto;
   });
-  // ranking dos membros: só os 10 primeiros de todas as unidades
-  const todos = UNIDADES.flatMap(u => u.membros.map(m => ({ ...m, unidade: u.nome }))).sort(porPontos).slice(0, 10);
-  $('#top10').innerHTML = Array.from({ length: 10 }, (_, k) => {
-    const m = todos[k];
-    const medalha = ['ouro', 'prata', 'bronze'][k];
-    const cls = [medalha ? 'podio ' + medalha : '', m ? '' : 'vago'].join(' ').trim();
-    const selo = medalha ? `<span class="selo">${k + 1}º lugar · premiado</span>` : '';
-    return m
-      ? `<li class="${cls}"><span class="pos">${k + 1}</span><span class="nome">${selo}${esc(m.nome)}<span class="uni">${esc(m.unidade)}</span></span><span class="pts">${pts(m.pontos)}</span></li>`
-      : `<li class="${cls}"><span class="pos">${k + 1}</span><span class="nome">${selo}Em breve</span><span class="pts">–</span></li>`;
-  }).join('');
   // abas do ranking
   const rkAbas = [$('#rk-aba-uni'), $('#rk-aba-mem')];
   const abrirRk = a => rkAbas.forEach(x => {

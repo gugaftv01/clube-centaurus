@@ -25,6 +25,16 @@ body{min-height:100vh;background:radial-gradient(120% 60% at 50% 0%,#16307F 0%,#
 .adm h2{font-family:var(--titulo);font-weight:400;text-transform:uppercase;font-size:clamp(28px,5vw,44px);margin:0 0 12px;color:#fff}
 .adm-dica{opacity:.85;font-size:15px}
 .erro{color:#ffb4b4}
+.adm-abas{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.adm-abas button{min-height:46px;padding:8px 18px;border-radius:30px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:700 15px system-ui,sans-serif;cursor:pointer}
+.adm-abas button[aria-selected="true"]{background:var(--amarelo);color:var(--azul-noite);border-color:var(--amarelo)}
+.adm-form{display:grid;gap:16px}
+.adm-campo{display:grid;gap:6px;padding:14px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14)}
+.adm-campo span{font-weight:800;font-size:14px;color:var(--amarelo)}
+.adm-campo textarea,.adm-campo input{width:100%;box-sizing:border-box;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:#0A1A45;color:#fff;font:16px/1.5 system-ui,sans-serif;padding:10px 12px}
+.adm-campo textarea{min-height:90px;resize:vertical}
+.adm-campo small{opacity:.7}
+.adm-salvar{position:sticky;bottom:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px;border-radius:16px;background:rgba(6,15,43,.95);border:1px solid rgba(244,198,75,.5)}
 </style>
 </head>
 <body>
@@ -39,11 +49,31 @@ body{min-height:100vh;background:radial-gradient(120% 60% at 50% 0%,#16307F 0%,#
     <p>Carregando...</p>
   </div>
 
-  <section id="area" hidden>
-    <h2>Agenda do clube</h2>
-    <p class="adm-dica">Toque no dia, escolha o tipo, escreva o que vai ter e toque em Salvar. Aparece no site e no Portal do Membro na hora.</p>
-    <div id="agenda-adm"></div>
-  </section>
+  <div id="area" hidden>
+    <div class="adm-abas" role="tablist" aria-label="O que editar">
+      <button type="button" role="tab" aria-selected="true" aria-controls="p-agenda" id="t-agenda">Agenda</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="p-textos" id="t-textos" tabindex="-1">Textos do site</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="p-portal" id="t-portal" tabindex="-1">Portal do Membro</button>
+    </div>
+
+    <section id="p-agenda" role="tabpanel" aria-labelledby="t-agenda">
+      <h2>Agenda do clube</h2>
+      <p class="adm-dica">Toque no dia, escolha o tipo, escreva o que vai ter e toque em Salvar. Aparece no site e no Portal do Membro na hora.</p>
+      <div id="agenda-adm"></div>
+    </section>
+
+    <section id="p-textos" role="tabpanel" aria-labelledby="t-textos" hidden>
+      <h2>Textos do site</h2>
+      <p class="adm-dica">Mude o que quiser e toque em Salvar textos. Para destacar em vermelho, escreva entre dois asteriscos: **Centaurus**. Para azul, entre dois sublinhados: __amar a Deus__. Deixar um campo vazio volta ao texto original.</p>
+      <form id="f-textos" class="adm-form"><p>Carregando...</p></form>
+    </section>
+
+    <section id="p-portal" role="tabpanel" aria-labelledby="t-portal" hidden>
+      <h2>Portal do Membro</h2>
+      <p class="adm-dica">Coloque os pontos de cada unidade e os desbravadores dela, um por linha, assim: Ana: 30. Só o primeiro nome aparece no site.</p>
+      <form id="f-portal" class="adm-form"><p>Carregando...</p></form>
+    </section>
+  </div>
 </main>
 <script type="module" src="maranata.js"></script>
 </body>
