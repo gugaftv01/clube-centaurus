@@ -12,7 +12,7 @@
   // ===== céu de estrelas em 3 camadas =====
   const ceu = $('#ceu');
   const camadas = [0.15, 0.35, 0.6];
-  ceu.innerHTML = Array.from({ length: innerWidth < 600 ? 24 : 42 }, (_, i) => {
+  ceu.innerHTML = Array.from({ length: innerWidth < 600 ? 24 : 30 }, (_, i) => {
     const d = i % 3;
     const s = [4, 7, 11][d];
     return `<i data-d="${d}" style="left:${Math.random() * 100}%;top:${Math.random() * 100}%;--s:${s}px;--o:${[0.35, 0.6, 0.9][d]}"></i>`;
@@ -183,12 +183,13 @@
     const agendar = () => { if (!pedido) { pedido = true; requestAnimationFrame(quadro); } };
     addEventListener('scroll', agendar, { passive: true });
     addEventListener('resize', agendar);
+    let pedidoHero = false;
     addEventListener('pointermove', e => {
-      if (e.pointerType !== 'mouse') return;
+      if (e.pointerType !== 'mouse' || scrollY > innerHeight) return;
       mx = e.clientX / innerWidth - 0.5;
       my = e.clientY / innerHeight - 0.5;
-      agendar();
-    });
+      if (!pedidoHero) { pedidoHero = true; requestAnimationFrame(() => { pedidoHero = false; moverHero(); }); }
+    }, { passive: true });
     quadro();
 
     // entrada dos blocos ao rolar
