@@ -25,6 +25,7 @@ body{min-height:100vh;background:radial-gradient(120% 60% at 50% 0%,#16307F 0%,#
 .adm h2{font-family:var(--titulo);font-weight:400;text-transform:uppercase;font-size:clamp(28px,5vw,44px);margin:0 0 12px;color:#fff}
 .adm-dica{opacity:.85;font-size:15px}
 .erro{color:#ffb4b4}
+a.adm-bt{display:inline-flex;align-items:center;text-decoration:none}
 .adm-abas{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
 .adm-abas button{min-height:46px;padding:8px 18px;border-radius:30px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:700 15px system-ui,sans-serif;cursor:pointer}
 .adm-abas button[aria-selected="true"]{background:var(--amarelo);color:var(--azul-noite);border-color:var(--amarelo)}
@@ -52,7 +53,7 @@ body{min-height:100vh;background:radial-gradient(120% 60% at 50% 0%,#16307F 0%,#
   <div id="area" hidden>
     <div class="adm-abas" role="tablist" aria-label="O que editar">
       <button type="button" role="tab" aria-selected="true" aria-controls="p-agenda" id="t-agenda">Agenda</button>
-      <button type="button" role="tab" aria-selected="false" aria-controls="p-textos" id="t-textos" tabindex="-1">Textos do site</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="p-textos" id="t-textos" tabindex="-1">Site de edição</button>
       <button type="button" role="tab" aria-selected="false" aria-controls="p-portal" id="t-portal" tabindex="-1">Portal do Membro</button>
     </div>
 
@@ -63,15 +64,15 @@ body{min-height:100vh;background:radial-gradient(120% 60% at 50% 0%,#16307F 0%,#
     </section>
 
     <section id="p-textos" role="tabpanel" aria-labelledby="t-textos" hidden>
-      <h2>Textos do site</h2>
-      <p class="adm-dica">Mude o que quiser e toque em Salvar textos. Para destacar em vermelho, escreva entre dois asteriscos: **Centaurus**. Para azul, entre dois sublinhados: __amar a Deus__. Deixar um campo vazio volta ao texto original.</p>
-      <form id="f-textos" class="adm-form"><p>Carregando...</p></form>
+      <h2>Site de edição</h2>
+      <p class="adm-dica">Abre o próprio site do clube no modo de edição. Os textos ficam com um contorno amarelo: toque e escreva. Para colorir, escolha um pedaço do texto e toque em Vermelho ou Azul na barra de baixo. No fim, toque em Salvar tudo. As fotos continuam as mesmas.</p>
+      <a class="adm-bt" href="../?editar=1">Abrir o site para editar</a>
     </section>
 
     <section id="p-portal" role="tabpanel" aria-labelledby="t-portal" hidden>
       <h2>Portal do Membro</h2>
-      <p class="adm-dica">Coloque os pontos de cada unidade e os desbravadores dela, um por linha, assim: Ana: 30. Só o primeiro nome aparece no site.</p>
-      <form id="f-portal" class="adm-form"><p>Carregando...</p></form>
+      <p class="adm-dica">Abre o próprio Portal do Membro no modo de edição. Em cada unidade você muda os pontos, coloca ou tira desbravadores e os pontos de cada um. O ranking das unidades e o top 10 se arrumam sozinhos. Só o primeiro nome aparece. No fim, toque em Salvar tudo.</p>
+      <a class="adm-bt" href="../?editar=portal#portal">Abrir o Portal do Membro para editar</a>
     </section>
   </div>
 </main>

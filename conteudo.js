@@ -22,8 +22,9 @@ const valor = v => {
   return null;
 };
 
-const aplicarTextos = textos => {
+export const aplicarTextos = (textos, forcar) => {
   if (!textos || typeof textos !== 'object') return;
+  if (document.documentElement.dataset.editando && !forcar) return;
   document.querySelectorAll('[data-edit]').forEach(el => {
     const t = textos[el.dataset.edit];
     if (typeof t !== 'string' || !t.trim()) return;
@@ -66,3 +67,6 @@ if (firebaseConfig) {
   // busca depois que a página já apareceu, para não atrasar a abertura
   if ('requestIdleCallback' in window) requestIdleCallback(buscar, { timeout: 2500 }); else setTimeout(buscar, 600);
 }
+
+// Site de edição: aberto pelo painel Maranata com ?editar=1 (ou ?editar=portal)
+if (new URLSearchParams(location.search).has('editar')) import('./editor.js').catch(() => {});

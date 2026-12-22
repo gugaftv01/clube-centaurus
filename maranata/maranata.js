@@ -57,7 +57,6 @@ async function iniciar() {
     area.hidden = false;
     if (!cal) cal = montar(document.getElementById('agenda-adm'), { api });
     else cal.usar(api);
-    if (!editoresProntos) { editoresProntos = true; prepararTextos(fs, db); prepararPortal(fs, db); }
   });
 }
 

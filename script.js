@@ -242,6 +242,7 @@
   // ===== Painel dos membros: números contam ao chegar =====
   const nums = [...document.querySelectorAll('.num[data-alvo]')];
   const contar = el => {
+    if (document.documentElement.dataset.editando) { el.textContent = el.dataset.alvo; return; }
     const alvo = +el.dataset.alvo, t0 = performance.now(), dur = 1600;
     const passo = t => {
       const p = Math.min(1, (t - t0) / dur);
@@ -254,7 +255,7 @@
     nums.forEach(n => { n.textContent = '0'; });
     const ioNum = new IntersectionObserver(es => es.forEach(en => {
       if (en.isIntersecting) contar(en.target);
-      else en.target.textContent = '0';
+      else if (!document.documentElement.dataset.editando) en.target.textContent = '0';
     }), { threshold: 0.3 });
     nums.forEach(n => ioNum.observe(n));
   }
@@ -338,7 +339,24 @@
   const porPontos = (a, b) => (Number(b.pontos) || 0) - (Number(a.pontos) || 0);
   // ranking das unidades, da maior pontuação para a menor (empate mantém a ordem da lista)
   const listaUnidades = $('#unidades');
+  let portalAtual = UNIDADES;
+  let editandoPortal = false;
+  const desenharTop10 = lista => {
+    // ranking dos membros: só os 10 primeiros de todas as unidades
+    const todos = lista.flatMap(u => u.membros.map(m => ({ ...m, unidade: u.nome }))).sort(porPontos).slice(0, 10);
+    $('#top10').innerHTML = Array.from({ length: 10 }, (_, k) => {
+      const m = todos[k];
+      const medalha = ['ouro', 'prata', 'bronze'][k];
+      const cls = [medalha ? 'podio ' + medalha : '', m ? '' : 'vago'].join(' ').trim();
+      const selo = medalha ? `<span class="selo">${k + 1}º lugar · premiado</span>` : '';
+      return m
+        ? `<li class="${cls}"><span class="pos">${k + 1}</span><span class="nome">${selo}${esc(m.nome)}<span class="uni">${esc(m.unidade)}</span></span><span class="pts">${pts(m.pontos)}</span></li>`
+        : `<li class="${cls}"><span class="pos">${k + 1}</span><span class="nome">${selo}Em breve</span><span class="pts">–</span></li>`;
+    }).join('');
+  };
   const desenharPortal = lista => {
+    portalAtual = lista;
+    if (editandoPortal) { desenharEdicao(); return; }
     const ordem = lista.map((u, i) => ({ ...u, i })).sort((a, b) => porPontos(a, b) || a.i - b.i);
     listaUnidades.innerHTML = ordem.map((u, k) => `
     <li>
@@ -356,36 +374,107 @@
           : '<p class="vazio">Em breve, os desbravadores da unidade ' + esc(u.nome) + ' e os pontos de cada um vão aparecer aqui.</p>'}
       </div>
     </li>`).join('');
-    // ranking dos membros: só os 10 primeiros de todas as unidades
-    const todos = lista.flatMap(u => u.membros.map(m => ({ ...m, unidade: u.nome }))).sort(porPontos).slice(0, 10);
-    $('#top10').innerHTML = Array.from({ length: 10 }, (_, k) => {
-      const m = todos[k];
-      const medalha = ['ouro', 'prata', 'bronze'][k];
-      const cls = [medalha ? 'podio ' + medalha : '', m ? '' : 'vago'].join(' ').trim();
-      const selo = medalha ? `<span class="selo">${k + 1}º lugar · premiado</span>` : '';
-      return m
-        ? `<li class="${cls}"><span class="pos">${k + 1}</span><span class="nome">${selo}${esc(m.nome)}<span class="uni">${esc(m.unidade)}</span></span><span class="pts">${pts(m.pontos)}</span></li>`
-        : `<li class="${cls}"><span class="pos">${k + 1}</span><span class="nome">${selo}Em breve</span><span class="pts">–</span></li>`;
-    }).join('');
+    desenharTop10(lista);
   };
+  // ===== modo de edição do portal (aberto pelo painel Maranata) =====
+  const desenharEdicao = () => {
+    listaUnidades.innerHTML = portalAtual.map((u, i) => `
+    <li class="ed-uni">
+      <div class="unidade-btn ed-cab">
+        <span class="unidade-ico" aria-hidden="true">${u.icone ? `<img src="${esc(u.icone)}" alt="" width="58" height="58">` : u.simbolo}</span>
+        <span class="unidade-nome">${esc(u.nome)}</span>
+        <label class="ed-pts"><small>pontos</small><input type="number" min="0" max="999999" inputmode="numeric" data-u="${i}" data-campo="pontos" value="${Number(u.pontos) || 0}" aria-label="Pontos da unidade ${esc(u.nome)}"></label>
+      </div>
+      <div class="membros">
+        <p class="membros-tit">Desbravadores da unidade ${esc(u.nome)}</p>
+        <ol class="ed-lista">${u.membros.map((m, j) => `
+          <li><input class="ed-nome" data-u="${i}" data-m="${j}" data-campo="nome" value="${esc(m.nome)}" placeholder="Primeiro nome" maxlength="30" aria-label="Nome">
+          <input class="ed-mpts" type="number" min="0" max="999999" inputmode="numeric" data-u="${i}" data-m="${j}" data-campo="pontos" value="${Number(m.pontos) || 0}" aria-label="Pontos de ${esc(m.nome || 'desbravador')}">
+          <button type="button" class="ed-tirar" data-tirar="${i}-${j}" aria-label="Tirar ${esc(m.nome || 'desbravador')}">Tirar</button></li>`).join('')}
+        </ol>
+        <button type="button" class="ed-add" data-add="${i}">+ Adicionar desbravador</button>
+      </div>
+    </li>`).join('');
+    desenharTop10(portalAtual);
+  };
+  const primeiroNome = t => String(t).trim().split(/\s+/)[0].slice(0, 30);
+  listaUnidades.addEventListener('input', e => {
+    const el = e.target;
+    if (!editandoPortal || !el.dataset.campo) return;
+    const u = portalAtual[+el.dataset.u];
+    const alvo = el.dataset.m != null ? u.membros[+el.dataset.m] : u;
+    if (el.dataset.campo === 'pontos') alvo.pontos = Math.max(0, parseInt(el.value, 10) || 0);
+    else alvo.nome = el.value;
+    desenharTop10(portalAtual);
+  });
+  listaUnidades.addEventListener('change', e => {
+    const el = e.target;
+    if (editandoPortal && el.dataset.campo === 'nome') {
+      el.value = primeiroNome(el.value);
+      portalAtual[+el.dataset.u].membros[+el.dataset.m].nome = el.value;
+      desenharTop10(portalAtual);
+    }
+  });
+  listaUnidades.addEventListener('click', e => {
+    if (!editandoPortal) return;
+    const add = e.target.closest('[data-add]');
+    const tirar = e.target.closest('[data-tirar]');
+    if (add) {
+      const i = +add.dataset.add;
+      portalAtual[i].membros.push({ nome: '', pontos: 0 });
+      desenharEdicao();
+      const campos = listaUnidades.querySelectorAll(`.ed-nome[data-u="${i}"]`);
+      if (campos.length) campos[campos.length - 1].focus();
+    } else if (tirar) {
+      const [i, j] = tirar.dataset.tirar.split('-').map(Number);
+      portalAtual[i].membros.splice(j, 1);
+      desenharEdicao();
+    }
+  });
   desenharPortal(UNIDADES);
   // o painel Maranata salva pontos e membros no Firebase; conteudo.js chama isto com os dados novos
-  window.centaurusPortal = dados => {
+  window.centaurusPortal = (dados, forcar) => {
     if (!Array.isArray(dados)) return;
+    if (editandoPortal && !forcar) return;
     const lista = UNIDADES.map(u => {
       const d = dados.find(x => x && x.nome === u.nome) || {};
-      const membros = Array.isArray(d.membros) ? d.membros.filter(m => m && m.nome).map(m => ({ nome: String(m.nome).split(/\s+/)[0].slice(0, 30), pontos: Number(m.pontos) || 0 })) : u.membros;
+      const membros = Array.isArray(d.membros) ? d.membros.filter(m => m && m.nome).map(m => ({ nome: String(m.nome).split(/\s+/)[0].slice(0, 30), pontos: Number(m.pontos) || 0 })) : u.membros.map(m => ({ ...m }));
       return { ...u, pontos: d.pontos != null ? Number(d.pontos) || 0 : u.pontos, membros };
     });
     desenharPortal(lista);
   };
+  window.centaurusPortalEdicao = {
+    ligar() {
+      editandoPortal = true;
+      portalAtual = portalAtual.map(u => ({ ...u, membros: u.membros.map(m => ({ ...m })) }));
+      desenharEdicao();
+    },
+    ler() {
+      return portalAtual.map(u => ({
+        nome: u.nome,
+        pontos: Math.max(0, parseInt(u.pontos, 10) || 0),
+        membros: u.membros.map(m => ({ nome: primeiroNome(m.nome || ''), pontos: Math.max(0, parseInt(m.pontos, 10) || 0) })).filter(m => m.nome).slice(0, 80)
+      }));
+    }
+  };
   listaUnidades.addEventListener('click', e => {
+    if (editandoPortal) return;
     const b = e.target.closest('.unidade-btn');
     if (!b) return;
     const aberto = b.getAttribute('aria-expanded') === 'true';
     b.setAttribute('aria-expanded', String(!aberto));
     document.getElementById(b.getAttribute('aria-controls')).hidden = aberto;
   });
+  // botões do Portal do Membro: Ranking, Agenda, Especialidades
+  const ptBtns = [...document.querySelectorAll('.portal-menu [data-pt]')];
+  ptBtns.forEach(b => b.addEventListener('click', () => {
+    ptBtns.forEach(x => {
+      const sel = x === b;
+      x.setAttribute('aria-pressed', String(sel));
+      document.getElementById(x.dataset.pt).hidden = !sel;
+    });
+    $('#aviso').scrollTop = 0;
+  }));
   // abas do ranking
   const rkAbas = [$('#rk-aba-uni'), $('#rk-aba-mem')];
   const abrirRk = a => rkAbas.forEach(x => {
