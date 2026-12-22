@@ -2,6 +2,7 @@
 // Quem pode salvar é decidido nas regras do Firestore (lista de e-mails), não aqui.
 import { firebaseConfig } from '../firebase-config.js';
 import { montar, SDK } from '../agenda.js';
+import { resumir, confere, liberado, liberar, trancar } from '../senha.js';
 
 const estado = document.getElementById('estado');
 const area = document.getElementById('area');
@@ -46,17 +47,66 @@ async function iniciar() {
 
   au.onAuthStateChanged(auth, async user => {
     if (!user) {
+      trancar();
       area.hidden = true;
       estado.innerHTML = '<p>Entre com a conta Google que tem permissão para editar.</p><button type="button" class="adm-bt" id="entrar">Entrar com Google</button>';
       estado.querySelector('#entrar').addEventListener('click', entrar);
       return;
     }
-    estado.innerHTML = `<div class="adm-quem"><span>Entrou como <b>${esc(user.email || '')}</b></span><button type="button" class="adm-bt sec" id="sair">Sair</button></div>
-      <p class="adm-dica" style="margin-top:10px">Se aparecer "sem permissão" ao salvar, esse e-mail ainda não está na lista de quem pode editar.</p>`;
-    estado.querySelector('#sair').addEventListener('click', () => au.signOut(auth));
-    area.hidden = false;
-    if (!cal) cal = montar(document.getElementById('agenda-adm'), { api });
-    else cal.usar(api);
+    area.hidden = true;
+    const docSenha = fs.doc(db, 'admin', 'senha');
+    const topo = `<div class="adm-quem"><span>Entrou como <b>${esc(user.email || '')}</b></span><button type="button" class="adm-bt sec" id="sair">Sair</button></div>`;
+    const ligarSair = () => estado.querySelector('#sair').addEventListener('click', () => au.signOut(auth));
+    const abrirPainel = () => {
+      liberar(user.uid);
+      estado.innerHTML = topo.replace('id="sair">Sair</button>', 'id="sair">Sair</button><button type="button" class="adm-bt sec" id="trocar">Trocar senha</button>') +
+        '<p class="adm-dica" style="margin-top:10px">Se aparecer "sem permissão" ao salvar, esse e-mail ainda não está na lista de quem pode editar.</p>';
+      ligarSair();
+      estado.querySelector('#trocar').addEventListener('click', () => pedirSenha('trocar'));
+      area.hidden = false;
+      if (!cal) cal = montar(document.getElementById('agenda-adm'), { api });
+      else cal.usar(api);
+    };
+    let salvo;
+    try { const d = await fs.getDoc(docSenha); salvo = d.exists() ? d.data() : null; }
+    catch (e) {
+      estado.innerHTML = topo + '<p class="erro">Esse e-mail não tem permissão para editar. Entre com a conta Google liberada.</p>';
+      ligarSair(); return;
+    }
+    if (salvo && liberado(user.uid)) { abrirPainel(); return; }
+    const pedirSenha = modo => {
+      const criar = modo !== 'entrar';
+      area.hidden = true;
+      estado.innerHTML = topo + `<form class="adm-senha" novalidate>
+        <h2 style="margin:16px 0 6px">${modo === 'entrar' ? 'Digite a senha do painel' : modo === 'trocar' ? 'Escolha a nova senha' : 'Crie a senha do painel'}</h2>
+        ${criar ? '<p class="adm-dica">Pelo menos 6 caracteres. Ela vai ser pedida sempre que alguém entrar no Maranata.</p>' : ''}
+        <label class="adm-campo"><span>Senha</span><input type="password" name="s1" autocomplete="${criar ? 'new-password' : 'current-password'}" required minlength="6"></label>
+        ${criar ? '<label class="adm-campo"><span>Repita a senha</span><input type="password" name="s2" autocomplete="new-password" required minlength="6"></label>' : ''}
+        <p class="erro" aria-live="polite"></p>
+        <div class="adm-quem"><button class="adm-bt" type="submit">${criar ? 'Salvar senha' : 'Entrar'}</button>${modo === 'trocar' ? '<button type="button" class="adm-bt sec" id="cancelar">Cancelar</button>' : ''}</div>
+      </form>`;
+      ligarSair();
+      const f = estado.querySelector('form'), erro = f.querySelector('.erro');
+      if (modo === 'trocar') f.querySelector('#cancelar').addEventListener('click', abrirPainel);
+      f.s1.focus();
+      f.addEventListener('submit', async ev => {
+        ev.preventDefault();
+        const s1 = f.s1.value;
+        const bt = f.querySelector('[type=submit]'); bt.disabled = true; erro.textContent = '';
+        try {
+          if (criar) {
+            if (s1.length < 6) { erro.textContent = 'A senha precisa ter pelo menos 6 caracteres.'; return; }
+            if (s1 !== f.s2.value) { erro.textContent = 'As duas senhas não são iguais.'; return; }
+            const r = await resumir(s1);
+            await fs.setDoc(docSenha, { ...r, atualizadoEm: fs.serverTimestamp() });
+            salvo = r; abrirPainel();
+          } else if (await confere(s1, salvo)) abrirPainel();
+          else { await new Promise(r => setTimeout(r, 1200)); erro.textContent = 'Senha errada. Tente de novo.'; f.s1.value = ''; f.s1.focus(); }
+        } catch (e) { erro.textContent = 'Não deu para salvar a senha. Confira a internet e tente de novo.'; }
+        finally { bt.disabled = false; }
+      });
+    };
+    pedirSenha(salvo ? 'entrar' : 'criar');
   });
 }
 

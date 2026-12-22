@@ -3,6 +3,7 @@
 // Quem pode salvar é decidido nas regras do Firestore, não aqui.
 import { firebaseConfig } from './firebase-config.js';
 import { SDK } from './agenda.js';
+import { liberado } from './senha.js';
 import { aplicarTextos } from './conteudo.js';
 
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -59,6 +60,10 @@ async function iniciar() {
   au.onAuthStateChanged(auth, user => {
     if (!user) {
       barra.innerHTML = '<span class="ed-msg">Para editar, entre primeiro pelo painel Maranata.</span><a class="ed-sal" href="maranata/">Ir para o Maranata</a>';
+      return;
+    }
+    if (!liberado(user.uid)) {
+      barra.innerHTML = '<span class="ed-msg">Para editar, digite a senha no painel Maranata.</span><a class="ed-sal" href="maranata/">Ir para o Maranata</a>';
       return;
     }
     if (!ligado) { ligado = true; ligar(user, fs, db); }

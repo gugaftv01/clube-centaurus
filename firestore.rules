@@ -39,6 +39,16 @@ service cloud.firestore {
         && request.resource.data.unidades.size() <= 10;
     }
 
+    // Senha extra do painel Maranata (só o resumo, nunca a senha)
+    match /admin/senha {
+      allow read: if podeEditar();
+      allow write: if podeEditar()
+        && request.resource.data.keys().hasOnly(['sal', 'hash', 'iter', 'atualizadoEm'])
+        && request.resource.data.sal is string && request.resource.data.sal.size() <= 64
+        && request.resource.data.hash is string && request.resource.data.hash.size() <= 128
+        && request.resource.data.iter is int;
+    }
+
     // Todo o resto fica fechado
     match /{document=**} {
       allow read, write: if false;
