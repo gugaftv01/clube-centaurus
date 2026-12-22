@@ -234,6 +234,11 @@
     else if (en.intersectionRatio === 0) en.target.classList.remove('entrou');
   }), { threshold: [0, 0.5] }).observe(tituloIdeais);
 
+  // ===== Aplicativo: guarda o site no celular para abrir rápido, até com internet fraca =====
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
+
   // ===== Painel dos membros: números contam ao chegar =====
   const nums = [...document.querySelectorAll('.num[data-alvo]')];
   const contar = el => {
