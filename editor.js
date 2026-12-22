@@ -62,15 +62,16 @@ async function iniciar() {
       barra.innerHTML = '<span class="ed-msg">Para editar, entre primeiro pelo painel Maranata.</span><a class="ed-sal" href="maranata/">Ir para o Maranata</a>';
       return;
     }
-    if (!liberado(user.uid)) {
-      barra.innerHTML = '<span class="ed-msg">Para editar, digite a senha no painel Maranata.</span><a class="ed-sal" href="maranata/">Ir para o Maranata</a>';
+    const soPortal = new URLSearchParams(location.search).get('editar') === 'portal';
+    if (!soPortal && !liberado(user.uid)) {
+      barra.innerHTML = '<span class="ed-msg">Para editar os textos, digite a senha no Site de edição do Maranata.</span><a class="ed-sal" href="maranata/">Ir para o Maranata</a>';
       return;
     }
-    if (!ligado) { ligado = true; ligar(user, fs, db); }
+    if (!ligado) { ligado = true; ligar(user, fs, db, soPortal && !liberado(user.uid)); }
   });
 }
 
-async function ligar(user, fs, db) {
+async function ligar(user, fs, db, soPortal) {
   // pega a versão salva mais nova antes de liberar a edição, para não apagar nada
   msg('Carregando os textos salvos...');
   try {
@@ -98,7 +99,7 @@ async function ligar(user, fs, db) {
 
   // deixa os textos editáveis (um campo de cada número, o do Painel dos membros)
   const vistos = new Set(), campos = [];
-  document.querySelectorAll('[data-edit]').forEach(el => {
+  if (!soPortal) document.querySelectorAll('[data-edit]').forEach(el => {
     const k = el.dataset.edit;
     if (vistos.has(k)) return;
     vistos.add(k);
@@ -125,10 +126,10 @@ async function ligar(user, fs, db) {
   if (window.centaurusPortalEdicao) window.centaurusPortalEdicao.ligar();
 
   barra.innerHTML = `
-    <span class="ed-msg">Modo de edição: toque num texto com contorno amarelo para mudar. Entrou como <b>${esc(user.email || '')}</b>.</span>
-    <button type="button" class="ed-vm" data-cor="hl-vm" title="Deixa o texto escolhido em vermelho">Vermelho</button>
+    <span class="ed-msg">${soPortal ? 'Editando o Portal do Membro: pontos e desbravadores.' : 'Modo de edição: toque num texto com contorno amarelo para mudar.'} Entrou como <b>${esc(user.email || '')}</b>.</span>
+    ${soPortal ? '' : `<button type="button" class="ed-vm" data-cor="hl-vm" title="Deixa o texto escolhido em vermelho">Vermelho</button>
     <button type="button" class="ed-az" data-cor="hl-az" title="Deixa o texto escolhido em azul">Azul</button>
-    <button type="button" class="ed-sec" data-cor="" title="Tira a cor do texto escolhido">Normal</button>
+    <button type="button" class="ed-sec" data-cor="" title="Tira a cor do texto escolhido">Normal</button>`}
     <button type="button" class="ed-sal" data-acao="salvar">Salvar tudo</button>
     <a class="ed-sec" href="maranata/">Voltar ao Maranata</a>`;
 
@@ -170,7 +171,7 @@ async function ligar(user, fs, db) {
       if (v && v !== padrao[k]) textos[k] = v;
     });
     try {
-      const tarefas = [fs.setDoc(fs.doc(db, 'conteudo', 'site'), { textos, atualizadoEm: fs.serverTimestamp() })];
+      const tarefas = soPortal ? [] : [fs.setDoc(fs.doc(db, 'conteudo', 'site'), { textos, atualizadoEm: fs.serverTimestamp() })];
       if (window.centaurusPortalEdicao) {
         tarefas.push(fs.setDoc(fs.doc(db, 'conteudo', 'portal'), { unidades: window.centaurusPortalEdicao.ler(), atualizadoEm: fs.serverTimestamp() }));
       }

@@ -53,60 +53,13 @@ async function iniciar() {
       estado.querySelector('#entrar').addEventListener('click', entrar);
       return;
     }
-    area.hidden = true;
-    const docSenha = fs.doc(db, 'admin', 'senha');
-    const topo = `<div class="adm-quem"><span>Entrou como <b>${esc(user.email || '')}</b></span><button type="button" class="adm-bt sec" id="sair">Sair</button></div>`;
-    const ligarSair = () => estado.querySelector('#sair').addEventListener('click', () => au.signOut(auth));
-    const abrirPainel = () => {
-      liberar(user.uid);
-      estado.innerHTML = topo.replace('id="sair">Sair</button>', 'id="sair">Sair</button><button type="button" class="adm-bt sec" id="trocar">Trocar senha</button>') +
-        '<p class="adm-dica" style="margin-top:10px">Se aparecer "sem permissão" ao salvar, esse e-mail ainda não está na lista de quem pode editar.</p>';
-      ligarSair();
-      estado.querySelector('#trocar').addEventListener('click', () => pedirSenha('trocar'));
-      area.hidden = false;
-      if (!cal) cal = montar(document.getElementById('agenda-adm'), { api });
-      else cal.usar(api);
-    };
-    let salvo;
-    try { const d = await fs.getDoc(docSenha); salvo = d.exists() ? d.data() : null; }
-    catch (e) {
-      estado.innerHTML = topo + '<p class="erro">Esse e-mail não tem permissão para editar. Entre com a conta Google liberada.</p>';
-      ligarSair(); return;
-    }
-    if (salvo && liberado(user.uid)) { abrirPainel(); return; }
-    const pedirSenha = modo => {
-      const criar = modo !== 'entrar';
-      area.hidden = true;
-      estado.innerHTML = topo + `<form class="adm-senha" novalidate>
-        <h2 style="margin:16px 0 6px">${modo === 'entrar' ? 'Digite a senha do painel' : modo === 'trocar' ? 'Escolha a nova senha' : 'Crie a senha do painel'}</h2>
-        ${criar ? '<p class="adm-dica">Pelo menos 6 caracteres. Ela vai ser pedida sempre que alguém entrar no Maranata.</p>' : ''}
-        <label class="adm-campo"><span>Senha</span><input type="password" name="s1" autocomplete="${criar ? 'new-password' : 'current-password'}" required minlength="6"></label>
-        ${criar ? '<label class="adm-campo"><span>Repita a senha</span><input type="password" name="s2" autocomplete="new-password" required minlength="6"></label>' : ''}
-        <p class="erro" aria-live="polite"></p>
-        <div class="adm-quem"><button class="adm-bt" type="submit">${criar ? 'Salvar senha' : 'Entrar'}</button>${modo === 'trocar' ? '<button type="button" class="adm-bt sec" id="cancelar">Cancelar</button>' : ''}</div>
-      </form>`;
-      ligarSair();
-      const f = estado.querySelector('form'), erro = f.querySelector('.erro');
-      if (modo === 'trocar') f.querySelector('#cancelar').addEventListener('click', abrirPainel);
-      f.s1.focus();
-      f.addEventListener('submit', async ev => {
-        ev.preventDefault();
-        const s1 = f.s1.value;
-        const bt = f.querySelector('[type=submit]'); bt.disabled = true; erro.textContent = '';
-        try {
-          if (criar) {
-            if (s1.length < 6) { erro.textContent = 'A senha precisa ter pelo menos 6 caracteres.'; return; }
-            if (s1 !== f.s2.value) { erro.textContent = 'As duas senhas não são iguais.'; return; }
-            const r = await resumir(s1);
-            await fs.setDoc(docSenha, { ...r, atualizadoEm: fs.serverTimestamp() });
-            salvo = r; abrirPainel();
-          } else if (await confere(s1, salvo)) abrirPainel();
-          else { await new Promise(r => setTimeout(r, 1200)); erro.textContent = 'Senha errada. Tente de novo.'; f.s1.value = ''; f.s1.focus(); }
-        } catch (e) { erro.textContent = 'Não deu para salvar a senha. Confira a internet e tente de novo.'; }
-        finally { bt.disabled = false; }
-      });
-    };
-    pedirSenha(salvo ? 'entrar' : 'criar');
+    estado.innerHTML = `<div class="adm-quem"><span>Entrou como <b>${esc(user.email || '')}</b></span><button type="button" class="adm-bt sec" id="sair">Sair</button></div>
+      <p class="adm-dica" style="margin-top:10px">Se aparecer "sem permissão" ao salvar, esse e-mail ainda não está na lista de quem pode editar.</p>`;
+    estado.querySelector('#sair').addEventListener('click', () => au.signOut(auth));
+    area.hidden = false;
+    if (!cal) cal = montar(document.getElementById('agenda-adm'), { api });
+    else cal.usar(api);
+    prepararSenha(user, fs, db);
   });
 }
 
@@ -223,4 +176,56 @@ async function prepararPortal(fs, db) {
   } catch (e) {
     form.innerHTML = '<p class="erro">Não deu para carregar o portal agora. Recarregue a página.</p>';
   }
+}
+
+// ===== senha extra: só para o Site de edição =====
+function prepararSenha(user, fs, db) {
+  const caixa = document.getElementById('senha-area');
+  const link = document.getElementById('abrir-site');
+  const docSenha = fs.doc(db, 'admin', 'senha');
+  let salvo;
+  const lerSalvo = async () => { if (salvo === undefined) { const d = await fs.getDoc(docSenha); salvo = d.exists() ? d.data() : null; } return salvo; };
+  const irProSite = () => { liberar(user.uid); location.href = link.href; };
+  const form = modo => {
+    const criar = modo !== 'entrar';
+    caixa.hidden = false;
+    caixa.innerHTML = `<form class="adm-senha" novalidate>
+      <h3 style="margin:14px 0 6px">${modo === 'entrar' ? 'Digite a senha do Site de edição' : modo === 'trocar' ? 'Escolha a nova senha' : 'Crie a senha do Site de edição'}</h3>
+      ${criar ? '<p class="adm-dica">Pelo menos 6 caracteres. Ela vai ser pedida sempre que alguém abrir o Site de edição.</p>' : ''}
+      <label class="adm-campo"><span>Senha</span><input type="password" name="s1" autocomplete="${criar ? 'new-password' : 'current-password'}" required minlength="6"></label>
+      ${criar ? '<label class="adm-campo"><span>Repita a senha</span><input type="password" name="s2" autocomplete="new-password" required minlength="6"></label>' : ''}
+      <p class="erro" aria-live="polite"></p>
+      <div class="adm-quem"><button class="adm-bt" type="submit">${criar ? 'Salvar senha' : 'Entrar'}</button><button type="button" class="adm-bt sec" data-cancelar>Cancelar</button></div>
+    </form>`;
+    const f = caixa.querySelector('form'), erro = f.querySelector('.erro');
+    f.querySelector('[data-cancelar]').addEventListener('click', () => { caixa.hidden = true; caixa.innerHTML = ''; });
+    f.s1.focus();
+    f.addEventListener('submit', async ev => {
+      ev.preventDefault();
+      const s1 = f.s1.value;
+      const bt = f.querySelector('[type=submit]'); bt.disabled = true; erro.textContent = '';
+      try {
+        if (criar) {
+          if (s1.length < 6) { erro.textContent = 'A senha precisa ter pelo menos 6 caracteres.'; return; }
+          if (s1 !== f.s2.value) { erro.textContent = 'As duas senhas não são iguais.'; return; }
+          const r = await resumir(s1);
+          await fs.setDoc(docSenha, { ...r, atualizadoEm: fs.serverTimestamp() });
+          salvo = r;
+          if (modo === 'trocar') { caixa.innerHTML = '<p class="adm-dica">Senha trocada.</p>'; liberar(user.uid); } else irProSite();
+        } else if (await confere(s1, salvo)) irProSite();
+        else { await new Promise(r => setTimeout(r, 1200)); erro.textContent = 'Senha errada. Tente de novo.'; f.s1.value = ''; f.s1.focus(); }
+      } catch (e) { erro.textContent = 'Não deu para salvar a senha. Confira a internet e tente de novo.'; }
+      finally { bt.disabled = false; }
+    });
+  };
+  const semPermissao = () => { caixa.hidden = false; caixa.innerHTML = '<p class="erro">Não deu para ler a senha. Confira se as regras novas foram coladas no Firebase.</p>'; };
+  link.onclick = async e => {
+    e.preventDefault();
+    try { const sv = await lerSalvo(); if (sv && liberado(user.uid)) irProSite(); else form(sv ? 'entrar' : 'criar'); }
+    catch (err) { semPermissao(); }
+  };
+  document.getElementById('trocar-senha').onclick = async () => {
+    try { const sv = await lerSalvo(); if (!sv) { form('criar'); return; } if (liberado(user.uid)) form('trocar'); else { caixa.hidden = false; caixa.innerHTML = '<p class="adm-dica">Primeiro abra o Site de edição com a senha atual. Depois volte aqui para trocar.</p>'; } }
+    catch (err) { semPermissao(); }
+  };
 }
