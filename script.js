@@ -1,0 +1,305 @@
+{
+  const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = s => document.querySelector(s);
+
+  // monta letras de uma palavra em spans
+  const montar = el => {
+    const p = el.dataset.palavra;
+    el.innerHTML = [...p].map(c => c === ' ' ? '<span class="ch">&nbsp;</span>' : '<span class="ch"></span>').join('');
+    return [...el.querySelectorAll('.ch')].map((s, i) => ({ s, alvo: p[i] }));
+  };
+
+  // ===== céu de estrelas em 3 camadas =====
+  const ceu = $('#ceu');
+  const camadas = [0.15, 0.35, 0.6];
+  ceu.innerHTML = Array.from({ length: innerWidth < 600 ? 24 : 42 }, (_, i) => {
+    const d = i % 3;
+    const s = [4, 7, 11][d];
+    return `<i data-d="${d}" style="left:${Math.random() * 100}%;top:${Math.random() * 100}%;--s:${s}px;--o:${[0.35, 0.6, 0.9][d]}"></i>`;
+  }).join('');
+  const estrelas = [...ceu.querySelectorAll('i')];
+  const palco = $('#palco');
+  let mx = 0, my = 0;
+
+  const moverHero = () => {
+    const y = scrollY;
+    if (y > innerHeight * 1.2) return;
+    estrelas.forEach(e => {
+      const k = camadas[e.dataset.d];
+      e.style.transform = `translate3d(${mx * 40 * k}px, ${my * 40 * k - y * k}px, 0)`;
+    });
+    palco.style.transform = `rotateY(${mx * 12}deg) rotateX(${-my * 10}deg) translateY(${y * 0.25}px)`;
+  };
+
+  // ===== Quem somos: palavras se juntam =====
+  const junta = $('.junta');
+  const w1 = $('.w1'), w2 = $('.w2');
+  const l1 = montar(w1), l2 = montar(w2);
+  const todas = [...l1, ...l2];
+  let progresso = 0;
+
+  const desenharTitulo = () => {
+    const p = progresso;
+    const e = 1 - Math.pow(1 - Math.min(p / 0.75, 1), 3);
+    const dist = (1 - e);
+    w1.style.transform = `translateY(${-dist * 70}vh) rotateX(${-dist * 70}deg) translateZ(${-dist * 300}px)`;
+    w2.style.transform = `translateY(${dist * 70}vh) rotateX(${dist * 70}deg) translateZ(${-dist * 300}px)`;
+    w1.style.opacity = w2.style.opacity = Math.min(1, 0.15 + p * 2);
+    todas.forEach((l, i) => {
+      l.s.textContent = l.alvo;
+    });
+  };
+
+  const medir = () => {
+    const r = junta.getBoundingClientRect();
+    const total = r.height - innerHeight;
+    progresso = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 1;
+  };
+
+  // ===== Título do Campori =====
+  const tituloCampori = $('#campori-titulo');
+  const lc = [...tituloCampori.querySelectorAll('[data-palavra]')].flatMap(montar);
+  lc.forEach(l => { if (l.alvo !== ' ') l.s.textContent = l.alvo; });
+  // ===== Escudo se monta em etapas ao rolar =====
+  // 1 contorno vazio, 2 azul, 3 vermelho, 4 estrelas de cima e "Clube de Desbravadores",
+  // 5 faixa amarela pela direita, 6 estrelas caem no azul, 7 "Desde 28/04/2017"
+  const caixaEscudo = $('#montar');
+  const desde = $('#desde');
+  const CONSTELACAO = [[39.88, 37.25, 2.66, 4.25, 3765.7, 2353.4, 40.97, 38.91], [57.47, 40.07, 2.97, 4.65, 3370.8, 2149.6, 59.22, 42.03], [33.08, 44.47, 3.59, 5.53, 2786.4, 1807.9, 34.31, 47.07], [37.61, 46.65, 3.12, 5.04, 3202.8, 1985.5, 38.82, 49.12], [58.17, 47.56, 2.11, 3.48, 4736.8, 2873.7, 59.42, 49.28], [44.88, 48.21, 2.73, 4.38, 3658.5, 2284.5, 46.14, 50.41], [64.81, 48.59, 2.28, 3.74, 4390.2, 2676.5, 66.32, 50.48], [45.42, 53.22, 1.64, 2.58, 6081.1, 3872.3, 46.18, 54.63], [43.71, 74.74, 2.58, 3.86, 3879.3, 2587.7, 44.87, 77.75]];
+  const cam = {};
+  let estrelasEsc = [];
+  const criarPecas = () => {
+    const nova = n => { const i = document.createElement('img'); i.src = `esc-${n}.webp`; i.alt = ''; i.className = 'camada'; caixaEscudo.appendChild(i); cam[n] = i; };
+    ['azul', 'vermelho', 'contorno', 'topo', 'faixa'].forEach(nova);
+    estrelasEsc = CONSTELACAO.map(([l, t, w, h, bw, bh, bx, by]) => {
+      const e = document.createElement('i');
+      e.className = 'estrela';
+      e.style.cssText = `left:${l}%;top:${t}%;width:${w}%;height:${h}%;background-size:${bw}% ${bh}%;background-position:${bx}% ${by}%`;
+      caixaEscudo.appendChild(e);
+      return e;
+    });
+    caixaEscudo.classList.add('montando');
+  };
+  const faixaDe = (p, a, b) => Math.min(1, Math.max(0, (p - a) / (b - a)));
+  const suave = t => 1 - Math.pow(1 - t, 3);
+  const quique = t => { const c = 1.6; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+  let montado = false;
+  const renderEscudo = p => {
+    const r = caixaEscudo.getBoundingClientRect();
+    desde.style.opacity = faixaDe(p, 0.9, 1);
+    desde.style.translate = `0 ${(1 - faixaDe(p, 0.9, 1)) * 14}px`;
+    const pronto = p >= 1;
+    if (pronto !== montado) { montado = pronto; caixaEscudo.classList.toggle('montando', !pronto); }
+    if (pronto) return;
+    const c1 = suave(faixaDe(p, 0, 0.08));
+    cam.contorno.style.opacity = c1;
+    cam.contorno.style.transform = `scale(${0.85 + 0.15 * c1})`;
+    const c2 = suave(faixaDe(p, 0.08, 0.18));
+    cam.azul.style.clipPath = `inset(${(1 - c2) * 100}% 0 0 0)`;
+    const c3 = suave(faixaDe(p, 0.18, 0.28));
+    cam.vermelho.style.clipPath = `inset(0 0 ${(1 - c3) * 100}% 0)`;
+    const c4 = faixaDe(p, 0.28, 0.36);
+    cam.topo.style.opacity = c4;
+    cam.topo.style.transform = `scale(${0.6 + 0.4 * quique(c4)})`;
+    const c5 = faixaDe(p, 0.36, 0.74);
+    cam.faixa.style.opacity = c5 > 0 ? 1 : 0;
+    // a faixa vem flutuando da direita: ondula no ar e encaixa
+    const fx = 1 - Math.pow(1 - c5, 3), solta = 1 - c5;
+    const ondaY = Math.sin(c5 * Math.PI * 3) * 16 * solta;
+    const ondaR = Math.sin(c5 * Math.PI * 2.5 + 0.6) * 9 * solta;
+    cam.faixa.style.transform = `translate3d(${(1 - fx) * (innerWidth - r.left + 40)}px,${ondaY}px,0) rotate(${ondaR}deg) skewY(${Math.sin(c5 * Math.PI * 4) * 4 * solta}deg)`;
+    estrelasEsc.forEach((e, i) => {
+      const a = 0.74 + i * 0.018, t = faixaDe(p, a, a + 0.07);
+      const queda = r.top + r.height * 0.6 + 80;
+      e.style.opacity = t > 0 ? 1 : 0;
+      e.style.transform = `translate3d(0,${-(1 - quique(t)) * queda}px,0) rotate(${(1 - t) * 220}deg)`;
+    });
+  };
+
+  // ===== Linha azul que contorna a Nossa história conforme rola =====
+  const histTexto = $('#historia-texto');
+  const contSvg = histTexto.querySelector('.contorno-hist');
+  const ceEsq = contSvg.querySelector('.ce-esq'), ceDir = contSvg.querySelector('.ce-dir');
+  const medirContorno = () => {
+    const w = histTexto.offsetWidth, h = histTexto.offsetHeight, m = 3, R = 24, c = w / 2;
+    contSvg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    // sai do meio de cima: um lado vai para a esquerda, o outro para a direita, e os dois se fecham no meio de baixo
+    ceEsq.setAttribute('d', `M${c} ${m} H${m + R} A${R} ${R} 0 0 0 ${m} ${m + R} V${h - m - R} A${R} ${R} 0 0 0 ${m + R} ${h - m} H${c}`);
+    ceDir.setAttribute('d', `M${c} ${m} H${w - m - R} A${R} ${R} 0 0 1 ${w - m} ${m + R} V${h - m - R} A${R} ${R} 0 0 1 ${w - m - R} ${h - m} H${c}`);
+  };
+  medirContorno(); addEventListener('resize', medirContorno); addEventListener('load', () => { medirContorno(); desenharContorno(); });
+  const desenharContorno = () => {
+    const r = histTexto.getBoundingClientRect();
+    const ini = innerHeight * 0.9, fim = 90; // fecha quando o texto chega perto da barrinha do topo
+    const p = Math.min(1, Math.max(0, (ini - r.top) / (ini - fim)));
+    const pe = Math.min(1, p / 0.85), pd = Math.min(1, Math.max(0, (p - 0.15) / 0.85));
+    ceEsq.style.strokeDashoffset = 1 - pe;
+    ceDir.style.strokeDashoffset = 1 - pd;
+  };
+
+  // ===== Transições: uma palavra desce, a outra sobe e se encaixam ("Sempre Centaurus!" e "Gigante Vermelho") =====
+  const transicoes = [...document.querySelectorAll('.cortina')].map(sec => ({
+    sec, img: sec.querySelector('.cortina-palco img'), w1: sec.querySelector('.s1'), w2: sec.querySelector('.s2')
+  }));
+  const desenharCortina = () => transicoes.forEach(({ sec, img, w1, w2 }) => {
+    const r = sec.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) return;
+    const total = r.height - innerHeight;
+    const p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 1;
+    const e = suave(Math.min(1, p / 0.35));
+    img.style.transform = `scale(${0.7 + 0.3 * e})`;
+    img.style.opacity = 0.15 + 0.85 * e;
+    const a = suave(Math.min(1, p / 0.6));
+    w1.style.transform = `translateY(${(1 - a) * -70}vh) rotateX(${(1 - a) * 60}deg)`;
+    w2.style.transform = `translateY(${(1 - a) * 70}vh) rotateX(${(1 - a) * -60}deg)`;
+    w1.style.opacity = w2.style.opacity = 0.2 + 0.8 * a;
+  });
+
+  // a montagem começa sozinha quando a parte branca do Quem somos encaixa na tela
+  const secaoEscudo = caixaEscudo.closest('.about');
+  const DURACAO = 500;
+  let estadoEscudo = 'espera', t0Escudo = 0;
+  const passoEscudo = t => {
+    if (estadoEscudo !== 'rodando') return;
+    const p = Math.min(1, (t - t0Escudo) / DURACAO);
+    renderEscudo(p);
+    if (p < 1) requestAnimationFrame(passoEscudo); else estadoEscudo = 'feito';
+  };
+  const desenharEscudo = () => {
+    const sec = secaoEscudo.getBoundingClientRect(), r = caixaEscudo.getBoundingClientRect();
+    if (estadoEscudo === 'espera' && sec.top <= innerHeight * 0.12 && r.top < innerHeight && r.bottom > 0) {
+      estadoEscudo = 'rodando'; t0Escudo = performance.now(); requestAnimationFrame(passoEscudo);
+    } else if (estadoEscudo !== 'espera' && (sec.top > innerHeight * 0.6 || sec.bottom < 0)) {
+      estadoEscudo = 'espera'; renderEscudo(0);
+    }
+  };
+
+  if (calmo) {
+    todas.forEach(l => { l.s.textContent = l.alvo; });
+    document.querySelectorAll('.rev').forEach(el => el.classList.add('on'));
+  } else {
+    let pedido = false;
+    const quadro = () => { pedido = false; medir(); desenharTitulo(); moverHero(); desenharCortina(); desenharContorno(); };
+    const agendar = () => { if (!pedido) { pedido = true; requestAnimationFrame(quadro); } };
+    addEventListener('scroll', agendar, { passive: true });
+    addEventListener('resize', agendar);
+    addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse') return;
+      mx = e.clientX / innerWidth - 0.5;
+      my = e.clientY / innerHeight - 0.5;
+      agendar();
+    });
+    quadro();
+
+    // entrada dos blocos ao rolar
+    const io = new IntersectionObserver(es => es.forEach(en => {
+      if (en.isIntersecting) {
+        en.target.classList.add('on');
+        io.unobserve(en.target);
+      }
+    }), { threshold: 0.05, rootMargin: '0px 0px -4% 0px' });
+    document.querySelectorAll('.rev').forEach(el => io.observe(el));
+
+    // cartões que inclinam com mouse ou dedo
+    document.querySelectorAll('.tilt').forEach(c => {
+      const mexer = e => {
+        const r = c.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        c.style.transform = `rotateY(${(x - 0.5) * 16}deg) rotateX(${(0.5 - y) * 14}deg) translateZ(10px)`;
+        c.style.setProperty('--gx', x * 100 + '%');
+        c.style.setProperty('--gy', y * 100 + '%');
+        c.style.setProperty('--go', 1);
+      };
+      const soltar = () => { c.style.transform = ''; c.style.setProperty('--go', 0); };
+      c.addEventListener('pointermove', mexer);
+      c.addEventListener('pointerdown', mexer);
+      c.addEventListener('pointerleave', soltar);
+      c.addEventListener('pointerup', soltar);
+      c.addEventListener('pointercancel', soltar);
+    });
+  }
+
+  // ===== Painel dos membros: números contam ao chegar =====
+  const nums = [...document.querySelectorAll('.num[data-alvo]')];
+  const contar = el => {
+    const alvo = +el.dataset.alvo, t0 = performance.now(), dur = 1600;
+    const passo = t => {
+      const p = Math.min(1, (t - t0) / dur);
+      el.textContent = Math.round(alvo * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) requestAnimationFrame(passo);
+    };
+    requestAnimationFrame(passo);
+  };
+  if (!calmo) {
+    nums.forEach(n => { n.textContent = '0'; });
+    const ioNum = new IntersectionObserver(es => es.forEach(en => {
+      if (en.isIntersecting) contar(en.target);
+      else en.target.textContent = '0';
+    }), { threshold: 0.3 });
+    nums.forEach(n => ioNum.observe(n));
+  }
+
+  // ===== Fotos ampliadas =====
+  const zoom = $('#zoom'), zimg = $('#zoom-img');
+  const fotosBtns = [...document.querySelectorAll('.foto[data-src], .dfoto[data-src]')];
+  let atual = 0, origem = null;
+  const grupo = () => fotosBtns.filter(f => f.parentElement === origem.parentElement);
+  const mostrar = i => { const g = grupo(); atual = (i + g.length) % g.length; zimg.src = g[atual].dataset.src; zimg.alt = g[atual].dataset.alt; };
+  fotosBtns.forEach(f => f.addEventListener('click', () => { origem = f; mostrar(grupo().indexOf(f)); zoom.classList.add('ativo'); $('#z-fechar').focus(); }));
+  const fecharZoom = () => { if (zoom.classList.contains('ativo')) { zoom.classList.remove('ativo'); origem && origem.focus(); } };
+  $('#z-fechar').addEventListener('click', fecharZoom);
+  $('#z-ant').addEventListener('click', () => mostrar(atual - 1));
+  $('#z-prox').addEventListener('click', () => mostrar(atual + 1));
+  zoom.addEventListener('click', e => { if (e.target === zoom) fecharZoom(); });
+  addEventListener('keydown', e => {
+    if (!zoom.classList.contains('ativo')) return;
+    if (e.key === 'Escape') fecharZoom();
+    if (e.key === 'ArrowRight') mostrar(atual + 1);
+    if (e.key === 'ArrowLeft') mostrar(atual - 1);
+  });
+
+  // ===== Abas do Campori =====
+  const abas = [...document.querySelectorAll('[role=tab]')];
+  const abrir = aba => {
+    abas.forEach(a => {
+      const sel = a === aba;
+      a.setAttribute('aria-selected', sel);
+      a.tabIndex = sel ? 0 : -1;
+      const painel = document.getElementById(a.getAttribute('aria-controls'));
+      painel.hidden = !sel;
+      if (sel) painel.querySelectorAll('.rev').forEach(el => el.classList.add('on'));
+    });
+  };
+  abas.forEach((a, i) => {
+    a.addEventListener('click', () => abrir(a));
+    a.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        const n = abas[(i + (e.key === 'ArrowRight' ? 1 : abas.length - 1)) % abas.length];
+        abrir(n); n.focus();
+      }
+    });
+  });
+
+  // ===== Menu =====
+  const menu = $('#menu');
+  const linksMenu = [...menu.querySelectorAll('nav a')];
+  const marcarMenu = () => menu.classList.toggle('solido', scrollY > innerHeight * 0.6);
+  addEventListener('scroll', marcarMenu, { passive: true });
+  marcarMenu();
+  const ioSec = new IntersectionObserver(es => es.forEach(en => {
+    if (en.isIntersecting) linksMenu.forEach(a => {
+      const sel = a.dataset.sec === (en.target.id || 'quem-somos');
+      a.classList.toggle('ativo', sel);
+      if (sel) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+  }), { rootMargin: '-45% 0px -50% 0px' });
+  ['topo', 'quem-somos', 'campori', 'desfile', 'grito', 'painel'].forEach(id => ioSec.observe(document.getElementById(id)));
+  ioSec.observe($('.about')); ioSec.observe($('.about2'));
+
+  // ===== Portal do Membro =====
+  const aviso = $('#aviso');
+  $('#portal').addEventListener('click', () => { aviso.classList.add('ativo'); $('#fechar').focus(); });
+  const fechar = () => { if (aviso.classList.contains('ativo')) { aviso.classList.remove('ativo'); $('#portal').focus(); } };
+  $('#fechar').addEventListener('click', fechar);
+  addEventListener('keydown', e => { if (e.key === 'Escape') fechar(); });
+}
