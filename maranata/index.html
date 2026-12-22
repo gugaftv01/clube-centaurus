@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Maranata · Clube Centaurus</title>
+<meta name="theme-color" content="#060F2B">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<style>
+body{min-height:100vh;background:radial-gradient(120% 60% at 50% 0%,#16307F 0%,#0A1A45 45%,#060F2B 100%)}
+.adm{max-width:980px;margin:0 auto;padding:24px 16px 60px}
+.adm-topo{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+.adm-topo img{width:72px;height:auto}
+.adm-topo h1{flex:1;margin:0;font-family:var(--titulo);font-weight:400;text-transform:uppercase;font-size:clamp(30px,6vw,52px);line-height:1;color:var(--amarelo)}
+.adm-topo h1 small{display:block;font:700 14px system-ui,sans-serif;letter-spacing:2px;color:var(--creme);opacity:.8;margin-top:6px}
+.adm-caixa{padding:20px;border-radius:20px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);margin-bottom:22px}
+.adm-caixa p{margin:0 0 12px}
+.adm-bt{min-height:48px;border:0;border-radius:30px;padding:10px 22px;font:700 16px system-ui,sans-serif;cursor:pointer;background:var(--amarelo);color:var(--azul-noite)}
+.adm-bt.sec{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4)}
+.adm-quem{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.adm-quem b{color:var(--amarelo)}
+.adm h2{font-family:var(--titulo);font-weight:400;text-transform:uppercase;font-size:clamp(28px,5vw,44px);margin:0 0 12px;color:#fff}
+.adm-dica{opacity:.85;font-size:15px}
+.erro{color:#ffb4b4}
+</style>
+</head>
+<body>
+<main class="adm">
+  <div class="adm-topo">
+    <img src="../escudo-480.webp" alt="Escudo do Clube Centaurus" width="72" height="44">
+    <h1>Maranata<small>Painel do Clube Centaurus</small></h1>
+    <a class="adm-bt sec" href="../">Ver o site</a>
+  </div>
+
+  <div class="adm-caixa" id="estado">
+    <p>Carregando...</p>
+  </div>
+
+  <section id="area" hidden>
+    <h2>Agenda do clube</h2>
+    <p class="adm-dica">Toque no dia, escolha o tipo, escreva o que vai ter e toque em Salvar. Aparece no site e no Portal do Membro na hora.</p>
+    <div id="agenda-adm"></div>
+  </section>
+</main>
+<script type="module" src="maranata.js"></script>
+</body>
+</html>

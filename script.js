@@ -344,7 +344,7 @@
       <button type="button" class="unidade-btn" aria-expanded="false" aria-controls="membros-${u.i}">
         <span class="unidade-pos" aria-label="${k + 1}º lugar">${k + 1}º</span>
         <span class="unidade-ico" aria-hidden="true">${u.icone ? `<img src="${esc(u.icone)}" alt="" width="58" height="58" loading="lazy">` : u.simbolo}</span>
-        <span class="unidade-nome">${esc(u.nome)}</span>
+        <span class="unidade-nome">${esc(u.nome)}${k === 0 && Number(u.pontos) > 0 ? '<span class="melhor">Melhor unidade</span>' : ''}</span>
         <span class="unidade-pts"><b>${pts(u.pontos)}</b><small>pontos</small></span>
         <span class="unidade-seta" aria-hidden="true">›</span>
       </button>

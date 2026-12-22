@@ -77,6 +77,14 @@
   </div>
 </section>
 
+<section class="agenda-sec aba" id="agenda" aria-labelledby="agenda-tit">
+  <div class="wrap">
+    <p class="tag rev">O que vem por aí</p>
+    <h2 class="rev" id="agenda-tit">Agenda do <span>clube</span></h2>
+    <div class="rev" data-agenda></div>
+  </div>
+</section>
+
 <section class="cortina aba aba-fixa" id="cortina" aria-label="Sempre Centaurus">
   <div class="cortina-pin">
     <div class="cortina-palco">
@@ -265,6 +273,10 @@
       <p class="portal-sub">Os 10 membros com mais pontos.</p>
       <ol class="top10" id="top10"></ol>
     </div>
+    <section class="portal-secao" aria-labelledby="ag-portal-tit">
+      <h4 class="ranking-tit" id="ag-portal-tit">Agenda</h4>
+      <div data-agenda></div>
+    </section>
     <section class="portal-secao" aria-labelledby="esp-tit">
       <h4 class="ranking-tit" id="esp-tit">Especialidades</h4>
       <div class="em-breve">Em breve, as especialidades do clube vão aparecer aqui.</div>
@@ -273,5 +285,6 @@
 </div>
 
 <script src="script.js" defer></script>
+<script type="module" src="agenda.js"></script>
 </body>
 </html>

@@ -1,0 +1,25 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Troque pelos e-mails Google de quem pode editar (entre aspas, separados por vírgula)
+    function podeEditar() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ['SEU-EMAIL@gmail.com'];
+    }
+    match /eventos/{id} {
+      allow read: if true;
+      allow create, update: if podeEditar()
+        && request.resource.data.keys().hasOnly(['data', 'tipo', 'titulo', 'atualizadoEm'])
+        && request.resource.data.data is string
+        && request.resource.data.data.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.tipo in ['reuniao', 'sem-reuniao', 'acampamento', 'atividade', 'alerta']
+        && request.resource.data.titulo is string
+        && request.resource.data.titulo.size() <= 120;
+      allow delete: if podeEditar();
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
