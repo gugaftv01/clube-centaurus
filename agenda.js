@@ -73,7 +73,7 @@ export function montar(el, opcoes = {}) {
   const doDia = k => eventos.filter(e => e.data === k);
 
   const desenhar = () => {
-    $('.ag-mes').innerHTML = `<img class="ag-escudo" src="${ESCUDO}" alt="" width="40" height="40" decoding="async"><img class="ag-escudo ag-emblema" src="${EMBLEMA}" alt="" width="32" height="40" decoding="async"><span>${MESES[mes]} de ${ano}</span>`;
+    $('.ag-mes').innerHTML = `<img class="ag-escudo" src="${ESCUDO}" alt="" width="40" height="40" decoding="async"><span>${MESES[mes]} de ${ano}</span><img class="ag-escudo ag-emblema" src="${EMBLEMA}" alt="" width="32" height="40" decoding="async">`;
     const primeiro = new Date(ano, mes, 1).getDay();
     const total = new Date(ano, mes + 1, 0).getDate();
     const hojeK = chave(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
