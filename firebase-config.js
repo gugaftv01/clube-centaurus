@@ -11,4 +11,11 @@
 // };
 // Esses dados não são senha: o Firebase foi feito para eles ficarem no site.
 // Quem pode editar é decidido nas regras do Firestore, pelo e-mail.
-export const firebaseConfig = null;
+export const firebaseConfig = {
+  apiKey: "AIzaSyDeueWZxjf0WrCKGIurLDf9lCEkR-6lJ_M",
+  authDomain: "clube-centaurus.firebaseapp.com",
+  projectId: "clube-centaurus",
+  storageBucket: "clube-centaurus.firebasestorage.app",
+  messagingSenderId: "855131849427",
+  appId: "1:855131849427:web:55b758c941e7cbb4b8ca26"
+};
