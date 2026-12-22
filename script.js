@@ -226,6 +226,14 @@
     });
   }
 
+  // ===== Nossos ideais: NOSSOS vem da direita, IDEAIS da esquerda, e param no meio =====
+  const tituloIdeais = $('.ideais-tit');
+  if (calmo || !('IntersectionObserver' in window)) tituloIdeais.classList.add('entrou');
+  else new IntersectionObserver(es => es.forEach(en => {
+    if (en.intersectionRatio >= 0.5) en.target.classList.add('entrou');
+    else if (en.intersectionRatio === 0) en.target.classList.remove('entrou');
+  }), { threshold: [0, 0.5] }).observe(tituloIdeais);
+
   // ===== Painel dos membros: números contam ao chegar =====
   const nums = [...document.querySelectorAll('.num[data-alvo]')];
   const contar = el => {
