@@ -320,26 +320,38 @@
   // ===== Portal do Membro: unidades =====
   // Para colocar o ícone de uma unidade, troque icone: '' pelo nome do arquivo (ex.: 'unidade-delta.webp').
   // Para colocar os membros, escreva os nomes em membros: ['Nome 1', 'Nome 2'].
-  // Membros: só o primeiro nome de cada um (decisão do Victor, site público).
+  // ===== Portal do Membro: pontuação =====
+  // Para atualizar o ranking, mude só esta lista:
+  //   pontos: os pontos da unidade
+  //   membros: { nome: 'Ana', pontos: 0 } (só o primeiro nome, decisão do Victor, site público)
+  //   icone: nome da imagem da unidade, por exemplo 'unidade-delta.webp' (vazio usa a letra grega)
   const UNIDADES = [
-    { nome: 'Delta', simbolo: 'Δ', icone: '', membros: [] },
-    { nome: 'Zeta',  simbolo: 'Ζ', icone: '', membros: [] },
-    { nome: 'Gama',  simbolo: 'Γ', icone: '', membros: [] },
-    { nome: 'Beta',  simbolo: 'Β', icone: '', membros: [] },
-    { nome: 'Sigma', simbolo: 'Σ', icone: '', membros: [] },
-    { nome: 'Alfa',  simbolo: 'Α', icone: '', membros: [] }
+    { nome: 'Delta', simbolo: 'Δ', icone: '', pontos: 0, membros: [] },
+    { nome: 'Zeta',  simbolo: 'Ζ', icone: '', pontos: 0, membros: [] },
+    { nome: 'Gama',  simbolo: 'Γ', icone: '', pontos: 0, membros: [] },
+    { nome: 'Beta',  simbolo: 'Β', icone: '', pontos: 0, membros: [] },
+    { nome: 'Sigma', simbolo: 'Σ', icone: '', pontos: 0, membros: [] },
+    { nome: 'Alfa',  simbolo: 'Α', icone: '', pontos: 0, membros: [] }
   ];
-  const listaUnidades = $('#unidades');
   const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  listaUnidades.innerHTML = UNIDADES.map((u, i) => `
+  const pts = n => `${Number(n) || 0}`;
+  const porPontos = (a, b) => (Number(b.pontos) || 0) - (Number(a.pontos) || 0);
+  // ranking das unidades, da maior pontuação para a menor (empate mantém a ordem da lista)
+  const ordem = UNIDADES.map((u, i) => ({ ...u, i })).sort((a, b) => porPontos(a, b) || a.i - b.i);
+  const listaUnidades = $('#unidades');
+  listaUnidades.innerHTML = ordem.map((u, k) => `
     <li>
-      <button type="button" class="unidade-btn" aria-expanded="false" aria-controls="membros-${i}">
-        <span class="unidade-ico" aria-hidden="true">${u.icone ? `<img src="${esc(u.icone)}" alt="" width="64" height="64" loading="lazy">` : u.simbolo}</span>
+      <button type="button" class="unidade-btn" aria-expanded="false" aria-controls="membros-${u.i}">
+        <span class="unidade-pos" aria-label="${k + 1}º lugar">${k + 1}º</span>
+        <span class="unidade-ico" aria-hidden="true">${u.icone ? `<img src="${esc(u.icone)}" alt="" width="58" height="58" loading="lazy">` : u.simbolo}</span>
         <span class="unidade-nome">${esc(u.nome)}</span>
+        <span class="unidade-pts"><b>${pts(u.pontos)}</b><small>pontos</small></span>
         <span class="unidade-seta" aria-hidden="true">›</span>
       </button>
-      <div class="membros" id="membros-${i}" hidden>
-        ${u.membros.length ? `<ul>${u.membros.map(m => `<li>${esc(m)}</li>`).join('')}</ul>` : '<p class="vazio">Em breve, os membros da unidade ' + esc(u.nome) + ' vão aparecer aqui.</p>'}
+      <div class="membros" id="membros-${u.i}" hidden>
+        ${u.membros.length
+          ? `<ul>${[...u.membros].sort(porPontos).map(m => `<li><span>${esc(m.nome)}</span><b>${pts(m.pontos)} pts</b></li>`).join('')}</ul>`
+          : '<p class="vazio">Em breve, os membros da unidade ' + esc(u.nome) + ' vão aparecer aqui.</p>'}
       </div>
     </li>`).join('');
   listaUnidades.addEventListener('click', e => {
@@ -349,9 +361,49 @@
     b.setAttribute('aria-expanded', String(!aberto));
     document.getElementById(b.getAttribute('aria-controls')).hidden = aberto;
   });
+  // ranking dos membros: só os 10 primeiros de todas as unidades
+  const todos = UNIDADES.flatMap(u => u.membros.map(m => ({ ...m, unidade: u.nome }))).sort(porPontos).slice(0, 10);
+  $('#top10').innerHTML = Array.from({ length: 10 }, (_, k) => {
+    const m = todos[k];
+    return m
+      ? `<li><span class="pos">${k + 1}</span><span class="nome">${esc(m.nome)}<span class="uni">${esc(m.unidade)}</span></span><span class="pts">${pts(m.pontos)}</span></li>`
+      : `<li class="vago"><span class="pos">${k + 1}</span><span class="nome">Em breve</span><span class="pts">–</span></li>`;
+  }).join('');
+  // abas do ranking
+  const rkAbas = [$('#rk-aba-uni'), $('#rk-aba-mem')];
+  const abrirRk = a => rkAbas.forEach(x => {
+    const sel = x === a;
+    x.setAttribute('aria-selected', String(sel));
+    x.tabIndex = sel ? 0 : -1;
+    document.getElementById(x.getAttribute('aria-controls')).hidden = !sel;
+  });
+  rkAbas.forEach((a, i) => {
+    a.addEventListener('click', () => abrirRk(a));
+    a.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const n = rkAbas[1 - i]; abrirRk(n); n.focus(); }
+    });
+  });
+  // o portal ocupa a tela toda; o botão Voltar do celular também fecha
   const aviso = $('#aviso');
-  $('#portal').addEventListener('click', () => { aviso.classList.add('ativo'); document.body.style.overflow = 'hidden'; $('#fechar').focus(); });
-  const fechar = () => { if (aviso.classList.contains('ativo')) { aviso.classList.remove('ativo'); document.body.style.overflow = ''; $('#portal').focus(); } };
+  const abrirPortal = () => {
+    if (aviso.classList.contains('ativo')) return;
+    aviso.classList.add('ativo'); aviso.scrollTop = 0;
+    document.body.style.overflow = 'hidden';
+    $('#fechar').focus();
+  };
+  const fecharPortal = () => {
+    if (!aviso.classList.contains('ativo')) return;
+    aviso.classList.remove('ativo'); document.body.style.overflow = ''; $('#portal').focus();
+  };
+  $('#portal').addEventListener('click', () => {
+    abrirPortal();
+    try { if (location.hash !== '#portal') history.pushState(null, '', '#portal'); } catch (e) {}
+  });
+  const fechar = () => {
+    if (location.hash === '#portal') { try { history.back(); } catch (e) { fecharPortal(); } } else fecharPortal();
+  };
   $('#fechar').addEventListener('click', fechar);
+  addEventListener('popstate', () => { if (location.hash === '#portal') abrirPortal(); else fecharPortal(); });
+  if (location.hash === '#portal') abrirPortal();
   addEventListener('keydown', e => { if (e.key === 'Escape') fechar(); });
 }

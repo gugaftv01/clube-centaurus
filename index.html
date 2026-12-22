@@ -246,13 +246,29 @@
 </div>
 
 <div id="aviso" role="dialog" aria-modal="true" aria-labelledby="aviso-t">
+  <div class="portal-barra">
+    <img src="escudo-480.webp" alt="" width="64" height="39" decoding="async">
+    <h3 id="aviso-t">Portal do Membro</h3>
+    <button type="button" id="fechar" aria-label="Fechar o Portal do Membro e voltar ao site">Voltar</button>
+  </div>
   <div class="portal-caixa">
-    <div class="portal-topo">
-      <h3 id="aviso-t">Portal do Membro</h3>
-      <button type="button" id="fechar" aria-label="Fechar o Portal do Membro">Voltar</button>
+    <h4 class="ranking-tit">Ranking</h4>
+    <div class="ranking-abas" role="tablist" aria-label="Ranking">
+      <button type="button" role="tab" id="rk-aba-uni" aria-controls="rk-uni" aria-selected="true">Ranking das unidades</button>
+      <button type="button" role="tab" id="rk-aba-mem" aria-controls="rk-mem" aria-selected="false" tabindex="-1">Ranking dos membros</button>
     </div>
-    <p class="portal-sub">Escolha a sua unidade para ver os membros.</p>
-    <ul class="unidades" id="unidades"></ul>
+    <div id="rk-uni" role="tabpanel" aria-labelledby="rk-aba-uni">
+      <p class="portal-sub">Toque na unidade para ver os membros.</p>
+      <ol class="unidades" id="unidades"></ol>
+    </div>
+    <div id="rk-mem" role="tabpanel" aria-labelledby="rk-aba-mem" hidden>
+      <p class="portal-sub">Os 10 membros com mais pontos.</p>
+      <ol class="top10" id="top10"></ol>
+    </div>
+    <section class="portal-secao" aria-labelledby="esp-tit">
+      <h4 class="ranking-tit" id="esp-tit">Especialidades</h4>
+      <div class="em-breve">Em breve, as especialidades do clube vão aparecer aqui.</div>
+    </section>
   </div>
 </div>
 
