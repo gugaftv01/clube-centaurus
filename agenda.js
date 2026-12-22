@@ -6,11 +6,12 @@ import { firebaseConfig } from './firebase-config.js';
 export const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
 
 export const TIPOS = {
-  reuniao:       { nome: 'Reunião',        cor: '#2A57DA', svg: '<circle cx="8" cy="8" r="3.2"/><circle cx="16" cy="8" r="3.2"/><path d="M2.5 19c.6-3.4 3-5.2 5.5-5.2s4.9 1.8 5.5 5.2M10.5 19c.6-3.4 3-5.2 5.5-5.2s4.9 1.8 5.5 5.2"/>' },
-  'sem-reuniao': { nome: 'Sem reunião',    cor: '#8E1317', svg: '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>' },
-  acampamento:   { nome: 'Acampamento ou Campori', cor: '#1E7A3C', svg: '<path d="M12 3L2 20h20L12 3z"/><path d="M12 20v-6l-3 6M12 14l3 6"/>' },
-  atividade:     { nome: 'Atividade',      cor: '#7A3FB0', svg: '<path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9L12 2.8z"/>' },
-  alerta:        { nome: 'Aviso',          cor: '#D9A400', svg: '<path d="M12 3L1.8 20.5h20.4L12 3z"/><path d="M12 9.5v5M12 17.6v.4"/>' }
+  // cada ícone: um círculo na cor do tipo com o desenho branco por cima
+  reuniao: { nome: 'Reunião', cor: '#2A57DA', g: '<circle cx="9" cy="9" r="2.6"/><circle cx="15.4" cy="9.6" r="2.2"/><path d="M4.6 17.4c0-2.8 2-4.6 4.4-4.6s4.4 1.8 4.4 4.6z"/><path d="M14.2 17.4c0-1.4-.4-2.6-1.1-3.5.6-.6 1.4-.9 2.3-.9 2 0 3.6 1.6 3.6 4.4z"/>' },
+  'sem-reuniao': { nome: 'Sem reunião', cor: '#D21E26', g: '<rect x="5.5" y="6.6" width="13" height="11.4" rx="2" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M5.5 9.6h13" stroke="#fff" stroke-width="1.8"/><path d="M8.6 5.2v2.6M15.4 5.2v2.6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><path d="M9.8 12l4.4 4.2M14.2 12l-4.4 4.2" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/>' },
+  acampamento: { nome: 'Acampamento ou Campori', cor: '#1E7A3C', g: '<path d="M12 6.4l-6.8 11.2h13.6z"/><path d="M12 11.2l-2.3 6.4h4.6z" fill="#1E7A3C"/><path d="M12 6.4V4.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M12 4.2l3 1-3 1z"/>' },
+  atividade: { nome: 'Atividade', cor: '#7A3FB0', g: '<path d="M12 4.6l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z"/>' },
+  alerta: { nome: 'Aviso', cor: '#F4C64B', escuro: true, g: '<path d="M12 5.2l7.4 12.8H4.6z" fill="#3A2A00"/><path d="M12 10v3.8" stroke="#F4C64B" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="16.2" r="1.05" fill="#F4C64B"/>' }
 };
 
 const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
@@ -22,7 +23,7 @@ const dois = n => String(n).padStart(2, '0');
 const chave = (a, m, d) => `${a}-${dois(m + 1)}-${dois(d)}`;
 export const icone = (tipo, cls = 'ag-ico') => {
   const t = TIPOS[tipo] || TIPOS.atividade;
-  return `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" style="color:${t.cor}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${t.svg}</svg>`;
+  return `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="${t.cor}"/><g fill="#fff">${t.g}</g></svg>`;
 };
 
 // Leitura pública: só baixa o Firebase quando o calendário aparece na tela
