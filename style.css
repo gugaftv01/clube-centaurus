@@ -983,7 +983,7 @@ footer::before{display:none!important}
 
 /* ===== computador: escudo e ano centralizados no meio da coluna da esquerda, ao lado do texto e das fotos ===== */
 @media (min-width:701px){
-  .linha-tempo .ano-num{align-self:stretch!important;justify-content:center!important;align-items:center!important;text-align:center!important;padding:0 20px 0 0!important}
+  .linha-tempo .ano-num{align-self:start!important;justify-content:flex-start!important;align-items:center!important;text-align:center!important;padding:0 20px 0 0!important}
   .linha-tempo .ano-num::before{width:110px!important;max-width:100%;margin:0 auto}
 }
 
