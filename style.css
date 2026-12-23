@@ -1082,3 +1082,15 @@ footer::before{display:none!important}
 .sobre-brasao{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;justify-self:center!important;align-self:center!important;text-align:center!important}
 .sobre-brasao .montar{transform:none!important;margin:0 auto!important}
 .sobre-brasao figcaption{transform:none!important;margin:18px auto 0!important;align-self:center!important}
+
+/* ===== Mudança 10: "Centaurus 2017" com o escudo do clube à esquerda e o emblema dos Desbravadores à direita (celular e computador) ===== */
+.linha-tempo .linha-tit{display:flex!important;align-items:center;justify-content:center;gap:12px!important;font-family:var(--titulo)!important;letter-spacing:1.5px!important;color:var(--azul-escuro)!important}
+.linha-tempo .linha-tit::before,.linha-tempo .linha-tit::after{content:"";flex:0 0 auto;height:36px;background-position:center;background-size:contain;background-repeat:no-repeat;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+.linha-tempo .linha-tit::before{width:60px!important;aspect-ratio:auto!important;background-image:url(escudo-novo-480.webp)!important}
+.linha-tempo .linha-tit::after{width:29px;background-image:url(emblema-desbravadores.webp)}
+@media (min-width:701px){
+  .linha-tempo .linha-tit{font-size:28px!important;margin:0 0 20px!important;gap:16px!important}
+  .linha-tempo .linha-tit::before,.linha-tempo .linha-tit::after{height:46px}
+  .linha-tempo .linha-tit::before{width:77px!important}
+  .linha-tempo .linha-tit::after{width:37px}
+}
