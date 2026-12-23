@@ -672,11 +672,10 @@
       const pcRole = !matchMedia('(max-width: 700px)').matches;
       if (pcRole) {
         // no computador ele não aparece na abertura: só quando a pessoa chega na segunda parte (Quem somos)
-        const seg = $('#quem-somos');
-        const r = seg ? seg.getBoundingClientRect() : null;
-        const naSegunda = r && r.top <= innerHeight * 0.35 && r.bottom > innerHeight * 0.5;
-        if (naSegunda) parado = seg;
-        role.classList.toggle('some', !naSegunda);
+        // e também no Sempre Centaurus e no Gigante Vermelho
+        const seg = ['#quem-somos', '#cortina', '#gigante'].map(q => $(q)).filter(Boolean).find(sec => { const r = sec.getBoundingClientRect(); return r.top <= innerHeight * 0.35 && r.bottom > innerHeight * 0.5; }) || null;
+        if (seg) parado = seg;
+        role.classList.toggle('some', !seg);
         return;
       }
       const naAbertura = scrollY < innerHeight * 0.6;
@@ -704,8 +703,9 @@
         let pd = false;
         const desmanchar = () => {
           pd = false;
-          const r = topo.getBoundingClientRect();
-          // fica inteiro no Quem somos; só se desmancha quando a seção está saindo da tela
+          const atual = ['#quem-somos', '#cortina', '#gigante'].map(q => $(q)).filter(Boolean).find(sec => { const rr = sec.getBoundingClientRect(); return rr.top <= innerHeight * 0.35 && rr.bottom > 0; }) || topo;
+          const r = atual.getBoundingClientRect();
+          // fica inteiro na seção; só se desmancha quando ela está saindo da tela
           const d = Math.max(0, Math.min(1, (innerHeight - r.bottom) / (innerHeight * 0.5)));
           role.style.setProperty('--d', d.toFixed(3));
           role.classList.toggle('desmanchando', d > 0);

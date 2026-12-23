@@ -1007,3 +1007,9 @@ footer::before{display:none!important}
   #ano-2017 .ano-num{grid-row:1!important}
   #ano-2017 .ano-foto{grid-column:1/-1!important;max-width:820px;margin:8px auto 0!important;width:100%}
 }
+
+/* ===== computador: escudo e ano centralizados na coluna da esquerda, em todos os anos ===== */
+@media (min-width:701px){
+  .linha-tempo .ano-num{padding:0 14px!important;align-items:center!important;text-align:center!important}
+  .linha-tempo .ano-num::before{margin:0 auto!important}
+}
