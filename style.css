@@ -1030,3 +1030,28 @@ footer::before{display:none!important}
   .linha-tempo .ano-painel{grid-template-columns:minmax(0,190px) minmax(0,1fr)!important;column-gap:44px!important}
   .linha-tempo .ano-num{padding:0 28px 0 10px!important}
 }
+
+/* ===== celular: Mudança 2 (anos da Nossa história), Mudança 3 (agenda igual ao computador), Mudança 4 (espaço no desfile) ===== */
+@media (max-width:700px){
+  /* Mudança 2: escudo e ano centralizados, com faixa colorida embaixo */
+  .linha-tempo .ano-num{flex-direction:row!important;justify-content:center!important;align-items:center!important;gap:14px!important;text-align:center!important;border-bottom:0!important;padding:4px 0 14px!important;margin-bottom:6px!important;position:relative}
+  .linha-tempo .ano-num::before{width:72px!important;margin:0!important;filter:drop-shadow(0 3px 5px rgba(0,0,0,.25))}
+  .linha-tempo .ano-num::after{content:"";position:absolute;left:50%;bottom:0;translate:-50% 0;width:min(220px,70%);height:4px;border-radius:4px;background:linear-gradient(90deg,var(--azul),var(--vermelho),var(--amarelo))}
+  .linha-tempo .ano-painel{padding:20px 18px 22px!important}
+  .linha-tempo .ano-painel p:not(.ano-num){font-size:17px!important;line-height:1.75!important}
+  .linha-tempo .ano-foto{margin-top:16px!important}
+  .linha-tempo .anos{margin-bottom:22px!important}
+  .linha-tempo .anos button{font-size:10.5px!important}
+  .linha-tempo .anos button[aria-selected="true"]{font-size:13px!important;font-weight:800}
+  /* Mudança 3: cabeçalho da agenda igual ao do computador */
+  .ag-topo{background:linear-gradient(150deg,var(--azul) 0%,var(--azul-escuro) 100%);border-top:4px solid var(--vermelho);border-radius:14px;padding:8px 8px!important;margin-bottom:10px!important;box-shadow:0 8px 18px rgba(22,48,127,.25)}
+  .ag-mes{color:#fff!important;gap:8px!important;font-size:clamp(16px,5.2vw,22px)!important;letter-spacing:.5px;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+  .ag-mes span{color:#fff}
+  .ag-escudo{width:auto!important;height:30px!important;filter:drop-shadow(0 2px 4px rgba(0,0,0,.4))}
+  .ag-emblema{height:34px!important}
+  .ag-nav{background:var(--amarelo)!important;color:var(--azul-noite)!important;box-shadow:0 3px 8px rgba(0,0,0,.25);flex:0 0 auto}
+  .ag-legenda{grid-template-columns:repeat(auto-fit,minmax(86px,1fr))!important;gap:8px 8px!important}
+  /* Mudança 4: espaço entre as fotos do desfile e o texto */
+  .desfile-fotos{margin-bottom:44px!important}
+  .desfile-texto{margin-top:0!important;position:relative;z-index:1}
+}
