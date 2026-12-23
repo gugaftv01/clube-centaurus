@@ -164,6 +164,7 @@
     andar(el);
   };
   const mostrarLinhas = el => {
+    if (el && el.dataset.edit === 'hist-2017' && !matchMedia('(max-width: 700px)').matches) return;
     if (!el || calmo || linhasEdicao()) { if (el) el.classList.add('linhas-on'); return; }
     prepararLinhas(el);
     const pals = [...el.querySelectorAll('.pal')];
@@ -231,7 +232,8 @@
   // ===== textos que vão sendo escritos ao chegar neles: fundação da Nossa história e os Nossos ideais =====
   (() => {
     if (calmo || new URLSearchParams(location.search).has('editar') || !('IntersectionObserver' in window)) return;
-    const alvos = [$('#historia-texto .hist-intro'), ...['campori-p1', 'campori-p2', 'desfile-lead', 'desfile-p1', 'desfile-p2', 'voto', 'lei', 'alvo', 'lema', 'objetivo', 'fidelidade'].map(k => document.querySelector(`.ideais [data-edit="${k}"], [data-edit="${k}"]`))].filter(Boolean);
+    const pc = !matchMedia('(max-width: 700px)').matches;
+    const alvos = [$('#historia-texto .hist-intro'), ...(pc ? [document.querySelector('[data-edit="hist-2017"]')] : []), ...['campori-p1', 'campori-p2', 'desfile-lead', 'desfile-p1', 'desfile-p2', 'voto', 'lei', 'alvo', 'lema', 'objetivo', 'fidelidade'].map(k => document.querySelector(`.ideais [data-edit="${k}"], [data-edit="${k}"]`))].filter(Boolean);
     const tarefas = [];
     alvos.forEach(par => {
       const nos = [];
@@ -247,12 +249,13 @@
       t.passo = () => {
         if (t.fim) return;
         const agora = performance.now(); if (!t.inicio) t.inicio = agora;
-        const devagar = t.par.classList.contains('hist-intro') || ['voto', 'lei', 'alvo', 'lema', 'objetivo', 'fidelidade', 'campori-p1', 'campori-p2', 'desfile-lead', 'desfile-p1', 'desfile-p2'].includes(t.par.dataset.edit);
+        const comoFundacao = t.par.classList.contains('hist-intro') || t.par.dataset.edit === 'hist-2017';
+        const devagar = comoFundacao || ['voto', 'lei', 'alvo', 'lema', 'objetivo', 'fidelidade', 'campori-p1', 'campori-p2', 'desfile-lead', 'desfile-p1', 'desfile-p2'].includes(t.par.dataset.edit);
         const antes = { 'campori-p2': 'campori-p1', 'desfile-p2': 'desfile-p1' }[t.par.dataset.edit];
         if (antes) { const ant = tarefas.find(x => x.par.dataset.edit === antes); if (ant && !ant.fim) { if (!ant.rodando) { ant.rodando = true; requestAnimationFrame(ant.passo); } t.inicio = 0; requestAnimationFrame(t.passo); return; } }
         const celular = matchMedia('(max-width: 700px)').matches ? 1.5 : 1;
         // no computador, o texto da Nossa história leva um segundo a mais pra se escrever
-        const extra = (celular === 1 && t.par.classList.contains('hist-intro')) ? 1000 : 0;
+        const extra = (celular === 1 && comoFundacao) ? 1000 : 0;
         const dur = t.total * (devagar ? 50 : 45) * celular + extra;
         t.feito = Math.min(t.total, Math.round(t.total * (agora - t.inicio) / dur));
         let resto = t.feito;

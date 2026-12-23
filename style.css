@@ -898,3 +898,28 @@ footer::before{display:none!important}
   .ideal-box p.grande{font-size:clamp(17px,4.8vw,20px)!important}
   .ideal-box p{font-size:16px}
 }
+
+/* ===== linha do tempo vai até 2027 (11 anos) ===== */
+.linha-tempo .anos{grid-template-columns:repeat(11,minmax(0,1fr))!important}
+.linha-tempo .anos::before,.linha-tempo .anos::after{left:4.545%!important}
+.linha-tempo .anos::before{right:4.545%!important}
+.linha-tempo .anos::after{width:calc(90.91% * var(--p) / 100%)!important}
+/* ===== no computador: escudo e ano centralizados um com o outro, no canto esquerdo ===== */
+@media (min-width:701px){
+  .linha-tempo .ano-num{align-items:center!important;text-align:center;justify-content:flex-start}
+}
+/* ===== agenda grande no computador, ocupando a largura da tela ===== */
+@media (min-width:701px){
+  .agenda-sec .wrap{max-width:min(1500px,96vw)!important}
+  .agenda{padding:clamp(10px,1.6vh,18px) clamp(14px,2vw,28px)!important}
+  .ag-grade,.ag-semana{gap:clamp(4px,.6vw,10px)!important}
+  .ag-sem{font-size:clamp(13px,1.1vw,17px)!important;padding:4px 0!important}
+  .ag-dia{min-height:clamp(56px,calc((100vh - 400px) / 6),150px)!important;padding:6px!important}
+  .ag-num{font-size:clamp(15px,1.3vw,20px)!important}
+  .ag-ev-t{font-size:clamp(8px,13cqi,16px)!important}
+  .ag-ico-img{width:clamp(34px,32cqi,72px)!important}
+  .ag-ico-img[src*="emblema-reuniao"]{width:clamp(30px,28cqi,56px)!important}
+  .ag-ico:not(.ag-ico-img){width:clamp(22px,20cqi,34px);height:clamp(22px,20cqi,34px)}
+  .ag-evs:has(.ag-ev + .ag-ev) .ag-ico-img{width:clamp(24px,22cqi,46px)!important}
+  .ag-evs:has(.ag-ev + .ag-ev) .ag-ico-img[src*="emblema-reuniao"]{width:clamp(22px,20cqi,40px)!important}
+}
