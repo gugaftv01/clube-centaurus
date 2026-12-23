@@ -1,7 +1,7 @@
 // Clube Centaurus: guarda o site no aparelho para abrir rápido, até com internet fraca.
 // Troque o número da versão quando quiser forçar todo mundo a baixar tudo de novo.
-const VERSAO = 'centaurus-v3';
-const BASE = ['./', 'index.html', 'style.css', 'script.js', 'escudo-480.webp', 'icon-192.png', 'manifest.webmanifest'];
+const VERSAO = 'centaurus-v4';
+const BASE = ['./', 'index.html', 'style.css', 'script.js', 'escudo-novo-480.webp', 'icon-192.png', 'manifest.webmanifest'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSAO).then(c => c.addAll(BASE)).then(() => self.skipWaiting()));

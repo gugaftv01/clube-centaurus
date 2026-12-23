@@ -236,12 +236,12 @@ footer::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;bac
 .sempre-tit{margin:10px 0 0;font-family:var(--titulo);font-weight:400;text-transform:uppercase;line-height:.92}
 .sempre-tit span{display:block;will-change:transform}
 /* entrada de cada seção como uma aba por cima da anterior */
-.aba{position:relative;z-index:2;margin-top:-40px;border-radius:40px 40px 0 0;box-shadow:0 -22px 44px rgba(0,0,0,.38)}
-.aba::after{content:"";position:absolute;top:14px;left:50%;width:64px;height:6px;margin-left:-32px;border-radius:6px;background:currentColor;opacity:.22;pointer-events:none}
+.aba{position:relative;z-index:2;margin-top:-40px;border-radius:40px 40px 0 0;box-shadow:0 -12px 26px rgba(0,0,0,.34)}
+main>:has(+.aba),main:has(+footer.aba)>:last-child{border-bottom:56px solid transparent}
+@media(max-width:700px){main>:has(+.aba),main:has(+footer.aba)>:last-child{border-bottom-width:44px}}
 @media(max-width:700px){.aba{margin-top:-28px;border-radius:28px 28px 0 0}}
 .aba-fixa{overflow:clip}
 footer.aba{overflow:hidden;padding-top:60px}
-.aba-fixa::after{z-index:3}
 .cortina2 .cortina-pin{background:radial-gradient(120% 80% at 50% -6%,var(--vermelho) 0%,var(--vermelho-escuro) 26%,var(--azul) 62%,var(--azul-escuro) 86%,var(--azul-noite) 100%)}
 .cortina-palco{position:relative;z-index:1}
 .cortina2 .cortina-palco img{width:min(46vw,300px)}
@@ -314,7 +314,7 @@ a:focus-visible{outline:3px solid var(--amarelo);outline-offset:2px}
 .portal .ico{width:32px;height:32px;border-radius:50%;background:var(--creme);display:grid;place-items:center;box-shadow:inset 0 0 0 2px rgba(244,198,75,.7)}
 .portal svg{width:18px;height:18px;color:var(--azul)}
 .menu nav{margin-left:auto}
-@media(max-width:640px){.menu{flex-wrap:wrap;row-gap:4px;padding-top:8px;padding-bottom:6px}.menu .marca{order:1}.portal{order:2;margin-left:auto;font-size:13px;padding:5px 12px 5px 5px}.portal .ico{width:28px;height:28px}.menu nav{order:3;flex-basis:100%;justify-content:safe center;margin-left:0;overflow-x:auto;scrollbar-width:none}.menu nav a{flex:none}.menu:not(.solido) nav{display:none}}
+@media(max-width:1080px){.menu{flex-wrap:wrap;row-gap:4px;padding-top:8px;padding-bottom:6px}.menu .marca{order:1}.portal{order:2;margin-left:auto;font-size:13px;padding:5px 12px 5px 5px}.portal .ico{width:28px;height:28px}.menu nav{order:3;flex-basis:100%;justify-content:safe center;margin-left:0;overflow-x:auto;scrollbar-width:none}.menu nav a{flex:none}.menu:not(.solido) nav{display:none}}
 #aviso{position:fixed;inset:0;z-index:40;background:radial-gradient(120% 60% at 50% 0%,#16307F 0%,#0A1A45 45%,#060F2B 100%);display:none;overflow-y:auto;overscroll-behavior:contain;padding:0 0 calc(40px + env(safe-area-inset-bottom))}
 #aviso.ativo{display:block}
 .portal-barra{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:10px max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));background:rgba(6,15,43,.97);border-bottom:3px solid var(--vermelho)}
@@ -449,3 +449,423 @@ a:focus-visible{outline:3px solid var(--amarelo);outline-offset:2px}
   .rev{opacity:1;transform:none;transition:none}
   .junta{height:auto}.pin{position:static;height:auto;padding:90px 20px 20px}.dica{display:none}
 }
+
+
+
+/* ===== Nossa história ano a ano ===== */
+#historia-texto p.hist-intro{font-size:clamp(16px,1.6vw,18px);line-height:1.7}
+.anos{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:4px 2px 10px;margin:4px 0 14px;scroll-snap-type:x proximity}
+.anos::-webkit-scrollbar{display:none}
+.anos button{flex:none;scroll-snap-align:start;min-height:44px;padding:8px 16px;border-radius:30px;border:2px solid var(--azul);background:#fff;color:var(--azul);font:800 16px system-ui,sans-serif;cursor:pointer}
+.anos button[aria-selected="true"]{background:var(--vermelho);border-color:var(--vermelho);color:#fff}
+.anos button:focus-visible{outline:3px solid var(--amarelo);outline-offset:2px}
+.ano-painel{animation:ano-entra .35s ease}
+@keyframes ano-entra{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#historia-texto .ano-num{font-family:var(--titulo);font-size:clamp(40px,6vw,60px);line-height:1;color:var(--vermelho);margin:0 0 8px}
+.diretoria{list-style:none;margin:14px 0 0;padding:14px 16px;border-radius:16px;background:#EEF2FC;display:grid;gap:4px;font-size:15px;color:#1b2a52}
+.diretoria span{font-weight:800;color:var(--azul)}
+#historia-texto p.hist-fim{margin:22px 0 0;font-style:italic;font-weight:700;color:var(--vermelho);text-align:center;font-size:clamp(17px,1.8vw,20px)}
+@media(prefers-reduced-motion:reduce){.ano-painel{animation:none}}
+
+/* ===== Nossa história: título grande amarelo e letra mais gostosa de ler ===== */
+.hist-tit{margin:0 0 14px;font-family:var(--titulo);font-weight:400;text-transform:uppercase;font-size:clamp(38px,5.4vw,58px);line-height:1;letter-spacing:1px;color:var(--amarelo);-webkit-text-stroke:1.5px var(--azul-noite);paint-order:stroke fill;text-shadow:3px 3px 0 var(--azul-noite),0 6px 14px rgba(6,15,43,.25)}
+#historia-texto p:not(.ano-num),#historia-texto .diretoria{font-family:Georgia,"Iowan Old Style","Noto Serif","Droid Serif","Times New Roman",serif;letter-spacing:0}
+#historia-texto p.hist-intro,#historia-texto .ano-painel p:not(.ano-num){font-size:clamp(18px,1.9vw,21px);line-height:1.8;font-weight:400;color:#17224a}
+#historia-texto strong{font-weight:700;color:var(--azul)}
+#historia-texto .diretoria{font-size:16px}
+
+.diretoria{list-style:none;margin:18px 0 0;padding:0;background:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.diretoria li{display:flex;flex-direction:column;gap:2px;padding:12px 14px 12px 16px;border-radius:14px;background:linear-gradient(135deg,#F4F7FF,#E6ECFB);border-left:5px solid var(--vermelho);box-shadow:0 6px 14px rgba(22,48,127,.10)}
+.diretoria li:nth-child(even){border-left-color:var(--azul)}
+.diretoria li:first-child{grid-column:1/-1;background:linear-gradient(135deg,var(--azul),var(--azul-escuro));border-left-color:var(--amarelo)}
+.diretoria li:first-child span{color:var(--amarelo)}.diretoria li:first-child b{color:#fff;font-size:19px}
+.diretoria span{font:700 11px system-ui,sans-serif;letter-spacing:2px;text-transform:uppercase;color:var(--vermelho)}
+.diretoria b{font-size:17px;color:#17224a}
+#historia-texto p.hist-fim{position:relative;isolation:isolate;padding:46px 18px;margin-top:28px}
+#historia-texto p.hist-fim::before{content:"";position:absolute;inset:0;z-index:-1;background:url(emblema-desbravadores.svg) center/contain no-repeat;opacity:.16}
+
+/* ===== Nossa história: linha do tempo profissional ===== */
+.linha-tempo{max-width:980px;margin:56px auto 0;color:#17224a}
+.linha-tit{text-align:center;font:700 12px system-ui,sans-serif;letter-spacing:4px;text-transform:uppercase;color:var(--vermelho);margin:0 0 18px}
+.linha-tempo .anos{position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:0;overflow:visible;padding:0;margin:0 0 26px;--p:0%}
+.linha-tempo .anos::before,.linha-tempo .anos::after{content:"";position:absolute;top:11px;left:6.25%;height:4px;border-radius:4px}
+.linha-tempo .anos::before{right:6.25%;background:#D6DEF2}
+.linha-tempo .anos::after{width:calc(87.5% * var(--p) / 100%);background:linear-gradient(90deg,var(--azul),var(--vermelho));transition:width .4s ease}
+.linha-tempo .anos button{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:8px;min-height:56px;padding:0;border:0;border-radius:12px;background:none;color:#5a6688;font:700 clamp(12px,1.6vw,16px) system-ui,sans-serif;cursor:pointer}
+.linha-tempo .anos button::before{content:"";width:26px;height:26px;border-radius:50%;background:#fff;border:4px solid #C3D0F2;box-sizing:border-box;transition:all .25s}
+.linha-tempo .anos button.passou::before{border-color:var(--azul);background:var(--azul)}
+.linha-tempo .anos button[aria-selected="true"]{color:var(--vermelho)}
+.linha-tempo .anos button[aria-selected="true"]::before{border-color:var(--vermelho);background:#fff;box-shadow:0 0 0 6px rgba(210,30,38,.18);transform:scale(1.15)}
+.linha-tempo .anos button:focus-visible{outline:3px solid var(--amarelo);outline-offset:4px}
+.linha-tempo .ano-painel{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:8px 28px;align-items:start;padding:30px 32px;border-radius:26px;background:#fff;border-top:7px solid var(--vermelho);box-shadow:0 24px 50px rgba(22,48,127,.16)}
+.linha-tempo .ano-num{grid-row:1/3;margin:0;font-family:var(--titulo);font-size:clamp(54px,7vw,84px);line-height:.9;color:var(--vermelho);border-right:3px solid #E3E8F3;padding-right:20px}
+.linha-tempo .ano-painel p:not(.ano-num){margin:0;font-family:Georgia,"Iowan Old Style","Noto Serif","Droid Serif","Times New Roman",serif;font-size:clamp(17px,1.8vw,20px);line-height:1.8;color:#17224a}
+.linha-tempo .diretoria{grid-column:2;margin-top:18px;font-family:Georgia,"Noto Serif",serif}
+.ano-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 0}
+.ano-nav button{display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:8px 16px;border-radius:30px;border:2px solid var(--azul);background:#fff;color:var(--azul);font:700 14px system-ui,sans-serif;cursor:pointer}
+.ano-nav button svg{width:18px;height:18px}
+.ano-nav button:disabled{opacity:.35;cursor:default}
+.ano-nav button:focus-visible{outline:3px solid var(--amarelo);outline-offset:2px}
+.ano-cont{font:700 13px system-ui,sans-serif;letter-spacing:1px;color:#5a6688}
+.linha-tempo .hist-fim{position:relative;isolation:isolate;margin:34px auto 0;max-width:760px;padding:52px 18px;text-align:center;font-family:Georgia,"Noto Serif",serif;font-style:italic;font-weight:700;font-size:clamp(19px,2.2vw,24px);line-height:1.5;color:var(--vermelho)}
+.linha-tempo .hist-fim::before{content:"";position:absolute;inset:0;z-index:-1;background:url(emblema-desbravadores.svg) center/contain no-repeat;opacity:.16}
+@media(max-width:700px){
+  .linha-tempo{margin-top:40px}
+  .linha-tempo .anos button{font-size:11px;gap:6px}
+  .linha-tempo .anos button::before{width:20px;height:20px;border-width:3px}
+  .linha-tempo .anos::before,.linha-tempo .anos::after{top:8px;height:3px}
+  .linha-tempo .ano-painel{grid-template-columns:1fr;padding:22px 18px}
+  .linha-tempo .ano-num{grid-row:auto;border-right:0;border-bottom:3px solid #E3E8F3;padding:0 0 10px;font-size:56px}
+  .linha-tempo .diretoria{grid-column:1}
+  .ano-nav button{padding:8px 12px;font-size:13px}
+  .ano-cont{font-size:12px}
+}
+/* ===== aviso para descer ===== */
+.role{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 12px 4px;border-radius:30px;background:rgba(6,15,43,.78);border:1px solid rgba(244,198,75,.6);color:#fff;font:700 10px system-ui,sans-serif;letter-spacing:1.6px;text-transform:uppercase;text-decoration:none;box-shadow:0 6px 14px rgba(0,0,0,.35);transition:opacity .3s,transform .3s;cursor:pointer}
+.role svg{width:18px;height:18px;color:var(--amarelo);animation:role-pula 1.3s ease-in-out infinite}
+.role.some{opacity:0;transform:translate(-50%,16px);pointer-events:none}
+body.portal-aberto .role{display:none}
+@keyframes role-pula{0%,100%{transform:translateY(-3px)}50%{transform:translateY(5px)}}
+@media(prefers-reduced-motion:reduce){.role svg{animation:none}}
+/* ===== cada parte ocupa a tela toda e encaixa ao deslizar ===== */
+html{scroll-snap-type:none}
+#topo,main>section,body>footer{scroll-snap-align:start;scroll-snap-stop:normal}
+main>section:not(.aba-fixa){min-height:calc(100svh - 72px)}
+body.portal-aberto,html:has(body.portal-aberto){scroll-snap-type:none}
+
+/* ===== Nossa história: leitura limpa e diretoria em ficha (versão 3) ===== */
+#historia-texto p.hist-intro,.linha-tempo .ano-painel p:not(.ano-num),.linha-tempo .hist-fim{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif!important}
+#historia-texto p.hist-intro{font-size:clamp(17px,1.7vw,19px);line-height:1.75;font-weight:400;color:#1f2b4d;text-align:left}
+#historia-texto strong{font-weight:700;color:var(--azul)}
+.linha-tempo .ano-painel{grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:20px 32px;padding:32px 34px}
+.linha-tempo .ano-num{grid-row:1/3}
+.linha-tempo .ano-painel p:not(.ano-num){font-size:clamp(17px,1.7vw,19px);line-height:1.75;font-weight:400;color:#1f2b4d;max-width:62ch}
+.linha-tempo .hist-fim{font-style:normal;font-weight:800;letter-spacing:.2px}
+.ficha{grid-column:2;margin-top:4px;border:1px solid #DCE3F3;border-radius:16px;overflow:hidden;background:#fff}
+.ficha-tit{margin:0!important;padding:10px 16px;background:var(--azul-noite);color:#fff!important;font:800 12px system-ui,sans-serif!important;letter-spacing:2.5px;text-transform:uppercase;line-height:1.4!important}
+.ficha .diretoria{display:block;margin:0;padding:0;background:none;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.ficha .diretoria li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:11px 16px;border:0;border-top:1px solid #EDF1FA;border-radius:0;background:#fff;box-shadow:none;flex-direction:row}
+.ficha .diretoria li:first-child{border-top:0;background:#F5F8FF}
+.ficha .diretoria li:nth-child(even){background:#FAFBFE}
+.ficha .diretoria li:first-child span,.ficha .diretoria span{font:600 12px system-ui,sans-serif;letter-spacing:1.2px;text-transform:uppercase;color:#6B7699}
+.ficha .diretoria li:first-child b,.ficha .diretoria b{font:700 16px system-ui,sans-serif;color:#17224a;text-align:right}
+.ficha .diretoria li:first-child b{color:var(--vermelho)}
+@media(max-width:700px){.linha-tempo .ano-painel{grid-template-columns:1fr;padding:22px 18px;gap:14px}.ficha{grid-column:1}.ficha .diretoria li{padding:10px 14px}.ficha .diretoria b{font-size:15px}}
+/* botão role para baixo amarelo e menor */
+.role{background:var(--amarelo)!important;border:0!important;color:var(--azul-noite)!important;padding:5px 11px 4px!important;font-size:9.5px!important;letter-spacing:1.4px!important;box-shadow:0 4px 12px rgba(0,0,0,.3)!important}
+.role svg{color:var(--azul-noite)!important;width:16px!important;height:16px!important}
+
+/* ===== grito de guerra se constrói ao descer, alternando os lados ===== */
+.grito .constroi{opacity:0;transition:opacity .6s ease,transform .7s cubic-bezier(.2,.9,.2,1.05)}
+.grito .de-esq{transform:translateX(-18vw)}
+.grito .de-dir{transform:translateX(18vw)}
+.grito .de-baixo{transform:translateY(40px) scale(.85)}
+.grito .constroi.on{opacity:1;transform:none}
+.grito{overflow-x:clip}
+@media(prefers-reduced-motion:reduce){.grito .constroi{opacity:1;transform:none;transition:none}}
+
+/* ===== Nossa história: texto mais forte e nomes em negrito preto ===== */
+#historia-texto p.hist-intro,.linha-tempo .ano-painel p:not(.ano-num){color:#0F1838!important;font-weight:500!important}
+#historia-texto strong,.linha-tempo strong{color:#000!important;font-weight:800!important}
+
+/* ===== diretoria no mesmo padrão do Painel dos membros ===== */
+.ficha{grid-column:1/-1;border:0;border-radius:0;overflow:visible;background:none;margin-top:10px}
+.ficha-tit{background:none!important;color:var(--vermelho)!important;padding:0 0 12px!important;font:700 12px system-ui,sans-serif!important;letter-spacing:4px!important;text-align:center}
+.ficha .diretoria{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;perspective:1000px}
+.ficha .diretoria li,.ficha .diretoria li:first-child,.ficha .diretoria li:nth-child(even){display:flex;flex-direction:column-reverse;justify-content:center;align-items:center;gap:6px;text-align:center;padding:22px 14px 18px;border:0;border-top:6px solid var(--vermelho);border-radius:20px;background:linear-gradient(150deg,var(--azul) 0%,var(--azul-escuro) 100%);box-shadow:0 18px 36px rgba(22,48,127,.28)}
+.ficha .diretoria li:nth-child(even){background:linear-gradient(150deg,var(--vivo) 0%,var(--vermelho-escuro) 100%);border-top-color:var(--azul)}
+.ficha .diretoria li:first-child{grid-column:1/-1}
+.ficha .diretoria li b,.ficha .diretoria li:first-child b{font-family:var(--titulo)!important;font-weight:400!important;font-size:clamp(22px,2.6vw,30px)!important;line-height:1.05;color:#fff!important;text-align:center;text-shadow:0 2px 0 rgba(0,0,0,.18),0 8px 18px rgba(0,0,0,.3);text-transform:uppercase;letter-spacing:.5px}
+.ficha .diretoria li span,.ficha .diretoria li:first-child span{font:800 11px system-ui,sans-serif!important;letter-spacing:2.5px!important;text-transform:uppercase;color:rgba(255,255,255,.85)!important}
+.ficha .diretoria li:first-child span{color:var(--amarelo)!important}
+.ano-nav{justify-content:center;gap:16px}
+@media(max-width:700px){.ficha .diretoria{grid-template-columns:1fr 1fr}.ficha .diretoria li b{font-size:20px!important}}
+
+/* ===== quadrinhos 2017 / Formosa / 17ª: todos azuis, sem a faixa vermelha, destaque amarelo ===== */
+.about .fatos .card,.about .fatos .card:nth-child(2){background:linear-gradient(150deg,var(--azul) 0%,var(--azul-escuro) 100%)!important;border:0!important;border-top:0!important}
+.about .fatos .card strong,.about .fatos .card:nth-child(2) strong{color:var(--amarelo)!important}
+.about .fatos .card .ico-dado{background:rgba(244,198,75,.18)}
+.about .fatos .card .ico-dado svg{stroke:var(--amarelo)}
+
+.digitando::after{content:"";display:inline-block;width:2px;height:1.05em;margin-left:2px;vertical-align:-.15em;background:var(--vermelho);animation:cursor-pisca .8s steps(1) infinite}
+@keyframes cursor-pisca{50%{opacity:0}}
+
+/* ===== menu sem nada um por cima do outro ===== */
+.menu nav a{white-space:nowrap}
+.hero{padding-top:88px}
+@media(max-width:1080px){
+  html{scroll-padding-top:112px}
+  .menu nav{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);padding:0 10px}
+  .menu nav::-webkit-scrollbar{display:none}
+  .menu nav a{min-height:38px;padding:8px 11px}
+}
+
+/* ===== "Nosso primeiro" pela esquerda e "Campori" pela direita, como no grito ===== */
+#campori-titulo .constroi{display:inline-block;opacity:0;transition:opacity .6s ease,transform .7s cubic-bezier(.2,.9,.2,1.05)}
+#campori-titulo .de-esq{transform:translateX(-18vw)}
+#campori-titulo .de-dir{transform:translateX(18vw);transition-delay:.15s}
+#campori-titulo .constroi.on{opacity:1;transform:none}
+#campori{overflow-x:clip}
+@media(prefers-reduced-motion:reduce){#campori-titulo .constroi{opacity:1;transform:none;transition:none}}
+
+/* ===== fotos do Campori trocando de lugar ===== */
+#painel-fotos .fotos{position:relative}
+.foto-voa{position:absolute;z-index:3;object-fit:cover;border-radius:15px;box-shadow:0 18px 40px rgba(0,0,0,.45);pointer-events:none}
+
+/* ===== título do desfile entrando dos lados ===== */
+#desfile-titulo .constroi{display:inline-block;opacity:0;transition:opacity .6s ease,transform .7s cubic-bezier(.2,.9,.2,1.05)}
+#desfile-titulo .de-dir{transform:translateX(18vw)}
+#desfile-titulo .de-esq{transform:translateX(-18vw);transition-delay:.15s}
+#desfile-titulo .constroi.on{opacity:1;transform:none}
+#desfile-titulo .tit-a{color:inherit;font-size:inherit;display:inline-block}
+#desfile{overflow-x:clip}
+@media(prefers-reduced-motion:reduce){#desfile-titulo .constroi{opacity:1;transform:none;transition:none}}
+
+/* ===== linhas da esquerda para a direita (Lei e anos da Nossa história) ===== */
+.linhas .pal{display:inline-block;opacity:0;transform:translateX(-14px);transition:opacity .35s ease,transform .45s cubic-bezier(.2,.8,.2,1)}
+.linhas.linhas-on .pal{opacity:1;transform:none}
+.linhas.sem-trans .pal{transition:none!important}
+@media(prefers-reduced-motion:reduce){.linhas .pal{opacity:1;transform:none;transition:none}}
+/* ===== diretoria: todos no mesmo padrão, o diretor só um pouco em destaque ===== */
+.ficha .diretoria li:first-child{grid-column:auto!important;border-top-color:var(--amarelo)!important;box-shadow:0 0 0 2px rgba(244,198,75,.55),0 18px 36px rgba(22,48,127,.28)}
+
+/* ===== foto do ano na linha do tempo ===== */
+.linha-tempo .ano-foto{grid-column:2;margin:6px 0 0}
+.linha-tempo .ano-foto .dfoto{display:block;width:100%;padding:0;border:4px solid #fff;border-radius:18px;overflow:hidden;background:#E9EEF9;cursor:zoom-in;box-shadow:0 16px 34px rgba(22,48,127,.22)}
+.linha-tempo .ano-foto img{display:block;width:100%;height:auto;object-fit:cover}
+.linha-tempo .ano-foto figcaption{margin-top:8px;font:600 13px system-ui,sans-serif;color:#5A6688;text-align:center}
+@media(max-width:700px){.linha-tempo .ano-foto{grid-column:1}}
+
+/* ===== diretoria: todos num quadro só, no padrão do painel ===== */
+.linha-tempo .ficha{border-radius:22px;overflow:hidden;background:linear-gradient(150deg,var(--azul) 0%,var(--azul-escuro) 100%);border-top:6px solid var(--vermelho);box-shadow:0 18px 36px rgba(22,48,127,.28);padding:0}
+.linha-tempo .ficha .ficha-tit{margin:0!important;padding:16px 20px 4px!important;text-align:left;background:none!important;color:var(--amarelo)!important;font:800 12px system-ui,sans-serif!important;letter-spacing:2.5px!important;text-transform:uppercase}
+.linha-tempo .ficha .diretoria{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0!important;padding:6px 8px 12px!important;margin:0!important;perspective:none}
+.linha-tempo .ficha .diretoria li,.linha-tempo .ficha .diretoria li:first-child,.linha-tempo .ficha .diretoria li:nth-child(even){flex-direction:column-reverse!important;align-items:flex-start!important;text-align:left!important;gap:2px!important;padding:10px 12px!important;margin:0!important;border:0!important;border-bottom:1px solid rgba(255,255,255,.12)!important;border-radius:0!important;background:none!important;box-shadow:none!important;transform:none!important;grid-column:auto!important}
+.linha-tempo .ficha .diretoria li b,.linha-tempo .ficha .diretoria li:first-child b{font-size:clamp(20px,2.2vw,26px)!important;text-align:left!important}
+.linha-tempo .ficha .diretoria li span{color:rgba(255,255,255,.75)!important}
+.linha-tempo .ficha .diretoria li:first-child span{color:var(--amarelo)!important}
+.linha-tempo .ficha .diretoria li:first-child b{color:var(--amarelo)!important}
+@media(max-width:700px){.linha-tempo .ficha .diretoria{grid-template-columns:1fr 1fr}.linha-tempo .ficha .diretoria li b{font-size:19px!important}}
+
+/* ===== diretoria: um cargo embaixo do outro ===== */
+.linha-tempo .ficha .diretoria{grid-template-columns:1fr!important;padding:4px 10px 10px!important}
+.linha-tempo .ficha .diretoria li,.linha-tempo .ficha .diretoria li:first-child,.linha-tempo .ficha .diretoria li:nth-child(even){flex-direction:row!important;justify-content:space-between!important;align-items:baseline!important;gap:14px!important;padding:12px 12px!important}
+.linha-tempo .ficha .diretoria li:last-child{border-bottom:0!important}
+.linha-tempo .ficha .diretoria li span{flex:none}
+.linha-tempo .ficha .diretoria li b,.linha-tempo .ficha .diretoria li:first-child b{text-align:right!important;font-size:clamp(19px,2vw,24px)!important}
+@media(max-width:420px){.linha-tempo .ficha .diretoria li,.linha-tempo .ficha .diretoria li:first-child,.linha-tempo .ficha .diretoria li:nth-child(even){flex-direction:column!important;align-items:flex-start!important;gap:2px!important}.linha-tempo .ficha .diretoria li b,.linha-tempo .ficha .diretoria li:first-child b{text-align:left!important}}
+
+/* ===== diretoria: ano em cima, nome à esquerda e cargo à direita ===== */
+.linha-tempo .ficha .ficha-tit{display:flex;flex-direction:column;gap:2px}
+.linha-tempo .ficha .ft-ano{font-family:var(--titulo);font-weight:400;font-size:clamp(34px,4vw,46px);line-height:1;letter-spacing:1px;color:#fff;text-shadow:0 3px 10px rgba(0,0,0,.3)}
+.linha-tempo .ficha .diretoria li,.linha-tempo .ficha .diretoria li:first-child,.linha-tempo .ficha .diretoria li:nth-child(even){flex-direction:row-reverse!important}
+.linha-tempo .ficha .diretoria li b,.linha-tempo .ficha .diretoria li:first-child b{text-align:left!important}
+.linha-tempo .ficha .diretoria li span{text-align:right}
+@media(max-width:420px){.linha-tempo .ficha .diretoria li,.linha-tempo .ficha .diretoria li:first-child,.linha-tempo .ficha .diretoria li:nth-child(even){flex-direction:column-reverse!important}.linha-tempo .ficha .diretoria li span{text-align:left}}
+
+/* ===== painel da diretoria: "Ano AAAA" bem visível e o escudo clarinho no fundo ===== */
+.linha-tempo .ficha{position:relative;isolation:isolate}
+.linha-tempo .ficha::after{content:"";position:absolute;z-index:-1;right:-6%;bottom:-8%;width:72%;aspect-ratio:900/538;background:url(escudo-novo-480.webp) center/contain no-repeat;opacity:.13;pointer-events:none}
+.linha-tempo .ficha .ft-ano{font-size:clamp(38px,5vw,54px)!important;color:#fff!important;letter-spacing:2px!important;text-transform:uppercase}
+.linha-tempo .ficha .ficha-tit span{color:var(--amarelo)}
+@media(max-width:700px){.linha-tempo .ficha::after{width:92%;right:-12%;bottom:-6%}}
+
+/* ===== título do painel centralizado e sem amarelo (amarelo só no diretor) ===== */
+.linha-tempo .ficha .ficha-tit{align-items:center;text-align:center!important;padding:18px 20px 8px!important;border-bottom:1px solid rgba(255,255,255,.14)}
+.linha-tempo .ficha .ficha-tit span{color:rgba(255,255,255,.8)!important;letter-spacing:4px}
+.linha-tempo .ficha .ft-ano{color:#fff!important}
+
+/* ===== montagem de fotos de 2017: a do grupo grande no meio, as outras em volta ===== */
+.montagem{display:grid;grid-template-columns:1fr 3fr 1fr;grid-template-areas:"a c b" "d c e" "f c g";gap:8px}
+.montagem .m-c{grid-area:c}.montagem .m-a{grid-area:a}.montagem .m-b{grid-area:b}.montagem .m-c2{grid-area:d}.montagem .m-d{grid-area:e}.montagem .m-e{grid-area:f}.montagem .m-f{grid-area:g}
+.linha-tempo .ano-montagem .dfoto{border-width:3px;border-radius:12px;height:100%}
+.linha-tempo .ano-montagem .dfoto img{width:100%;height:100%;aspect-ratio:3/2;object-fit:cover}
+.linha-tempo .ano-montagem .m-c img{aspect-ratio:auto}
+.linha-tempo .ano-montagem{grid-column:1/-1}
+@media(max-width:700px){
+  .montagem{grid-template-columns:repeat(3,1fr);grid-template-areas:"c c c" "a b d" "e f g"}
+  .linha-tempo .ano-montagem .m-c img{aspect-ratio:3/2}
+}
+
+/* ===== no computador, as linhas entram alternando: esquerda, direita, esquerda... ===== */
+.linhas .pal.de-dir{transform:translateX(14px)}
+.linhas.linhas-on .pal.de-dir{transform:none}
+.linha-tempo .ficha-tit .pal{opacity:1!important;transform:none!important}
+
+/* ===== celular igual ao computador no painel: nome à esquerda, cargo à direita ===== */
+@media(max-width:420px){
+  .linha-tempo .ficha .diretoria li,.linha-tempo .ficha .diretoria li:first-child,.linha-tempo .ficha .diretoria li:nth-child(even){flex-direction:row-reverse!important;align-items:baseline!important;justify-content:space-between!important;gap:10px!important}
+  .linha-tempo .ficha .diretoria li span{text-align:right!important;font-size:9.5px!important;letter-spacing:1.2px!important;flex:0 1 auto;max-width:48%}
+  .linha-tempo .ficha .diretoria li b,.linha-tempo .ficha .diretoria li:first-child b{font-size:17px!important}
+}
+
+/* ===== grito: subindo de volta, ele se escreve (sem deslizar) ===== */
+.grito.sem-slide .constroi{transition:none!important;transform:none!important}
+.grito.digitando-grito .grito-sempre::after{content:"";display:inline-block;width:3px;height:.9em;margin-left:4px;vertical-align:-.1em;background:var(--vermelho);animation:cursor-pisca .8s steps(1) infinite}
+
+/* ===== fotos do Campori como cartas: escudo no verso, viram e mostram a foto ===== */
+.fotos.cartas .foto img,.fotos.cartas .foto .verso{backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .8s cubic-bezier(.3,.7,.2,1) var(--atraso,0ms)}
+.fotos.cartas .foto img{transform:perspective(900px) rotateY(180deg)}
+.fotos.cartas .foto .verso{position:absolute;inset:0;border-radius:15px;background:url(escudo-novo-480.webp) center/62% auto no-repeat,radial-gradient(circle at 50% 40%,var(--azul) 0%,var(--azul-escuro) 75%);transform:perspective(900px) rotateY(0deg);pointer-events:none}
+.fotos.cartas.viradas .foto img{transform:perspective(900px) rotateY(0deg)}
+.fotos.cartas.viradas .foto .verso{transform:perspective(900px) rotateY(-180deg)}
+
+/* ===== "Como tudo aconteceu" com cara de acampamento ===== */
+.historia .card-campori{position:relative;overflow:hidden;padding:30px 30px 26px;border-radius:24px;border:0;border-left:7px solid var(--vermelho);background:radial-gradient(1.5px 1.5px at 12% 18%,#fff 60%,transparent 61%),radial-gradient(1.5px 1.5px at 78% 12%,#fff 60%,transparent 61%),radial-gradient(1px 1px at 52% 30%,#fff 60%,transparent 61%),radial-gradient(1px 1px at 90% 40%,#fff 60%,transparent 61%),radial-gradient(1.2px 1.2px at 30% 8%,#fff 60%,transparent 61%),linear-gradient(170deg,#0A1A45 0%,#16307F 70%,#1d3a8f 100%);box-shadow:0 22px 50px rgba(0,0,0,.4)}
+.historia .card-campori::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:repeating-linear-gradient(90deg,var(--vermelho) 0 18px,transparent 18px 26px);opacity:.75}
+.campo-icones{display:flex;gap:10px;align-items:flex-end;margin-bottom:16px}
+.campo-icones svg:first-child{width:64px;height:40px}.campo-icones svg:last-child{width:34px;height:34px;animation:fogo 1.6s ease-in-out infinite alternate;transform-origin:50% 100%}
+@keyframes fogo{to{transform:scale(1.06,1.12)}}
+.historia .card-campori p{font-size:clamp(16px,1.6vw,18px);line-height:1.8;color:#EEF2FF}
+.historia .card-campori p strong{color:var(--amarelo)}
+@media(prefers-reduced-motion:reduce){.campo-icones svg:last-child{animation:none}}
+@media(max-width:700px){.historia .card-campori{padding:24px 20px 22px}}
+
+/* ===== "Role para baixo": sem o botão amarelo, só um círculo parado em volta das palavras ===== */
+.role{background:rgba(6,15,43,.28)!important;border:2px solid var(--amarelo)!important;color:var(--amarelo)!important;box-shadow:none!important;border-radius:999px!important;padding:6px 14px 4px!important;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.role svg{color:var(--amarelo)!important;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+
+
+/* ===== animações de entrada mais devagar ===== */
+.linhas .pal{transition:opacity .6s ease,transform .75s cubic-bezier(.2,.8,.2,1)!important}
+.linhas.sem-trans .pal{transition:none!important}
+.grito .constroi,#campori-titulo .constroi,#desfile-titulo .constroi{transition:opacity 1.1s ease,transform 1.3s cubic-bezier(.2,.9,.2,1.05)!important}
+.grito.sem-slide .constroi{transition:none!important}
+@media(prefers-reduced-motion:reduce){.linhas .pal,.grito .constroi,#campori-titulo .constroi,#desfile-titulo .constroi{transition:none!important}}
+/* ===== "Role para baixo": botão todo amarelo, letra preta em negrito, sem 3D ===== */
+.role{background:var(--amarelo)!important;border:0!important;color:#000!important;font-weight:800!important;text-shadow:none!important;box-shadow:0 4px 12px rgba(0,0,0,.3)!important}
+.role svg{color:#000!important;filter:none!important}
+
+/* ===== fotos da Nossa história maiores e mais fáceis de ver no celular ===== */
+@media(max-width:700px){
+  .linha-tempo .ano-foto{margin:4px -10px 0}
+  .linha-tempo .ano-foto .dfoto{border-width:3px;border-radius:14px}
+  .linha-tempo .ano-foto figcaption{font-size:14px}
+  .montagem{grid-template-columns:1fr 1fr!important;grid-template-areas:"c c" "a b" "d e" "f g"!important;gap:8px}
+  .linha-tempo .ano-montagem .dfoto img{aspect-ratio:4/3!important}
+  .linha-tempo .ano-montagem .m-c img{aspect-ratio:3/2!important}
+}
+
+/* ===== escrita sem pulos: o resto do texto fica guardado no lugar, invisível ===== */
+.escrevendo .falta{visibility:hidden}
+.escrevendo .falta.cursor::before{content:"";visibility:visible;display:inline-block;width:2px;height:1.05em;margin-right:-2px;vertical-align:-.15em;background:var(--vermelho);animation:cursor-pisca .8s steps(1) infinite}
+
+/* ===== "Role para baixo": letras mais fortes e um círculo preto parado em volta ===== */
+.role{font-weight:900!important;font-size:11px!important;letter-spacing:1.6px!important;border:2.5px solid #000!important;box-shadow:0 0 0 2px var(--amarelo),0 4px 12px rgba(0,0,0,.35)!important}
+.role svg{stroke-width:3.4}
+
+/* ===== linha "Desbravadores · Formosa – GO · desde 2017" da abertura em amarelo ===== */
+.hero .sub{color:var(--amarelo)!important}
+
+/* ===== "Nossa história" no celular: amarelo forte, chapado, sem efeito 3D ===== */
+@media(max-width:700px){
+  .hist-tit{color:#E8B84A!important;-webkit-text-stroke:0!important;text-shadow:0 1px 0 rgba(10,26,69,.18)!important;font-size:42px!important;letter-spacing:1.5px!important;line-height:1.05!important;margin:0 0 12px!important;transform:none!important}
+}
+
+/* ===== "Nossa história" no celular: menor, com o escudo do clube ao lado ===== */
+@media(max-width:700px){
+  .hist-tit{display:flex!important;align-items:center;gap:10px;font-size:30px!important;letter-spacing:1.2px!important}
+  .hist-tit::before{content:"";flex:none;width:56px;aspect-ratio:900/538;background:url(escudo-novo-480.webp) center/contain no-repeat}
+}
+
+/* ===== escudo do clube ao lado do ano em cada ano da linha do tempo ===== */
+.linha-tempo .ano-num{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.linha-tempo .ano-num::before{content:"";width:min(110px,100%);aspect-ratio:900/538;background:url(escudo-novo-480.webp) center/contain no-repeat}
+@media(max-width:700px){.linha-tempo .ano-num{flex-direction:row;align-items:center;gap:12px}.linha-tempo .ano-num::before{width:64px}}
+.ano-breve p[data-edit]{color:#6B7699!important;font-style:italic}
+
+/* ===== nó de pescador: corda vermelha e azul que se unem ao rolar ===== */
+.no-pescador{background:#fff;padding:10px 16px 50px;display:flex;justify-content:center}
+.no-pescador svg{width:min(760px,100%);height:auto;overflow:visible}
+.np-corda path{fill:none;stroke-linecap:butt;stroke-linejoin:round}
+.np-base{stroke-width:18}
+.np-verm .np-base{stroke:url(#cv)}.np-azul .np-base{stroke:url(#ca)}
+.np-gomo{stroke-width:16;stroke-dasharray:5 4;opacity:.32}
+.np-verm .np-gomo{stroke:#4a0611}.np-azul .np-gomo{stroke:#06184f}
+.np-brilho{stroke-width:4;stroke-dasharray:5 3;opacity:.45;stroke:#fff;transform:translateY(-6px)}
+
+/* ===== nó de pescador com cordas realistas (imagens) ===== */
+.no-pescador .np-cena{position:relative;width:min(900px,100%);aspect-ratio:3/1;margin:0 auto;overflow:hidden}
+.np-linha{position:absolute;left:0;width:100%;height:10%;background-repeat:repeat-x;background-size:auto 100%;will-change:transform;filter:drop-shadow(0 4px 3px rgba(10,26,69,.25))}
+.np-lv{top:43%;background-image:url(corda-v.webp);background-position:right center}
+.np-la{top:51%;background-image:url(corda-a.webp);background-position:left center}
+.np-no{position:absolute;top:32%;width:11.667%;height:40%;left:0;will-change:transform;filter:drop-shadow(0 4px 3px rgba(10,26,69,.3))}
+.np-chao{position:absolute;left:25%;top:68%;width:50%;height:10%;border-radius:50%;background:radial-gradient(closest-side,rgba(20,40,110,.28),transparent);filter:blur(4px)}
+
+/* ===== sem a faixa listrada vermelho/branco/azul no topo do rodapé (perto da corda) ===== */
+footer::before{display:none!important}
+
+/* ===== montagem do Campori 2018: foto do grupo no meio, 8 fotos em volta ===== */
+.montagem.m8{grid-template-columns:2fr 3fr 3fr 2fr!important;grid-template-areas:"n1 c c n2" "n3 c c n4" "n5 c c n6" "n7 n7 n8 n8"!important}
+.montagem.m8 .m-c{grid-area:c}
+.montagem.m8 .n1{grid-area:n1}.montagem.m8 .n2{grid-area:n2}.montagem.m8 .n3{grid-area:n3}.montagem.m8 .n4{grid-area:n4}
+.montagem.m8 .n5{grid-area:n5}.montagem.m8 .n6{grid-area:n6}.montagem.m8 .n7{grid-area:n7}.montagem.m8 .n8{grid-area:n8}
+.linha-tempo .ano-montagem .m8 .m-c img{aspect-ratio:auto!important;height:100%}
+.linha-tempo .ano-montagem .m8 .n7 img,.linha-tempo .ano-montagem .m8 .n8 img{aspect-ratio:2/1!important}
+@media (max-width:700px){
+  .montagem.m8{grid-template-columns:1fr 1fr!important;grid-template-areas:"c c" "n1 n2" "n3 n4" "n5 n6" "n7 n8"!important}
+  .linha-tempo .ano-montagem .m8 .m-c img{aspect-ratio:3/2!important}
+  .linha-tempo .ano-montagem .m8 .dfoto img{aspect-ratio:4/3!important}
+}
+
+/* ===== montagem do Campori 2018: destaque no meio, 6 em volta e a da bandeira embaixo ===== */
+.montagem.m7{grid-template-columns:2fr 3fr 3fr 2fr!important;grid-template-areas:"n1 c c n2" "n3 c c n4" "n5 c c n6" "n7 n7 n7 n7"!important}
+.montagem.m7 .m-c{grid-area:c}
+.montagem.m7 .n1{grid-area:n1}.montagem.m7 .n2{grid-area:n2}.montagem.m7 .n3{grid-area:n3}.montagem.m7 .n4{grid-area:n4}.montagem.m7 .n5{grid-area:n5}.montagem.m7 .n6{grid-area:n6}.montagem.m7 .n7{grid-area:n7}
+.linha-tempo .ano-montagem .m7 .m-c img{aspect-ratio:auto!important;height:100%}
+.linha-tempo .ano-montagem .m7 .n7 img{aspect-ratio:16/7!important}
+@media (max-width:700px){
+  .montagem.m7{grid-template-columns:1fr 1fr!important;grid-template-areas:"c c" "n1 n2" "n3 n4" "n5 n6" "n7 n7"!important}
+  .linha-tempo .ano-montagem .m7 .m-c img{aspect-ratio:3/2!important}
+  .linha-tempo .ano-montagem .m7 .dfoto img{aspect-ratio:4/3!important}
+  .linha-tempo .ano-montagem .m7 .n7 img{aspect-ratio:3/2!important}
+}
+
+/* ===== sem a corda do nó de pescador ===== */
+.no-pescador{display:none!important}
+
+/* ===== emblema dos Desbravadores em cada contador do Painel dos membros ===== */
+.contador{position:relative}
+.ct-emblema{display:block;width:clamp(48px,6vw,68px);height:auto;margin:0 auto 10px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}
+@media(max-width:700px){.ct-emblema{width:56px;margin-bottom:6px}}
+
+/* ===== emblema dos Desbravadores em cima do título do desfile ===== */
+.desfile-emblema{display:block;width:clamp(56px,7vw,80px);height:auto;margin:0 0 12px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.3))}
+@media(max-width:700px){.desfile-emblema{width:58px;margin-bottom:8px}}
+
+/* ===== "Como tudo aconteceu": foto aparecendo em cima, texto no escuro embaixo, sem desenhos nem marca vermelha ===== */
+.historia .card-campori{border:0!important;border-radius:22px;padding:300px 32px 30px!important;background:linear-gradient(180deg,rgba(10,26,69,0) 0,rgba(10,26,69,.1) 170px,rgba(10,26,69,.85) 295px,#0A1A45 420px),url(campori-fundo.webp) center top/100% auto no-repeat,#0A1A45!important;box-shadow:0 24px 50px rgba(10,26,69,.35)}
+.historia .card-campori::after{display:none!important}
+.campo-icones{display:none!important}
+.cc-tit{font-family:var(--titulo);font-weight:400;text-transform:uppercase;letter-spacing:1px;font-size:clamp(30px,4.4vw,46px);line-height:1;margin:0 0 6px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25),0 8px 20px rgba(0,0,0,.45)}
+.cc-tit span{color:var(--amarelo)}
+.cc-tit::after{content:"";display:block;width:64px;height:4px;border-radius:4px;background:var(--amarelo);margin:12px 0 16px}
+.historia .card-campori p{font-size:clamp(16px,1.6vw,18px);line-height:1.8;color:#EEF2FF;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+@media(max-width:700px){
+  .historia .card-campori{padding:clamp(170px,54vw,230px) 20px 24px!important;background:linear-gradient(180deg,rgba(10,26,69,0) 0,rgba(10,26,69,.1) 90px,rgba(10,26,69,.85) 185px,#0A1A45 260px),url(campori-fundo.webp) center top/100% auto no-repeat,#0A1A45!important}
+}
+
+/* ===== Agenda do clube inteira dentro da tela no computador ===== */
+@media (min-width:701px){
+  .agenda-sec{min-height:100vh;min-height:100svh;padding:clamp(16px,3vh,40px) 16px!important;display:flex;flex-direction:column;justify-content:center;box-sizing:border-box}
+  .agenda-sec .tag{margin-bottom:4px}
+  .agenda-sec h2{font-size:clamp(36px,7vh,64px)!important;margin:0 0 clamp(8px,1.6vh,18px)!important}
+  .agenda{padding:clamp(8px,1.4vh,14px) 14px!important}
+  .ag-topo{margin-bottom:clamp(4px,1vh,10px)!important}
+  .ag-nav{width:clamp(34px,5vh,46px);height:clamp(34px,5vh,46px);font-size:clamp(18px,3vh,24px)}
+  .ag-mes{font-size:clamp(20px,3.6vh,32px)!important}
+  .ag-escudo{width:clamp(24px,4vh,40px)}
+  .ag-emblema{height:clamp(26px,4.4vh,44px)}
+  .ag-sem{padding:2px 0;font-size:12px}
+  .ag-dia{min-height:clamp(40px,calc((100vh - 400px) / 6),100px)!important;padding:4px!important}
+  .ag-legenda{margin-top:clamp(6px,1.2vh,12px)!important;padding-top:clamp(6px,1.2vh,12px)!important;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))!important;gap:6px 10px!important}
+  .ag-legenda li{flex-direction:row!important;justify-content:center;gap:6px!important}
+  .ag-legenda .ag-ico-g{width:24px;height:24px}
+}
+
+/* ===== selo do VI Campori na agenda ===== */
+.so-leitor{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ag-ico.ag-ico-img{width:34px;height:auto;aspect-ratio:240/142;border-radius:0;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
+.ag-ico-g.ag-ico-img{width:64px}
+.ag-lista .ag-ico-img{width:56px}
+.ag-legenda li.ag-leg-img{justify-content:center}

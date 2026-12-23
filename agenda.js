@@ -5,8 +5,9 @@ import { firebaseConfig } from './firebase-config.js';
 
 export const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
 
-const ESCUDO = new URL('escudo-480.webp', import.meta.url).href;
+const ESCUDO = new URL('escudo-novo-480.webp', import.meta.url).href;
 const EMBLEMA = new URL('emblema-desbravadores.webp', import.meta.url).href;
+const SELO_CAMPORI = new URL('selo-campori-2027.webp', import.meta.url).href;
 export const TIPOS = {
   // cada ícone: um círculo na cor do tipo com o desenho branco por cima
   reuniao: { nome: 'Reunião', curto: 'Reunião', cor: '#2A57DA', g: '<circle cx="9" cy="9" r="2.6"/><circle cx="15.4" cy="9.6" r="2.2"/><path d="M4.6 17.4c0-2.8 2-4.6 4.4-4.6s4.4 1.8 4.4 4.6z"/><path d="M14.2 17.4c0-1.4-.4-2.6-1.1-3.5.6-.6 1.4-.9 2.3-.9 2 0 3.6 1.6 3.6 4.4z"/>' },
@@ -14,8 +15,12 @@ export const TIPOS = {
   acampamento: { nome: 'Acampamento ou Campori', curto: 'Acampamento', cor: '#1E7A3C', g: '<path d="M12 6.4l-6.8 11.2h13.6z"/><path d="M12 11.2l-2.3 6.4h4.6z" fill="#1E7A3C"/><path d="M12 6.4V4.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M12 4.2l3 1-3 1z"/>' },
   atividade: { nome: 'Atividade', curto: 'Atividade', cor: '#7A3FB0', g: '<path d="M12 4.6l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z"/>' },
   fanfarra: { nome: 'Fanfarra', curto: 'Fanfarra', cor: '#E07B1A', g: '<ellipse cx="12" cy="10.2" rx="6.6" ry="2.3"/><path d="M5.4 10.2v5.6c0 1.3 3 2.3 6.6 2.3s6.6-1 6.6-2.3v-5.6c0 1.3-3 2.3-6.6 2.3s-6.6-1-6.6-2.3z" fill="#fff" opacity=".85"/><path d="M7.4 12.6l3 4.9M16.6 12.6l-3 4.9" stroke="#E07B1A" stroke-width="1.3" stroke-linecap="round"/><path d="M7.6 4.2l4.6 5.4M16.4 4.2l-4.6 5.4" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="7.4" cy="4" r="1.2"/><circle cx="16.6" cy="4" r="1.2"/>' },
+  campori: { nome: 'VI Campori Sul-Americano', curto: 'Campori', img: SELO_CAMPORI, fixo: true },
   alerta: { nome: 'Aviso', curto: 'Aviso', cor: '#F4C64B', escuro: true, g: '<path d="M12 5.2l7.4 12.8H4.6z" fill="#3A2A00"/><path d="M12 10v3.8" stroke="#F4C64B" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="16.2" r="1.05" fill="#F4C64B"/>' }
 };
+
+// Eventos que já vêm marcados no site, sem precisar do Firebase
+const FIXOS = [4, 5, 6, 7, 8, 9, 10].map(d => ({ id: 'campori-2027-' + d, data: `2027-01-${String(d).padStart(2, '0')}`, tipo: 'campori', titulo: 'VI Campori Sul-Americano, em Barretos (SP)', fixo: true }));
 
 const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 const SEMANA = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
@@ -26,6 +31,7 @@ const dois = n => String(n).padStart(2, '0');
 const chave = (a, m, d) => `${a}-${dois(m + 1)}-${dois(d)}`;
 export const icone = (tipo, cls = 'ag-ico') => {
   const t = TIPOS[tipo] || TIPOS.atividade;
+  if (t.img) return `<img class="${cls} ag-ico-img" src="${t.img}" alt="" width="240" height="142" decoding="async">`;
   return `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="${t.cor}"/><g fill="#fff">${t.g}</g></svg>`;
 };
 
@@ -68,10 +74,10 @@ export function montar(el, opcoes = {}) {
     <div class="ag-grade" role="grid"></div>
     <p class="ag-aviso" hidden></p>
     <div class="ag-detalhe" hidden></div>
-    <ul class="ag-legenda">${Object.entries(TIPOS).map(([k, t]) => `<li>${icone(k, 'ag-ico ag-ico-g')}<span>${t.nome}</span></li>`).join('')}</ul>`;
+    <ul class="ag-legenda">${Object.entries(TIPOS).map(([k, t]) => t.img ? `<li class="ag-leg-img" title="${t.nome}">${icone(k, 'ag-ico ag-ico-g')}<span class="so-leitor">${t.nome}</span></li>` : `<li>${icone(k, 'ag-ico ag-ico-g')}<span>${t.nome}</span></li>`).join('')}</ul>`;
   const $ = s => el.querySelector(s);
 
-  const doDia = k => eventos.filter(e => e.data === k);
+  const doDia = k => [...FIXOS.filter(e => e.data === k), ...eventos.filter(e => e.data === k)];
 
   const desenhar = () => {
     $('.ag-mes').innerHTML = `<img class="ag-escudo" src="${ESCUDO}" alt="" width="40" height="40" decoding="async"><span>${MESES[mes]} de ${ano}</span><img class="ag-escudo ag-emblema" src="${EMBLEMA}" alt="" width="32" height="40" decoding="async">`;
@@ -105,13 +111,13 @@ export function montar(el, opcoes = {}) {
     box.innerHTML = `
       <p class="ag-det-tit">${SEMANA_LONGA[dt.getDay()]}, ${d} de ${MESES[m - 1]}</p>
       ${evs.length
-        ? `<ul class="ag-lista">${evs.map(e => `<li>${icone(e.tipo, 'ag-ico ag-ico-g')}<span><b>${esc((TIPOS[e.tipo] || TIPOS.atividade).nome)}</b>${e.titulo ? `<br>${esc(e.titulo)}` : ''}</span>${edita() ? `<button type="button" class="ag-apagar" data-apagar="${esc(e.id)}">Apagar</button>` : ''}</li>`).join('')}</ul>`
+        ? `<ul class="ag-lista">${evs.map(e => `<li>${icone(e.tipo, 'ag-ico ag-ico-g')}<span><b>${esc((TIPOS[e.tipo] || TIPOS.atividade).nome)}</b>${e.titulo ? `<br>${esc(e.titulo)}` : ''}</span>${edita() && !e.fixo ? `<button type="button" class="ag-apagar" data-apagar="${esc(e.id)}">Apagar</button>` : ''}</li>`).join('')}</ul>`
         : '<p class="ag-nada">Nenhuma atividade marcada neste dia.</p>'}
       ${edita() ? `
       <form class="ag-form">
         <p class="ag-det-tit">Marcar neste dia</p>
         <fieldset class="ag-tipos"><legend>Tipo</legend>
-          ${Object.entries(TIPOS).map(([k, t], i) => `<label class="ag-tipo"><input type="radio" name="tipo" value="${k}"${i === 0 ? ' checked' : ''}>${icone(k, 'ag-ico ag-ico-g')}<span>${t.nome}</span></label>`).join('')}
+          ${Object.entries(TIPOS).filter(([, t]) => !t.fixo).map(([k, t], i) => `<label class="ag-tipo"><input type="radio" name="tipo" value="${k}"${i === 0 ? ' checked' : ''}>${icone(k, 'ag-ico ag-ico-g')}<span>${t.nome}</span></label>`).join('')}
         </fieldset>
         <label>O que vai ter
           <input name="titulo" maxlength="120" placeholder="Ex.: Reunião às 19h na igreja" autocomplete="off">

@@ -143,6 +143,158 @@
     ceDir.style.strokeDashoffset = 1 - pd;
   };
 
+
+  // ===== Nossa história: um ano de cada vez, na mesma tela =====
+  const anoBtns = [...document.querySelectorAll('.anos [role=tab]')];
+  // ===== texto que aparece linha por linha, da esquerda para a direita =====
+  const linhasEdicao = () => new URLSearchParams(location.search).has('editar') || document.documentElement.dataset.editando;
+  const prepararLinhas = el => {
+    if (!el || el.querySelector('.pal')) return;
+    const andar = n => [...n.childNodes].forEach(c => {
+      if (c.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        c.textContent.split(/(\s+)/).forEach(t => {
+          if (!t) return;
+          if (/^\s+$/.test(t)) frag.appendChild(document.createTextNode(t));
+          else { const sp = document.createElement('span'); sp.className = 'pal'; sp.textContent = t; frag.appendChild(sp); }
+        });
+        c.replaceWith(frag);
+      } else if (c.nodeType === 1) andar(c);
+    });
+    andar(el);
+  };
+  const mostrarLinhas = el => {
+    if (!el || calmo || linhasEdicao()) { if (el) el.classList.add('linhas-on'); return; }
+    prepararLinhas(el);
+    const pals = [...el.querySelectorAll('.pal')];
+    el.classList.add('linhas', 'sem-trans'); el.classList.remove('linhas-on'); void el.offsetWidth; el.classList.remove('sem-trans');
+    // agrupa as palavras por linha na tela
+    const linhas = [];
+    let topo = null;
+    pals.forEach(p => { const t = p.offsetTop; if (topo === null || Math.abs(t - topo) > 4) { linhas.push([]); topo = t; } linhas[linhas.length - 1].push(p); });
+    const POR_LINHA = 1000;
+    const lados = true;
+    linhas.forEach((ps, li) => ps.forEach((p, k) => {
+      const dir = lados && li % 2 === 1;
+      p.classList.toggle('de-dir', dir);
+      const pos = dir ? (ps.length - 1 - k) : k;
+      p.style.transitionDelay = (li * POR_LINHA + (pos / Math.max(1, ps.length)) * POR_LINHA) + 'ms';
+    }));
+    void el.offsetWidth;
+    requestAnimationFrame(() => el.classList.add('linhas-on'));
+  };
+  window.centaurusMostrarLinhas = mostrarLinhas;
+  let anosVistos = false;
+  const abrirAno = b => {
+    anoBtns.forEach(x => {
+      const sel = x === b;
+      x.setAttribute('aria-selected', String(sel)); x.tabIndex = sel ? 0 : -1;
+      document.getElementById(x.getAttribute('aria-controls')).hidden = !sel;
+    });
+    const i = anoBtns.indexOf(b), tot = anoBtns.length;
+    const lt = document.getElementById('linha-tit'); if (lt) lt.textContent = 'Centaurus ' + b.textContent.trim();
+    anoBtns.forEach((x, k) => x.classList.toggle('passou', k < i));
+    const linha = b.parentElement; if (linha) linha.style.setProperty('--p', (tot > 1 ? i / (tot - 1) * 100 : 0) + '%');
+    const ant = $('.ano-ant'), prox = $('.ano-prox');
+    if (ant) ant.disabled = i === 0;
+    if (prox) prox.disabled = i === tot - 1;
+    medirContorno(); desenharContorno();
+    if (anosVistos) mostrarLinhas(document.querySelector('#' + b.getAttribute('aria-controls') + ' p[data-edit]'));
+  };
+  $('.ano-ant') && $('.ano-ant').addEventListener('click', () => { const i = anoBtns.findIndex(x => x.getAttribute('aria-selected') === 'true'); if (i > 0) abrirAno(anoBtns[i - 1]); });
+  $('.ano-prox') && $('.ano-prox').addEventListener('click', () => { const i = anoBtns.findIndex(x => x.getAttribute('aria-selected') === 'true'); if (i < anoBtns.length - 1) abrirAno(anoBtns[i + 1]); });
+  // os textos dos anos e a Lei aparecem linha por linha quando a pessoa chega neles
+  (() => {
+    const lt = document.getElementById('linha-tempo');
+    const lei = document.querySelector('[data-edit="lei"]');
+    if (calmo || linhasEdicao() || !('IntersectionObserver' in window)) { anosVistos = !('IntersectionObserver' in window) ? true : false; return; }
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      io.unobserve(e.target);
+      if (e.target === lt) { anosVistos = true; const sel = lt.querySelector('.ano-painel:not([hidden]) p[data-edit]'); mostrarLinhas(sel); }
+      else mostrarLinhas(e.target);
+    }), { rootMargin: '0px 0px -20% 0px' });
+    if (lt) { lt.querySelectorAll('.ano-painel p[data-edit]').forEach(prepararLinhas); lt.querySelectorAll('.ano-painel:not([hidden]) p[data-edit]').forEach(p => { if (!calmo && !linhasEdicao()) p.classList.add('linhas'); }); io.observe(lt); }
+  })();
+  if (anoBtns.length) { const ant0 = $('.ano-ant'); if (ant0) ant0.disabled = true; }
+  anoBtns.forEach((b, i) => {
+    b.addEventListener('click', () => abrirAno(b));
+    b.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const n = anoBtns[(i + (e.key === 'ArrowRight' ? 1 : anoBtns.length - 1)) % anoBtns.length];
+      abrirAno(n); n.focus();
+    });
+  });
+
+
+  // ===== textos que vão sendo escritos ao chegar neles: fundação da Nossa história e os Nossos ideais =====
+  (() => {
+    if (calmo || new URLSearchParams(location.search).has('editar') || !('IntersectionObserver' in window)) return;
+    const alvos = [$('#historia-texto .hist-intro'), ...['campori-p1', 'campori-p2', 'desfile-lead', 'desfile-p1', 'desfile-p2', 'voto', 'lei', 'alvo', 'lema', 'objetivo', 'fidelidade'].map(k => document.querySelector(`.ideais [data-edit="${k}"], [data-edit="${k}"]`))].filter(Boolean);
+    const tarefas = [];
+    alvos.forEach(par => {
+      const nos = [];
+      const andar = n => { n.childNodes.forEach(c => { if (c.nodeType === 3) { if (c.textContent.length) nos.push([c, c.textContent]); } else andar(c); }); };
+      andar(par);
+      const total = nos.reduce((t, [, txt]) => t + txt.length, 0);
+      if (!total) return;
+      const t = { par, nos, total, feito: 0, fim: false };
+      // o texto inteiro já ocupa o lugar (invisível), então nada pula de linha enquanto se escreve
+      nos.forEach(e => { const sp = document.createElement('span'); sp.className = 'falta'; sp.textContent = e[1]; e[0].textContent = ''; e[0].after(sp); e.push(sp); });
+      par.classList.add('escrevendo');
+      t.terminar = () => { if (t.fim) return; t.fim = true; t.nos.forEach(([n, txt, sp]) => { n.textContent = txt; sp.remove(); }); par.classList.remove('escrevendo'); if (typeof medirContorno === 'function') medirContorno(); };
+      t.passo = () => {
+        if (t.fim) return;
+        const agora = performance.now(); if (!t.inicio) t.inicio = agora;
+        const devagar = t.par.classList.contains('hist-intro') || ['voto', 'lei', 'alvo', 'lema', 'objetivo', 'fidelidade', 'campori-p1', 'campori-p2', 'desfile-lead', 'desfile-p1', 'desfile-p2'].includes(t.par.dataset.edit);
+        const antes = { 'campori-p2': 'campori-p1', 'desfile-p2': 'desfile-p1' }[t.par.dataset.edit];
+        if (antes) { const ant = tarefas.find(x => x.par.dataset.edit === antes); if (ant && !ant.fim) { if (!ant.rodando) { ant.rodando = true; requestAnimationFrame(ant.passo); } t.inicio = 0; requestAnimationFrame(t.passo); return; } }
+        const celular = matchMedia('(max-width: 700px)').matches ? 1.5 : 1;
+        const dur = t.total * (devagar ? 50 : 45) * celular;
+        t.feito = Math.min(t.total, Math.round(t.total * (agora - t.inicio) / dur));
+        let resto = t.feito;
+        let marcou = false;
+        for (const [n, txt, sp] of t.nos) {
+          const k = Math.max(0, Math.min(txt.length, resto)); resto -= k;
+          if (n.textContent.length !== k) { n.textContent = txt.slice(0, k); sp.textContent = txt.slice(k); }
+          const aqui = !marcou && k < txt.length; sp.classList.toggle('cursor', aqui); if (aqui) marcou = true;
+        }
+        if (t.feito < t.total) requestAnimationFrame(t.passo); else t.terminar();
+      };
+      tarefas.push(t);
+    });
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      const t = tarefas.find(x => x.par === e.target);
+      io.unobserve(e.target);
+      if (t && !t.rodando) { t.rodando = true; requestAnimationFrame(t.passo); }
+    }), { rootMargin: '0px 0px -20% 0px' });
+    tarefas.forEach(t => io.observe(t.par));
+    // se o modo de edição abrir, mostra tudo inteiro na hora
+    new MutationObserver(() => { if (document.documentElement.dataset.editando) { io.disconnect(); tarefas.forEach(t => t.terminar()); } }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-editando'] });
+  })();
+
+
+  // ===== fotos do Campori começam viradas (escudo no verso) e viram ao chegar nelas =====
+  (() => {
+    const grade = document.querySelector('#painel-fotos .fotos');
+    if (!grade || calmo || !('IntersectionObserver' in window)) return;
+    const fotos = [...grade.querySelectorAll('.foto')];
+    fotos.forEach((b, i) => {
+      const v = document.createElement('span');
+      v.className = 'verso'; v.setAttribute('aria-hidden', 'true');
+      b.appendChild(v);
+      b.style.setProperty('--atraso', (i * 300) + 'ms');
+    });
+    grade.classList.add('cartas');
+    const io = new IntersectionObserver(es => {
+      if (es.some(e => e.isIntersecting)) { io.disconnect(); setTimeout(() => grade.classList.add('viradas'), 300); }
+    }, { threshold: .3 });
+    io.observe(grade);
+  })();
+
+
+
   // ===== Transições: uma palavra desce, a outra sobe e se encaixam ("Sempre Centaurus!" e "Gigante Vermelho") =====
   const transicoes = [...document.querySelectorAll('.cortina')].map(sec => ({
     sec, img: sec.querySelector('.cortina-palco img'), w1: sec.querySelector('.s1'), w2: sec.querySelector('.s2')
@@ -182,7 +334,7 @@
 
   if (calmo) {
     todas.forEach(l => { l.s.textContent = l.alvo; });
-    document.querySelectorAll('.rev').forEach(el => el.classList.add('on'));
+    document.querySelectorAll('.rev, .constroi').forEach(el => el.classList.add('on'));
   } else {
     let pedido = false;
     const quadro = () => { pedido = false; medir(); desenharTitulo(); moverHero(); desenharCortina(); desenharContorno(); };
@@ -206,6 +358,13 @@
       }
     }), { threshold: 0.05, rootMargin: '0px 0px -4% 0px' });
     document.querySelectorAll('.rev').forEach(el => io.observe(el));
+
+    // grito de guerra: cada linha entra quando chega mais perto do meio da tela
+    const ioGrito = new IntersectionObserver(es => es.forEach(en => {
+      if (en.isIntersecting) { en.target.classList.add('on'); ioGrito.unobserve(en.target); }
+    }), { threshold: 0.35, rootMargin: '0px 0px -22% 0px' });
+    document.querySelectorAll('.grito .constroi, #campori-titulo .constroi, #desfile-titulo .constroi').forEach(el => ioGrito.observe(el));
+    // o grito se monta uma vez só (pedido do Victor: sem repetir ao voltar)
 
     // cartões que inclinam com mouse ou dedo
     document.querySelectorAll('.tilt').forEach(c => {
@@ -314,7 +473,7 @@
       if (sel) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
     });
   }), { rootMargin: '-45% 0px -50% 0px' });
-  ['topo', 'quem-somos', 'campori', 'desfile', 'grito', 'painel'].forEach(id => ioSec.observe(document.getElementById(id)));
+  ['topo', 'quem-somos', 'agenda', 'campori', 'desfile', 'grito', 'painel'].forEach(id => ioSec.observe(document.getElementById(id)));
   ioSec.observe($('.about')); ioSec.observe($('.about2'));
 
   // ===== Portal do Membro =====
@@ -489,17 +648,42 @@
       if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const n = rkAbas[1 - i]; abrirRk(n); n.focus(); }
     });
   });
+
+
+  // ===== aviso "Role para baixo": aparece na abertura e nas partes que ficam paradas na tela enquanto a animação roda =====
+  (() => {
+    const role = $('#role');
+    if (!role) return;
+    const paradas = [$('#topo'), ...document.querySelectorAll('main > .aba-fixa')];
+    let parado = null, pedido = false, t = null;
+    const atualizar = () => {
+      pedido = false;
+      parado = paradas.find(sec => { const r = sec.getBoundingClientRect(); return r.top <= innerHeight * 0.3 && r.bottom > innerHeight * 1.05; }) || null;
+      role.classList.toggle('some', !parado);
+    };
+    // depois de parar de rolar por um tempo, mostra de novo se ainda estiver numa parte parada
+    addEventListener('scroll', () => {
+      if (!pedido) { pedido = true; requestAnimationFrame(atualizar); }
+    }, { passive: true });
+    role.addEventListener('click', () => {
+      const alvo = parado || paradas[0];
+      const fim = alvo.getBoundingClientRect().bottom + scrollY;
+      scrollTo({ top: Math.min(scrollY + innerHeight * 0.9, fim), behavior: calmo ? 'auto' : 'smooth' });
+    });
+    addEventListener('resize', atualizar);
+    setTimeout(atualizar, 600);
+  })();
   // o portal ocupa a tela toda; o botão Voltar do celular também fecha
   const aviso = $('#aviso');
   const abrirPortal = () => {
     if (aviso.classList.contains('ativo')) return;
-    aviso.classList.add('ativo'); aviso.scrollTop = 0;
+    aviso.classList.add('ativo'); aviso.scrollTop = 0; document.body.classList.add('portal-aberto');
     document.body.style.overflow = 'hidden';
     $('#fechar').focus();
   };
   const fecharPortal = () => {
     if (!aviso.classList.contains('ativo')) return;
-    aviso.classList.remove('ativo'); document.body.style.overflow = ''; $('#portal').focus();
+    aviso.classList.remove('ativo'); document.body.classList.remove('portal-aberto'); document.body.style.overflow = ''; $('#portal').focus();
   };
   $('#portal').addEventListener('click', () => {
     abrirPortal();
