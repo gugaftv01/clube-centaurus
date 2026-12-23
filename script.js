@@ -680,8 +680,10 @@
         role.classList.toggle('some', !seg);
         return;
       }
-      const naAbertura = scrollY < innerHeight * 0.6;
-      role.classList.toggle('some', !(parado || naAbertura));
+      // celular: na abertura ele não aparece; só depois que a pessoa rola e o escudo se afasta um pouco
+      const longe = scrollY > innerHeight * 0.15;
+      const saindo = scrollY < innerHeight * 1.0;
+      role.classList.toggle('some', !longe || !(parado || saindo));
     };
     // depois de parar de rolar por um tempo, mostra de novo se ainda estiver numa parte parada
     addEventListener('scroll', () => {
