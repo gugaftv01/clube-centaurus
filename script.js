@@ -705,7 +705,8 @@
         const desmanchar = () => {
           pd = false;
           const r = topo.getBoundingClientRect();
-          const d = Math.max(0, Math.min(1, -r.top / (innerHeight * 0.5)));
+          // fica inteiro no Quem somos; só se desmancha quando a seção está saindo da tela
+          const d = Math.max(0, Math.min(1, (innerHeight - r.bottom) / (innerHeight * 0.5)));
           role.style.setProperty('--d', d.toFixed(3));
           role.classList.toggle('desmanchando', d > 0);
         };
