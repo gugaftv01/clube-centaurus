@@ -293,12 +293,14 @@
       const v = document.createElement('span');
       v.className = 'verso'; v.setAttribute('aria-hidden', 'true');
       b.appendChild(v);
-      b.style.setProperty('--atraso', (i * 300) + 'ms');
+      b.style.setProperty('--atraso', (i * (pc ? 120 : 300)) + 'ms');
     });
     grade.classList.add('cartas');
     const io = new IntersectionObserver(es => {
       if (es.some(e => e.isIntersecting)) { io.disconnect(); grade.classList.add('viradas'); }
-    }, pc ? { threshold: 0, rootMargin: '0px 0px -8% 0px' } : { threshold: .3 });
+    }, pc ? { threshold: 0, rootMargin: '0px 0px 25% 0px' } : { threshold: .3 });
+    // no computador, se por algum motivo não virar, as fotos aparecem sozinhas logo depois de abrir
+    if (pc) setTimeout(() => grade.classList.add('viradas'), 2500);
     io.observe(grade);
   })();
 
