@@ -164,7 +164,7 @@
     andar(el);
   };
   const mostrarLinhas = el => {
-    if (el && el.dataset.edit === 'hist-2017' && !matchMedia('(max-width: 700px)').matches) return;
+    if (el && el.dataset.edit === 'hist-2017' && !matchMedia('(max-width: 700px)').matches) { el.classList.remove('linhas'); el.classList.add('linhas-on'); return; }
     if (!el || calmo || linhasEdicao()) { if (el) el.classList.add('linhas-on'); return; }
     prepararLinhas(el);
     const pals = [...el.querySelectorAll('.pal')];
@@ -216,7 +216,7 @@
       if (e.target === lt) { anosVistos = true; const sel = lt.querySelector('.ano-painel:not([hidden]) p[data-edit]'); mostrarLinhas(sel); }
       else mostrarLinhas(e.target);
     }), { rootMargin: '0px 0px -20% 0px' });
-    if (lt) { lt.querySelectorAll('.ano-painel p[data-edit]').forEach(prepararLinhas); lt.querySelectorAll('.ano-painel:not([hidden]) p[data-edit]').forEach(p => { if (!calmo && !linhasEdicao()) p.classList.add('linhas'); }); io.observe(lt); }
+    if (lt) { lt.querySelectorAll('.ano-painel p[data-edit]').forEach(prepararLinhas); lt.querySelectorAll('.ano-painel:not([hidden]) p[data-edit]').forEach(p => { if (!calmo && !linhasEdicao() && !(p.dataset.edit === 'hist-2017' && !matchMedia('(max-width: 700px)').matches)) p.classList.add('linhas'); }); io.observe(lt); }
   })();
   if (anoBtns.length) { const ant0 = $('.ano-ant'); if (ant0) ant0.disabled = true; }
   anoBtns.forEach((b, i) => {
