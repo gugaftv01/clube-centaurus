@@ -954,7 +954,7 @@ footer::before{display:none!important}
 
 /* ===== rodapé no computador: sem os contadores, com ícones das redes e botão flutuante pro topo ===== */
 .rod-redes,.sobe-topo{display:none}
-@media (min-width:701px){
+@media all{
   footer .rod-num{display:none!important}
   footer .links a[href="#topo"]{display:none!important}
   footer .links a[href*="instagram.com"]:not(.rede){display:none!important}
@@ -1054,4 +1054,11 @@ footer::before{display:none!important}
   /* Mudança 4: espaço entre as fotos do desfile e o texto */
   .desfile-fotos{margin-bottom:44px!important}
   .desfile-texto{margin-top:0!important;position:relative;z-index:1}
+}
+
+/* ===== celular: Mudança 5, rodapé igual ao computador (redes e botão amarelo pro topo) ===== */
+@media (max-width:700px){
+  .rod-redes{justify-content:center;margin-top:6px}
+  .rede{width:48px;height:48px}
+  .sobe-topo{right:14px;bottom:16px;width:50px;height:50px}
 }
