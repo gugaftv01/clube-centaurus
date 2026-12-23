@@ -286,6 +286,9 @@
     const grade = document.querySelector('#painel-fotos .fotos');
     if (!grade || calmo || !('IntersectionObserver' in window)) return;
     const fotos = [...grade.querySelectorAll('.foto')];
+    // no computador as fotos já carregam antes, pra virar na hora que a pessoa chega
+    const pc = !matchMedia('(max-width: 700px)').matches;
+    if (pc) grade.querySelectorAll('img[loading="lazy"]').forEach(im => { im.loading = 'eager'; });
     fotos.forEach((b, i) => {
       const v = document.createElement('span');
       v.className = 'verso'; v.setAttribute('aria-hidden', 'true');
@@ -294,8 +297,8 @@
     });
     grade.classList.add('cartas');
     const io = new IntersectionObserver(es => {
-      if (es.some(e => e.isIntersecting)) { io.disconnect(); setTimeout(() => grade.classList.add('viradas'), 300); }
-    }, { threshold: .3 });
+      if (es.some(e => e.isIntersecting)) { io.disconnect(); grade.classList.add('viradas'); }
+    }, pc ? { threshold: 0, rootMargin: '0px 0px -8% 0px' } : { threshold: .3 });
     io.observe(grade);
   })();
 
