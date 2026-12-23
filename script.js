@@ -413,7 +413,7 @@
     if (document.documentElement.dataset.editando) { el.textContent = el.dataset.alvo; return; }
     const alvo = +el.dataset.alvo, t0 = performance.now(), dur = 1600;
     const passo = t => {
-      const p = Math.min(1, (t - t0) / dur);
+      const p = Math.max(0, Math.min(1, (t - t0) / dur));
       el.textContent = Math.round(alvo * (1 - Math.pow(1 - p, 3)));
       if (p < 1) requestAnimationFrame(passo);
     };

@@ -939,7 +939,7 @@ footer::before{display:none!important}
 
 /* ===== computador: sombra da parte de baixo do grito fica dentro da seção ===== */
 @media (min-width:701px){
-  .grito{padding-bottom:clamp(64px,9vh,110px)!important}
+  .grito{padding-bottom:clamp(36px,5vh,56px)!important;background-image:linear-gradient(90deg,rgba(6,15,43,.9) 0%,rgba(6,15,43,.62) 52%,rgba(6,15,43,.25) 100%),url(campori-2.webp)!important}
   .grito-sempre,.grito-sempre .gs-az,.grito-sempre .gs-vm{text-shadow:0 2px 0 rgba(0,0,0,.35),0 3px 8px rgba(0,0,0,.45)!important}
   .grito-sempre .gs-az{text-shadow:0 2px 0 #1F3F9E,0 3px 8px rgba(0,0,0,.45)!important}
   .grito-sempre .gs-vm{text-shadow:0 2px 0 #921217,0 3px 8px rgba(0,0,0,.45)!important}
@@ -992,4 +992,10 @@ footer::before{display:none!important}
   .agenda-sec [data-agenda],.agenda{width:100%;box-sizing:border-box}
   .agenda,.agenda *{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
   .agenda .rev,.agenda-sec [data-agenda].rev{transform:none!important;filter:none!important}
+}
+
+/* ===== computador: números do painel no centro exato de cada cartão (sem o desvio do 3D) ===== */
+@media (min-width:701px){
+  .contadores{justify-content:center;margin-left:auto!important;margin-right:auto!important}
+  .contador .num,.contador span{transform:none!important}
 }
