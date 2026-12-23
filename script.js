@@ -750,6 +750,13 @@
   addEventListener('popstate', () => { if (location.hash === '#portal') abrirPortal(); else fecharPortal(); });
   if (location.hash === '#portal') abrirPortal();
   addEventListener('keydown', e => { if (e.key === 'Escape') fechar(); });
+  // ===== celular: a linha dos anos rola de lado até o ano escolhido =====
+  (() => {
+    const anos = document.querySelector('.linha-tempo .anos'); if (!anos) return;
+    const centrar = () => { if (!matchMedia('(max-width: 700px)').matches) return; const b = anos.querySelector('[aria-selected="true"]'); if (b) anos.scrollTo({ left: b.offsetLeft - (anos.clientWidth - b.offsetWidth) / 2, behavior: calmo ? 'auto' : 'smooth' }); };
+    new MutationObserver(centrar).observe(anos, { subtree: true, attributes: true, attributeFilter: ['aria-selected'] });
+    centrar();
+  })();
   // ===== botão flutuante pro topo: aparece depois que a pessoa desce um pouco =====
   (() => {
     const b = document.querySelector('.sobe-topo'); if (!b) return;

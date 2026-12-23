@@ -1067,12 +1067,16 @@ footer::before{display:none!important}
 @media (max-width:700px){
   .linha-tempo .linha-tit{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 10px!important;font-family:var(--titulo)!important;font-size:22px!important;letter-spacing:1.5px!important;color:var(--azul-escuro)!important}
   .linha-tempo .linha-tit::before{content:"";width:46px;aspect-ratio:900/538;background:url(escudo-novo-480.webp) center/contain no-repeat;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
-  .linha-tempo .anos{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;background:linear-gradient(150deg,var(--azul) 0%,var(--azul-escuro) 100%);border-top:4px solid var(--vermelho);border-radius:16px;padding:12px!important;box-shadow:0 8px 18px rgba(22,48,127,.25);margin-bottom:22px!important}
+  /* Mudança 9: anos numa linha reta só, com bolinhas e espaço entre eles; rola de lado se não couber */
+  .linha-tempo .anos{display:grid!important;grid-template-columns:repeat(11,64px)!important;gap:0!important;overflow-x:auto!important;overflow-y:hidden;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:6px 4px 10px!important;margin:0 -4px 22px!important;background:none!important;border:0!important;box-shadow:none!important}
+  .linha-tempo .anos::-webkit-scrollbar{display:none}
   .linha-tempo .anos::before,.linha-tempo .anos::after{display:none!important}
-  .linha-tempo .anos button{min-height:42px!important;flex-direction:row!important;justify-content:center;gap:0!important;border-radius:999px!important;background:rgba(255,255,255,.12)!important;border:2px solid rgba(255,255,255,.25)!important;color:#fff!important;font:800 15px system-ui,sans-serif!important;letter-spacing:.5px;transition:background .2s,transform .2s}
-  .linha-tempo .anos button::before{display:none!important}
-  .linha-tempo .anos button.passou{background:rgba(255,255,255,.22)!important;border-color:rgba(244,198,75,.55)!important}
-  .linha-tempo .anos button[aria-selected="true"]{background:var(--amarelo)!important;border-color:var(--amarelo)!important;color:var(--azul-noite,#0A1A45)!important;transform:scale(1.06);box-shadow:0 4px 10px rgba(0,0,0,.3);font-size:16px!important}
+  .linha-tempo .anos button{scroll-snap-align:center;min-height:62px!important;gap:8px!important;font-size:13px!important;font-weight:700!important;color:#5a6688!important}
+  .linha-tempo .anos button::before{width:22px!important;height:22px!important;border-width:3px!important;position:relative;z-index:2}
+  .linha-tempo .anos button:not(:last-child)::after{content:"";position:absolute;z-index:1;top:9.5px;left:50%;width:100%;height:3px;border-radius:3px;background:#D6DEF2}
+  .linha-tempo .anos button.passou:not(:last-child)::after{background:linear-gradient(90deg,var(--azul),var(--vermelho))}
+  .linha-tempo .anos button[aria-selected="true"]{color:var(--vermelho)!important;font-size:15px!important;font-weight:800!important}
+}
 }
 
 /* ===== Mudança 8: escudo e "Desde 28/04/2017" centralizados um com o outro e na tela ===== */
