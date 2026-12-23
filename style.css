@@ -944,3 +944,9 @@ footer::before{display:none!important}
   .grito-sempre .gs-az{text-shadow:0 2px 0 #1F3F9E,0 3px 8px rgba(0,0,0,.45)!important}
   .grito-sempre .gs-vm{text-shadow:0 2px 0 #921217,0 3px 8px rgba(0,0,0,.45)!important}
 }
+
+/* ===== computador: números e nomes do Painel dos membros centralizados ===== */
+@media (min-width:701px){
+  .contador{text-align:center!important;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .contador .num,.contador span{text-align:center!important;margin-left:auto;margin-right:auto}
+}
