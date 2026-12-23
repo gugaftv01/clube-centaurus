@@ -74,7 +74,7 @@ export function montar(el, opcoes = {}) {
     <div class="ag-grade" role="grid"></div>
     <p class="ag-aviso" hidden></p>
     <div class="ag-detalhe" hidden></div>
-    <ul class="ag-legenda">${Object.entries(TIPOS).map(([k, t]) => t.img ? `<li class="ag-leg-img" title="${t.nome}">${icone(k, 'ag-ico ag-ico-g')}<span class="so-leitor">${t.nome}</span></li>` : `<li>${icone(k, 'ag-ico ag-ico-g')}<span>${t.nome}</span></li>`).join('')}</ul>`;
+    <ul class="ag-legenda">${Object.entries(TIPOS).map(([k, t]) => t.img ? `<li class="ag-leg-img" title="${t.nome}">${icone(k, 'ag-ico ag-ico-g')}<span>${t.curto}</span></li>` : `<li>${icone(k, 'ag-ico ag-ico-g')}<span>${t.nome}</span></li>`).join('')}</ul>`;
   const $ = s => el.querySelector(s);
 
   const doDia = k => [...FIXOS.filter(e => e.data === k), ...eventos.filter(e => e.data === k)];

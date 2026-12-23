@@ -857,10 +857,10 @@ footer::before{display:none!important}
   .ag-escudo{width:clamp(24px,4vh,40px)}
   .ag-emblema{height:clamp(26px,4.4vh,44px)}
   .ag-sem{padding:2px 0;font-size:12px}
-  .ag-dia{min-height:clamp(40px,calc((100vh - 400px) / 6),100px)!important;padding:4px!important}
+  .ag-dia{min-height:clamp(40px,calc((100vh - 430px) / 6),100px)!important;padding:4px!important}
   .ag-legenda{margin-top:clamp(6px,1.2vh,12px)!important;padding-top:clamp(6px,1.2vh,12px)!important;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))!important;gap:6px 10px!important}
-  .ag-legenda li{flex-direction:row!important;justify-content:center;gap:6px!important}
-  .ag-legenda .ag-ico-g{width:24px;height:24px}
+  .ag-legenda .ag-ico-g{width:30px;height:30px}
+  .ag-legenda .ag-ico-g.ag-ico-img{width:52px;height:auto}
 }
 
 /* ===== selo do VI Campori na agenda ===== */
@@ -869,3 +869,10 @@ footer::before{display:none!important}
 .ag-ico-g.ag-ico-img{width:64px}
 .ag-lista .ag-ico-img{width:56px}
 .ag-legenda li.ag-leg-img{justify-content:center}
+
+/* ===== agenda: a palavra embaixo do ícone aparece inteira, sem cortar ===== */
+.ag-legenda li{flex-direction:column!important;align-items:center;justify-content:flex-start;gap:4px!important}
+.ag-legenda li span{white-space:normal;overflow:visible;overflow-wrap:normal!important;word-break:keep-all!important;hyphens:none!important;-webkit-hyphens:none!important;line-height:1.15}
+.ag-dia{container-type:inline-size;overflow:visible}
+.ag-ev-t{white-space:normal;overflow:visible!important;text-overflow:clip!important;overflow-wrap:normal!important;word-break:keep-all!important;hyphens:none!important;-webkit-hyphens:none!important;font-size:clamp(6px,1.5vw,12px)!important;letter-spacing:-.2px}
+@supports (font-size:1cqi){.ag-ev-t{font-size:clamp(6px,15cqi,12px)!important}}
