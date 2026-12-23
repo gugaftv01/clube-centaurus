@@ -8,9 +8,10 @@ export const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
 const ESCUDO = new URL('escudo-novo-480.webp', import.meta.url).href;
 const EMBLEMA = new URL('emblema-desbravadores.webp', import.meta.url).href;
 const SELO_CAMPORI = new URL('selo-campori-2027.webp', import.meta.url).href;
+const GLOBO = new URL('globo-lenco.svg', import.meta.url).href;
 export const TIPOS = {
   // cada ícone: um círculo na cor do tipo com o desenho branco por cima
-  reuniao: { nome: 'Reunião', curto: 'Reunião', cor: '#F3E4C6', escuro: true, g: '<path d="M4.2 7.2c2.4 1.5 5 2.2 7.8 2.2s5.4-.7 7.8-2.2L12 20.2z" fill="#7B4A1E"/><path d="M4.2 7.2c2.4 1.5 5 2.2 7.8 2.2s5.4-.7 7.8-2.2" fill="none" stroke="#5A3412" stroke-width="1.2" stroke-linecap="round"/><path d="M10.6 12.6l-1.4 4.2M13.4 12.6l1.4 4.2" stroke="#5A3412" stroke-width="1.3" stroke-linecap="round"/><circle cx="12" cy="11.6" r="2" fill="#E6B93A" stroke="#8A6512" stroke-width=".7"/>' },
+  reuniao: { nome: 'Reunião', curto: 'Reunião', img: GLOBO, w: 120, h: 84 },
   'sem-reuniao': { nome: 'Sem reunião', curto: 'Sem reunião', cor: '#D21E26', g: '<rect x="5.5" y="6.6" width="13" height="11.4" rx="2" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M5.5 9.6h13" stroke="#fff" stroke-width="1.8"/><path d="M8.6 5.2v2.6M15.4 5.2v2.6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><path d="M9.8 12l4.4 4.2M14.2 12l-4.4 4.2" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/>' },
   acampamento: { nome: 'Acampamento ou Campori', curto: 'Acampamento', cor: '#1E7A3C', g: '<path d="M12 6.4l-6.8 11.2h13.6z"/><path d="M12 11.2l-2.3 6.4h4.6z" fill="#1E7A3C"/><path d="M12 6.4V4.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M12 4.2l3 1-3 1z"/>' },
   atividade: { nome: 'Atividade', curto: 'Atividade', cor: '#7A3FB0', g: '<path d="M12 4.6l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z"/>' },
@@ -31,7 +32,7 @@ const dois = n => String(n).padStart(2, '0');
 const chave = (a, m, d) => `${a}-${dois(m + 1)}-${dois(d)}`;
 export const icone = (tipo, cls = 'ag-ico') => {
   const t = TIPOS[tipo] || TIPOS.atividade;
-  if (t.img) return `<img class="${cls} ag-ico-img" src="${t.img}" alt="" width="240" height="142" decoding="async">`;
+  if (t.img) return `<img class="${cls} ag-ico-img" src="${t.img}" alt="" width="${t.w || 240}" height="${t.h || 142}" decoding="async">`;
   return `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="${t.cor}"/><g fill="#fff">${t.g}</g></svg>`;
 };
 
