@@ -705,4 +705,12 @@
   addEventListener('popstate', () => { if (location.hash === '#portal') abrirPortal(); else fecharPortal(); });
   if (location.hash === '#portal') abrirPortal();
   addEventListener('keydown', e => { if (e.key === 'Escape') fechar(); });
+  // ===== botão flutuante pro topo: aparece depois que a pessoa desce um pouco =====
+  (() => {
+    const b = document.querySelector('.sobe-topo'); if (!b) return;
+    document.body.appendChild(b);
+    const ver = () => b.classList.toggle('ver', scrollY > innerHeight * .8);
+    addEventListener('scroll', ver, { passive: true }); ver();
+    b.addEventListener('click', e => { e.preventDefault(); scrollTo({ top: 0, behavior: calmo ? 'auto' : 'smooth' }); });
+  })();
 }
