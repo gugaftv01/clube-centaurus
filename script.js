@@ -255,7 +255,7 @@
         if (antes) { const ant = tarefas.find(x => x.par.dataset.edit === antes); if (ant && !ant.fim) { if (!ant.rodando) { ant.rodando = true; requestAnimationFrame(ant.passo); } t.inicio = 0; requestAnimationFrame(t.passo); return; } }
         const celular = matchMedia('(max-width: 700px)').matches ? 1.5 : 1;
         // no computador, o texto da Nossa história leva um segundo a mais pra se escrever
-        const extra = (celular === 1 && comoFundacao) ? 2000 : 0;
+        const extra = (celular === 1 && comoFundacao) ? 3000 : 0;
         const dur = t.total * (devagar ? 50 : 45) * celular + extra;
         t.feito = Math.min(t.total, Math.round(t.total * (agora - t.inicio) / dur));
         let resto = t.feito;
