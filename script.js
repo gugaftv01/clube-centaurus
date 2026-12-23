@@ -669,6 +669,16 @@
       pedido = false;
       parado = paradas.find(sec => { const r = sec.getBoundingClientRect(); return r.top <= innerHeight * 0.3 && r.bottom > innerHeight * 1.05; }) || null;
       // na abertura ele sempre aparece, até a pessoa rolar (no computador ele se desmancha nesse caminho)
+      const pcRole = !matchMedia('(max-width: 700px)').matches;
+      if (pcRole) {
+        // no computador ele não aparece na abertura: só quando a pessoa chega na segunda parte (Quem somos)
+        const seg = $('#quem-somos');
+        const r = seg ? seg.getBoundingClientRect() : null;
+        const naSegunda = r && r.top <= innerHeight * 0.35 && r.bottom > innerHeight * 0.5;
+        if (naSegunda) parado = seg;
+        role.classList.toggle('some', !naSegunda);
+        return;
+      }
       const naAbertura = scrollY < innerHeight * 0.6;
       role.classList.toggle('some', !(parado || naAbertura));
     };
@@ -690,12 +700,12 @@
           caixa.appendChild(sp);
         });
         txt.replaceWith(caixa);
-        const topo = paradas[0];
+        const topo = $('#quem-somos') || paradas[0];
         let pd = false;
         const desmanchar = () => {
           pd = false;
           const r = topo.getBoundingClientRect();
-          const d = Math.max(0, Math.min(1, -r.top / (innerHeight * 0.45)));
+          const d = Math.max(0, Math.min(1, -r.top / (innerHeight * 0.5)));
           role.style.setProperty('--d', d.toFixed(3));
           role.classList.toggle('desmanchando', d > 0);
         };
