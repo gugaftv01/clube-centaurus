@@ -172,7 +172,8 @@
     const linhas = [];
     let topo = null;
     pals.forEach(p => { const t = p.offsetTop; if (topo === null || Math.abs(t - topo) > 4) { linhas.push([]); topo = t; } linhas[linhas.length - 1].push(p); });
-    const POR_LINHA = 1000;
+    // no computador, cada linha dos anos leva um segundo a mais pra aparecer
+    const POR_LINHA = matchMedia('(max-width: 700px)').matches ? 1000 : 2000;
     const lados = true;
     linhas.forEach((ps, li) => ps.forEach((p, k) => {
       const dir = lados && li % 2 === 1;
@@ -250,7 +251,9 @@
         const antes = { 'campori-p2': 'campori-p1', 'desfile-p2': 'desfile-p1' }[t.par.dataset.edit];
         if (antes) { const ant = tarefas.find(x => x.par.dataset.edit === antes); if (ant && !ant.fim) { if (!ant.rodando) { ant.rodando = true; requestAnimationFrame(ant.passo); } t.inicio = 0; requestAnimationFrame(t.passo); return; } }
         const celular = matchMedia('(max-width: 700px)').matches ? 1.5 : 1;
-        const dur = t.total * (devagar ? 50 : 45) * celular;
+        // no computador, o texto da Nossa história leva um segundo a mais pra se escrever
+        const extra = (celular === 1 && t.par.classList.contains('hist-intro')) ? 1000 : 0;
+        const dur = t.total * (devagar ? 50 : 45) * celular + extra;
         t.feito = Math.min(t.total, Math.round(t.total * (agora - t.inicio) / dur));
         let resto = t.feito;
         let marcou = false;
