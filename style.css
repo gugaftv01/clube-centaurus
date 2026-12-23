@@ -930,3 +930,9 @@ footer::before{display:none!important}
   .fatos .card .ico-dado{position:static!important;translate:none!important;margin:0 auto 4px}
   .fatos .card strong,.fatos .card span{text-align:center}
 }
+
+/* ===== computador: mais espaço entre as fotos do desfile e o texto, pra sombra não encostar ===== */
+@media (min-width:701px){
+  .desfile-fotos{margin-bottom:clamp(56px,7vw,96px)!important}
+  .desfile-texto{margin-top:0!important;position:relative;z-index:1}
+}
