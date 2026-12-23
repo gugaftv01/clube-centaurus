@@ -668,7 +668,9 @@
     const atualizar = () => {
       pedido = false;
       parado = paradas.find(sec => { const r = sec.getBoundingClientRect(); return r.top <= innerHeight * 0.3 && r.bottom > innerHeight * 1.05; }) || null;
-      role.classList.toggle('some', !parado);
+      // na abertura ele sempre aparece, até a pessoa rolar (no computador ele se desmancha nesse caminho)
+      const naAbertura = scrollY < innerHeight * 0.6;
+      role.classList.toggle('some', !(parado || naAbertura));
     };
     // depois de parar de rolar por um tempo, mostra de novo se ainda estiver numa parte parada
     addEventListener('scroll', () => {
@@ -707,6 +709,7 @@
       scrollTo({ top: Math.min(scrollY + innerHeight * 0.9, fim), behavior: calmo ? 'auto' : 'smooth' });
     });
     addEventListener('resize', atualizar);
+    atualizar();
     setTimeout(atualizar, 600);
   })();
   // o portal ocupa a tela toda; o botão Voltar do celular também fecha
