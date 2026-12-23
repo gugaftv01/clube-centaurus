@@ -1024,3 +1024,9 @@ footer::before{display:none!important}
   .ag-nav{background:var(--amarelo)!important;color:var(--azul-noite)!important;box-shadow:0 4px 10px rgba(0,0,0,.25)}
   .ag-nav:hover{transform:scale(1.06)}
 }
+
+/* ===== computador: mais espaço em volta da barrinha cinza entre o escudo/ano e o texto ===== */
+@media (min-width:701px){
+  .linha-tempo .ano-painel{grid-template-columns:minmax(0,190px) minmax(0,1fr)!important;column-gap:44px!important}
+  .linha-tempo .ano-num{padding:0 28px 0 10px!important}
+}
