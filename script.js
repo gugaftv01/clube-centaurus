@@ -731,6 +731,12 @@
   const aviso = $('#aviso');
   const abrirPortal = () => {
     if (aviso.classList.contains('ativo')) return;
+    // Portal, mudança 1: toda vez que abre, começa no ranking das unidades (nome e pontos de cada unidade)
+    if (!editandoPortal) {
+      ptBtns.forEach(x => { const sel = x.dataset.pt === 'pt-ranking'; x.setAttribute('aria-pressed', String(sel)); document.getElementById(x.dataset.pt).hidden = !sel; });
+      abrirRk(rkAbas[0]);
+      listaUnidades.querySelectorAll('.unidade-btn[aria-expanded="true"]').forEach(b => { b.setAttribute('aria-expanded', 'false'); const m = document.getElementById(b.getAttribute('aria-controls')); if (m) m.hidden = true; });
+    }
     aviso.classList.add('ativo'); aviso.scrollTop = 0; document.body.classList.add('portal-aberto');
     document.body.style.overflow = 'hidden';
     $('#fechar').focus();
