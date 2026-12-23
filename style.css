@@ -979,3 +979,9 @@ footer::before{display:none!important}
   .role.desmanchando{background:rgba(244,198,75,calc(1 - var(--d,0)))!important;border-color:rgba(0,0,0,calc(1 - var(--d,0)))!important;box-shadow:0 0 0 2px rgba(244,198,75,calc(1 - var(--d,0)))!important}
   .role.desmanchando svg{opacity:calc(1 - var(--d,0) * 1.3);transform:translateY(calc(var(--d,0) * 18px))}
 }
+
+/* ===== computador: escudo e ano centralizados no meio da coluna da esquerda, ao lado do texto e das fotos ===== */
+@media (min-width:701px){
+  .linha-tempo .ano-num{align-self:stretch!important;justify-content:center!important;align-items:center!important;text-align:center!important;padding:0 20px 0 0!important}
+  .linha-tempo .ano-num::before{width:110px!important;max-width:100%;margin:0 auto}
+}
