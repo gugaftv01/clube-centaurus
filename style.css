@@ -1001,8 +1001,9 @@ footer::before{display:none!important}
   .contador .num,.contador span{transform:none!important}
 }
 
-/* ===== computador: escudo e ano de cada ano num selo azul com o ano em amarelo, nas cores do site ===== */
+
+/* ===== computador: 2017 igual aos outros anos (escudo e ano só ao lado do texto, foto embaixo na largura toda) ===== */
 @media (min-width:701px){
-  .linha-tempo .ano-num{background:linear-gradient(150deg,var(--azul) 0%,var(--azul-escuro) 100%)!important;border:0!important;border-top:6px solid var(--vermelho)!important;border-radius:18px!important;padding:16px 10px 14px!important;color:var(--amarelo)!important;font-size:clamp(44px,4.6vw,58px)!important;letter-spacing:1px;text-shadow:0 2px 0 rgba(0,0,0,.25),0 6px 16px rgba(0,0,0,.3);box-shadow:0 14px 30px rgba(22,48,127,.3);gap:10px!important}
-  .linha-tempo .ano-num::before{width:96px!important;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}
+  #ano-2017 .ano-num{grid-row:1!important}
+  #ano-2017 .ano-foto{grid-column:1/-1!important;max-width:820px;margin:8px auto 0!important;width:100%}
 }
