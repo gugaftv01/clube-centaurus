@@ -507,6 +507,25 @@
   const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const pts = n => `${Number(n) || 0}`;
   const porPontos = (a, b) => (Number(b.pontos) || 0) - (Number(a.pontos) || 0);
+  // ===== Portal, mudança 2: um relatório por bimestre, cada um entregue vale 10 pontos pra unidade =====
+  // dezembro e julho são férias
+  const BIMESTRES = [
+    { nome: '1º bimestre', meses: 'janeiro e fevereiro', de: [1, 2] },
+    { nome: '2º bimestre', meses: 'março a junho', de: [3, 4, 5, 6] },
+    { nome: '3º bimestre', meses: 'agosto e setembro', de: [8, 9] },
+    { nome: '4º bimestre', meses: 'outubro e novembro', de: [10, 11] }
+  ];
+  const PONTOS_RELATORIO = 10;
+  const anoAtual = () => String(new Date().getFullYear());
+  const bimAtual = () => { const m = new Date().getMonth() + 1; return BIMESTRES.findIndex(b => b.de.includes(m)); };
+  const relDoAno = u => { const r = u.relatorios && u.relatorios[anoAtual()]; return [0, 1, 2, 3].map(k => !!(Array.isArray(r) && r[k])); };
+  const total = u => (Number(u.pontos) || 0) + relDoAno(u).filter(Boolean).length * PONTOS_RELATORIO;
+  const limparRel = r => { const out = {}; if (r && typeof r === 'object') Object.keys(r).filter(a => /^\d{4}$/.test(a)).slice(-3).forEach(a => { out[a] = [0, 1, 2, 3].map(k => !!(Array.isArray(r[a]) && r[a][k])); }); return out; };
+  const blocoRelatorios = u => {
+    const rel = relDoAno(u), agora = bimAtual();
+    const ferias = agora < 0 ? '<p class="rel-ferias">Agora é férias. O próximo relatório é do 1º bimestre.</p>' : '';
+    return `<div class="rel-box"><p class="rel-tit">Relatórios de ${anoAtual()}</p><p class="rel-dica">A unidade entrega 1 relatório por bimestre. Cada relatório entregue vale ${PONTOS_RELATORIO} pontos.</p>${ferias}<ol class="rel-lista">${BIMESTRES.map((b, k) => `<li class="${rel[k] ? 'ok' : 'pend'}${k === agora ? ' agora' : ''}"><span class="rel-nome">${b.nome}${k === agora ? '<em>agora</em>' : ''}</span><span class="rel-meses">${b.meses}</span><span class="rel-st">${rel[k] ? `Entregue · +${PONTOS_RELATORIO}` : 'Pendente'}</span></li>`).join('')}</ol></div>`;
+  };
   // ranking das unidades, da maior pontuação para a menor (empate mantém a ordem da lista)
   const listaUnidades = $('#unidades');
   let portalAtual = UNIDADES;
@@ -527,7 +546,7 @@
   const desenharPortal = lista => {
     portalAtual = lista;
     if (editandoPortal) { desenharEdicao(); return; }
-    const ordem = lista.map((u, i) => ({ ...u, i })).sort((a, b) => porPontos(a, b) || a.i - b.i);
+    const ordem = lista.map((u, i) => ({ ...u, i, pontosBase: u.pontos, pontos: total(u) })).sort((a, b) => porPontos(a, b) || a.i - b.i);
     listaUnidades.innerHTML = ordem.map((u, k) => `
     <li>
       <button type="button" class="unidade-btn" aria-expanded="false" aria-controls="membros-${u.i}">
@@ -538,6 +557,7 @@
         <span class="unidade-seta" aria-hidden="true">›</span>
       </button>
       <div class="membros" id="membros-${u.i}" hidden>
+        ${blocoRelatorios(u)}
         <p class="membros-tit">Ranking da unidade ${esc(u.nome)}</p>
         ${u.membros.length
           ? `<ol>${[...u.membros].sort(porPontos).map((m, j) => `<li><span class="mpos">${j + 1}º</span><span class="mnome">${esc(m.nome)}</span><b>${pts(m.pontos)} pts</b></li>`).join('')}</ol>`
@@ -556,6 +576,7 @@
         <label class="ed-pts"><small>pontos</small><input type="number" min="0" max="999999" inputmode="numeric" data-u="${i}" data-campo="pontos" value="${Number(u.pontos) || 0}" aria-label="Pontos da unidade ${esc(u.nome)}"></label>
       </div>
       <div class="membros">
+        <fieldset class="ed-rel"><legend>Relatórios de ${anoAtual()} (cada um vale ${PONTOS_RELATORIO} pontos)</legend>${BIMESTRES.map((b, k) => `<label><input type="checkbox" data-u="${i}" data-rel="${k}" ${relDoAno(u)[k] ? 'checked' : ''}> ${b.nome} <small>(${b.meses})</small></label>`).join('')}</fieldset>
         <p class="membros-tit">Desbravadores da unidade ${esc(u.nome)}</p>
         <ol class="ed-lista">${u.membros.map((m, j) => `
           <li><input class="ed-nome" data-u="${i}" data-m="${j}" data-campo="nome" value="${esc(m.nome)}" placeholder="Primeiro nome" maxlength="30" aria-label="Nome">
@@ -570,6 +591,12 @@
   const primeiroNome = t => String(t).trim().split(/\s+/)[0].slice(0, 30);
   listaUnidades.addEventListener('input', e => {
     const el = e.target;
+    if (editandoPortal && el.dataset.rel != null) {
+      const u = portalAtual[+el.dataset.u]; const a = anoAtual();
+      u.relatorios = limparRel(u.relatorios); if (!u.relatorios[a]) u.relatorios[a] = [false, false, false, false];
+      u.relatorios[a][+el.dataset.rel] = el.checked;
+      return;
+    }
     if (!editandoPortal || !el.dataset.campo) return;
     const u = portalAtual[+el.dataset.u];
     const alvo = el.dataset.m != null ? u.membros[+el.dataset.m] : u;
@@ -579,6 +606,12 @@
   });
   listaUnidades.addEventListener('change', e => {
     const el = e.target;
+    if (editandoPortal && el.dataset.rel != null) {
+      const u = portalAtual[+el.dataset.u]; const ano = anoAtual();
+      u.relatorios = limparRel(u.relatorios); if (!u.relatorios[ano]) u.relatorios[ano] = [false, false, false, false];
+      u.relatorios[ano][+el.dataset.rel] = el.checked;
+      return;
+    }
     if (editandoPortal && el.dataset.campo === 'nome') {
       el.value = primeiroNome(el.value);
       portalAtual[+el.dataset.u].membros[+el.dataset.m].nome = el.value;
@@ -609,20 +642,21 @@
     const lista = UNIDADES.map(u => {
       const d = dados.find(x => x && x.nome === u.nome) || {};
       const membros = Array.isArray(d.membros) ? d.membros.filter(m => m && m.nome).map(m => ({ nome: String(m.nome).split(/\s+/)[0].slice(0, 30), pontos: Number(m.pontos) || 0 })) : u.membros.map(m => ({ ...m }));
-      return { ...u, pontos: d.pontos != null ? Number(d.pontos) || 0 : u.pontos, membros };
+      return { ...u, pontos: d.pontos != null ? Number(d.pontos) || 0 : u.pontos, membros, relatorios: limparRel(d.relatorios) };
     });
     desenharPortal(lista);
   };
   window.centaurusPortalEdicao = {
     ligar() {
       editandoPortal = true;
-      portalAtual = portalAtual.map(u => ({ ...u, membros: u.membros.map(m => ({ ...m })) }));
+      portalAtual = portalAtual.map(u => ({ ...u, relatorios: limparRel(u.relatorios), membros: u.membros.map(m => ({ ...m })) }));
       desenharEdicao();
     },
     ler() {
       return portalAtual.map(u => ({
         nome: u.nome,
         pontos: Math.max(0, parseInt(u.pontos, 10) || 0),
+        relatorios: limparRel(u.relatorios),
         membros: u.membros.map(m => ({ nome: primeiroNome(m.nome || ''), pontos: Math.max(0, parseInt(m.pontos, 10) || 0) })).filter(m => m.nome).slice(0, 80)
       }));
     }
