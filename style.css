@@ -1013,3 +1013,14 @@ footer::before{display:none!important}
   .linha-tempo .ano-num{padding:0 14px!important;align-items:center!important;text-align:center!important}
   .linha-tempo .ano-num::before{margin:0 auto!important}
 }
+
+/* ===== computador: cabeçalho da agenda (mês com o escudo e o emblema) mais bonito e alinhado ===== */
+@media (min-width:701px){
+  .ag-topo{background:linear-gradient(150deg,var(--azul) 0%,var(--azul-escuro) 100%);border-top:5px solid var(--vermelho);border-radius:16px;padding:10px 14px!important;margin-bottom:clamp(8px,1.4vh,14px)!important;box-shadow:0 10px 24px rgba(22,48,127,.25)}
+  .ag-mes{color:#fff!important;gap:clamp(14px,1.6vw,24px)!important;letter-spacing:1.5px;font-size:clamp(24px,3.8vh,36px)!important;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+  .ag-mes span{color:#fff}
+  .ag-escudo{width:auto!important;height:clamp(36px,5.4vh,52px)!important;filter:drop-shadow(0 3px 6px rgba(0,0,0,.4))}
+  .ag-emblema{height:clamp(40px,6vh,58px)!important}
+  .ag-nav{background:var(--amarelo)!important;color:var(--azul-noite)!important;box-shadow:0 4px 10px rgba(0,0,0,.25)}
+  .ag-nav:hover{transform:scale(1.06)}
+}
