@@ -923,3 +923,10 @@ footer::before{display:none!important}
   .ag-evs:has(.ag-ev + .ag-ev) .ag-ico-img{width:clamp(24px,22cqi,46px)!important}
   .ag-evs:has(.ag-ev + .ag-ev) .ag-ico-img[src*="emblema-reuniao"]{width:clamp(22px,20cqi,40px)!important}
 }
+
+/* ===== computador: cartões 2017, Formosa e 17ª Região com ícone e texto centralizados ===== */
+@media (min-width:701px){
+  .fatos .card{padding:26px 20px!important;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+  .fatos .card .ico-dado{position:static!important;translate:none!important;margin:0 auto 4px}
+  .fatos .card strong,.fatos .card span{text-align:center}
+}
