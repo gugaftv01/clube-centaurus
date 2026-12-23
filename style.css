@@ -936,3 +936,11 @@ footer::before{display:none!important}
   .desfile-fotos{margin-bottom:clamp(56px,7vw,96px)!important}
   .desfile-texto{margin-top:0!important;position:relative;z-index:1}
 }
+
+/* ===== computador: sombra da parte de baixo do grito fica dentro da seção ===== */
+@media (min-width:701px){
+  .grito{padding-bottom:clamp(64px,9vh,110px)!important}
+  .grito-sempre,.grito-sempre .gs-az,.grito-sempre .gs-vm{text-shadow:0 2px 0 rgba(0,0,0,.35),0 3px 8px rgba(0,0,0,.45)!important}
+  .grito-sempre .gs-az{text-shadow:0 2px 0 #1F3F9E,0 3px 8px rgba(0,0,0,.45)!important}
+  .grito-sempre .gs-vm{text-shadow:0 2px 0 #921217,0 3px 8px rgba(0,0,0,.45)!important}
+}
