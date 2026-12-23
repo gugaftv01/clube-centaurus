@@ -116,6 +116,7 @@ export function montar(el, opcoes = {}) {
       ${edita() ? `
       <form class="ag-form">
         <p class="ag-det-tit">Marcar neste dia</p>
+        <p class="ag-dica">Dá pra marcar mais de um no mesmo dia: salve um e depois marque o outro.</p>
         <fieldset class="ag-tipos"><legend>Tipo</legend>
           ${Object.entries(TIPOS).filter(([, t]) => !t.fixo).map(([k, t], i) => `<label class="ag-tipo"><input type="radio" name="tipo" value="${k}"${i === 0 ? ' checked' : ''}>${icone(k, 'ag-ico ag-ico-g')}<span>${t.nome}</span></label>`).join('')}
         </fieldset>

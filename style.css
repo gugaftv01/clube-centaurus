@@ -875,3 +875,9 @@ footer::before{display:none!important}
 .ag-dia{container-type:inline-size;overflow:visible}
 .ag-ev-t{white-space:normal;overflow:visible!important;text-overflow:clip!important;overflow-wrap:normal!important;word-break:keep-all!important;hyphens:none!important;-webkit-hyphens:none!important;font-size:clamp(6px,1.5vw,12px)!important;letter-spacing:-.2px}
 @supports (font-size:1cqi){.ag-ev-t{font-size:clamp(6px,15cqi,12px)!important}}
+
+/* ===== agenda: dois ícones no mesmo dia ===== */
+.ag-dica{margin:-4px 0 4px;font-size:13px;color:#55607d}
+.ag-evs:has(.ag-ev + .ag-ev){gap:3px}
+.ag-evs:has(.ag-ev + .ag-ev) .ag-ico:not(.ag-ico-img){width:18px;height:18px}
+.ag-evs:has(.ag-ev + .ag-ev) .ag-ico-img{width:28px}
