@@ -174,7 +174,7 @@
     let topo = null;
     pals.forEach(p => { const t = p.offsetTop; if (topo === null || Math.abs(t - topo) > 4) { linhas.push([]); topo = t; } linhas[linhas.length - 1].push(p); });
     // no computador, cada linha dos anos leva um segundo a mais pra aparecer
-    const POR_LINHA = matchMedia('(max-width: 700px)').matches ? 1000 : 2000;
+    const POR_LINHA = 2000;
     const lados = true;
     linhas.forEach((ps, li) => ps.forEach((p, k) => {
       const dir = lados && li % 2 === 1;
@@ -253,9 +253,9 @@
         const devagar = comoFundacao || ['voto', 'lei', 'alvo', 'lema', 'objetivo', 'fidelidade', 'campori-p1', 'campori-p2', 'desfile-lead', 'desfile-p1', 'desfile-p2'].includes(t.par.dataset.edit);
         const antes = { 'campori-p2': 'campori-p1', 'desfile-p2': 'desfile-p1' }[t.par.dataset.edit];
         if (antes) { const ant = tarefas.find(x => x.par.dataset.edit === antes); if (ant && !ant.fim) { if (!ant.rodando) { ant.rodando = true; requestAnimationFrame(ant.passo); } t.inicio = 0; requestAnimationFrame(t.passo); return; } }
-        const celular = matchMedia('(max-width: 700px)').matches ? 1.5 : 1;
+        const celular = 1; // celular no mesmo tempo do computador
         // no computador, o texto da Nossa história leva um segundo a mais pra se escrever
-        const extra = (celular === 1 && comoFundacao) ? 3000 : 0;
+        const extra = comoFundacao ? 3000 : 0;
         const dur = t.total * (devagar ? 50 : 45) * celular + extra;
         t.feito = Math.min(t.total, Math.round(t.total * (agora - t.inicio) / dur));
         let resto = t.feito;
@@ -293,14 +293,14 @@
       const v = document.createElement('span');
       v.className = 'verso'; v.setAttribute('aria-hidden', 'true');
       b.appendChild(v);
-      b.style.setProperty('--atraso', (i * (pc ? 120 : 300)) + 'ms');
+      b.style.setProperty('--atraso', (i * 120) + 'ms');
     });
     grade.classList.add('cartas');
     const io = new IntersectionObserver(es => {
       if (es.some(e => e.isIntersecting)) { io.disconnect(); grade.classList.add('viradas'); }
-    }, pc ? { threshold: 0, rootMargin: '0px 0px 25% 0px' } : { threshold: .3 });
-    // no computador, se por algum motivo não virar, as fotos aparecem sozinhas logo depois de abrir
-    if (pc) setTimeout(() => grade.classList.add('viradas'), 2500);
+    }, { threshold: 0, rootMargin: '0px 0px 25% 0px' });
+    // se por algum motivo não virar, as fotos aparecem sozinhas logo depois de abrir
+    setTimeout(() => grade.classList.add('viradas'), 2500);
     io.observe(grade);
   })();
 
