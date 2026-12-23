@@ -883,6 +883,6 @@ footer::before{display:none!important}
 .ag-evs:has(.ag-ev + .ag-ev) .ag-ico-img{width:28px}
 
 /* ===== globo do lenço na Reunião ===== */
-.ag-ico-img[src*="globo-lenco"]{width:30px}
-.ag-ico-g.ag-ico-img[src*="globo-lenco"]{width:44px}
-.ag-evs:has(.ag-ev + .ag-ev) .ag-ico-img[src*="globo-lenco"]{width:24px}
+.ag-ico-img[src*="emblema-reuniao"]{width:30px}
+.ag-ico-g.ag-ico-img[src*="emblema-reuniao"]{width:44px}
+.ag-evs:has(.ag-ev + .ag-ev) .ag-ico-img[src*="emblema-reuniao"]{width:24px}
