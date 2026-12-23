@@ -985,3 +985,11 @@ footer::before{display:none!important}
   .linha-tempo .ano-num{align-self:stretch!important;justify-content:center!important;align-items:center!important;text-align:center!important;padding:0 20px 0 0!important}
   .linha-tempo .ano-num::before{width:110px!important;max-width:100%;margin:0 auto}
 }
+
+/* ===== computador: a agenda se abre pros lados de verdade (a caixa estava encolhendo) ===== */
+@media (min-width:701px){
+  .agenda-sec .wrap{width:100%!important;max-width:min(1600px,96vw)!important;box-sizing:border-box}
+  .agenda-sec [data-agenda],.agenda{width:100%;box-sizing:border-box}
+  .agenda,.agenda *{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  .agenda .rev,.agenda-sec [data-agenda].rev{transform:none!important;filter:none!important}
+}
