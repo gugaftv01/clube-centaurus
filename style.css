@@ -1074,3 +1074,8 @@ footer::before{display:none!important}
   .linha-tempo .anos button.passou{background:rgba(255,255,255,.22)!important;border-color:rgba(244,198,75,.55)!important}
   .linha-tempo .anos button[aria-selected="true"]{background:var(--amarelo)!important;border-color:var(--amarelo)!important;color:var(--azul-noite,#0A1A45)!important;transform:scale(1.06);box-shadow:0 4px 10px rgba(0,0,0,.3);font-size:16px!important}
 }
+
+/* ===== Mudança 8: escudo e "Desde 28/04/2017" centralizados um com o outro e na tela ===== */
+.sobre-brasao{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;justify-self:center!important;align-self:center!important;text-align:center!important}
+.sobre-brasao .montar{transform:none!important;margin:0 auto!important}
+.sobre-brasao figcaption{transform:none!important;margin:18px auto 0!important;align-self:center!important}
