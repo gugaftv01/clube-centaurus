@@ -967,3 +967,15 @@ footer::before{display:none!important}
   .sobe-topo:hover{transform:translateY(-3px)}
   .sobe-topo svg{width:28px;height:28px}
 }
+
+/* ===== computador: "Role para baixo" maior, e ao rolar ele se desmancha letra por letra ===== */
+@media (min-width:701px){
+  .role{font-size:15px!important;letter-spacing:2px!important;padding:9px 20px 7px!important;gap:4px!important}
+  .role svg{width:24px!important;height:24px!important}
+  .role .rl-txt{display:block;white-space:nowrap}
+  .role .rl{display:inline-block;white-space:pre;will-change:transform,opacity;
+    transform:translate(calc(var(--dx) * var(--d,0) * 1px),calc(var(--dy) * var(--d,0) * 1px)) rotate(calc(var(--rot) * var(--d,0) * 1deg));
+    opacity:calc(1 - var(--d,0) * 1.15);filter:blur(calc(var(--d,0) * 3px))}
+  .role.desmanchando{background:rgba(244,198,75,calc(1 - var(--d,0)))!important;border-color:rgba(0,0,0,calc(1 - var(--d,0)))!important;box-shadow:0 0 0 2px rgba(244,198,75,calc(1 - var(--d,0)))!important}
+  .role.desmanchando svg{opacity:calc(1 - var(--d,0) * 1.3);transform:translateY(calc(var(--d,0) * 18px))}
+}

@@ -674,6 +674,33 @@
     addEventListener('scroll', () => {
       if (!pedido) { pedido = true; requestAnimationFrame(atualizar); }
     }, { passive: true });
+    // no computador, ao rolar pra baixo na abertura, o aviso se desmancha letra por letra
+    if (!calmo && !matchMedia('(max-width: 700px)').matches) {
+      const txt = [...role.childNodes].find(n => n.nodeType === 3 && n.textContent.trim());
+      if (txt) {
+        const caixa = document.createElement('span'); caixa.className = 'rl-txt'; caixa.setAttribute('aria-hidden', 'true');
+        [...txt.textContent].forEach((c, i, todas) => {
+          const sp = document.createElement('span'); sp.className = 'rl'; sp.textContent = c;
+          const lado = (i - (todas.length - 1) / 2);
+          sp.style.setProperty('--dx', (lado * 9 + (Math.random() - .5) * 40).toFixed(1));
+          sp.style.setProperty('--dy', (-30 - Math.random() * 70).toFixed(1));
+          sp.style.setProperty('--rot', ((Math.random() - .5) * 120).toFixed(1));
+          caixa.appendChild(sp);
+        });
+        txt.replaceWith(caixa);
+        const topo = paradas[0];
+        let pd = false;
+        const desmanchar = () => {
+          pd = false;
+          const r = topo.getBoundingClientRect();
+          const d = Math.max(0, Math.min(1, -r.top / (innerHeight * 0.45)));
+          role.style.setProperty('--d', d.toFixed(3));
+          role.classList.toggle('desmanchando', d > 0);
+        };
+        addEventListener('scroll', () => { if (!pd) { pd = true; requestAnimationFrame(desmanchar); } }, { passive: true });
+        desmanchar();
+      }
+    }
     role.addEventListener('click', () => {
       const alvo = parado || paradas[0];
       const fim = alvo.getBoundingClientRect().bottom + scrollY;
