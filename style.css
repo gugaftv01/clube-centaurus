@@ -755,7 +755,6 @@ body.portal-aberto,html:has(body.portal-aberto){scroll-snap-type:none}
 .role svg{stroke-width:3.4}
 
 /* ===== linha "Desbravadores · Formosa – GO · desde 2017" da abertura em amarelo ===== */
-.hero .sub{color:var(--amarelo)!important}
 
 /* ===== "Nossa história" no celular: amarelo forte, chapado, sem efeito 3D ===== */
 @media(max-width:700px){
