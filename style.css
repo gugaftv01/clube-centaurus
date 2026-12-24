@@ -1,3 +1,4 @@
+
 /* Hallmark · checked: 2026-12-24 · scope: app (só o Portal do Membro) · genre: playful (inferido)
  * floor: tokens no Portal, foco, movimento reduzido, rótulos sem caixa alta, sem setas coladas, sem meta com ponto no meio
  * built: the project · redesign: restyle (layout mantido) · teste na prévia · v2.0.0 */
@@ -2068,3 +2069,238 @@ html,body{overflow-x:clip!important}
 .uni-pagina .uni-slot>.membros ol.fic-ranking .mpos{color:var(--pt-texto)!important}
 .uni-pagina .uni-slot>.membros ol.fic-ranking .mnome{font-weight:700!important}
 .uni-pagina .fic-bims i{color:var(--pt-texto)!important;border-color:var(--pt-texto-2)!important}
+img.pt-ico[data-bordado]{object-fit:contain;filter:none!important;background:none!important}
+
+/* classe do desbravador: capinha do cartão antes do nome e cartão no perfil */
+.cls-ico{display:inline-block;flex:none;width:auto;height:30px;aspect-ratio:2/3;object-fit:cover;border-radius:3px;margin-right:8px;vertical-align:middle;box-shadow:0 0 0 1px var(--pt-linha)}
+.uni-pagina .uni-slot>.membros ol.fic-ranking .mnome{display:flex!important;align-items:center;white-space:nowrap}
+.uni-pagina .uni-slot>.membros ol.fic-ranking .mnome-t{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#aviso .top10 .nome{display:flex;align-items:center;flex-wrap:wrap;column-gap:0}
+#aviso .top10 .nome .uni{flex-basis:100%}
+#aviso .top10 .cls-ico{box-shadow:0 0 0 1px rgba(255,255,255,.3)}
+.mem-tela .cls-box{display:flex;align-items:center;gap:16px;margin:0 14px 18px;padding:14px;border-radius:var(--pt-raio);background:var(--pt-superficie);border:1px solid var(--pt-linha)}
+.mem-tela .cls-capa{flex:none;width:72px;height:auto;aspect-ratio:2/3;object-fit:cover;border-radius:6px;box-shadow:0 0 0 1px var(--pt-linha)}
+.mem-tela .cls-vazia{display:block;background:var(--pt-superficie-2);border:1px dashed var(--pt-linha-forte)}
+.mem-tela .cls-txt{min-width:0}
+.mem-tela .cls-nome{margin:0;font:800 var(--pt-t2)/1.15 var(--pt-numero);color:var(--pt-texto)}
+.mem-tela .cls-idade{margin:4px 0 0;font:700 var(--pt-t4)/1.2 var(--pt-fonte);color:var(--pt-texto)}
+.mem-tela .cls-idade b{font:800 var(--pt-t2)/1 var(--pt-numero)}
+.mem-tela .cls-obs{margin:6px 0 0;font:600 var(--pt-t6)/1.3 var(--pt-fonte);color:var(--pt-texto-2)}
+.mem-tela .cls-aniv{margin:8px 0 0;font:600 var(--pt-t5)/1.3 var(--pt-fonte);color:var(--pt-texto)}
+.mem-tela .cls-campo{display:grid;gap:4px;margin-top:8px;font:700 var(--pt-t6)/1.2 var(--pt-fonte);color:var(--pt-texto-2)}
+.mem-tela .cls-txt{flex:1 1 auto}.mem-tela .cls-campo{min-width:0}.mem-tela .cls-campo input{width:100%;max-width:220px;box-sizing:border-box;min-height:40px;padding:6px 10px;border-radius:var(--pt-raio-p);border:1px solid var(--pt-linha-forte);background:var(--pt-superficie);color:var(--pt-texto);font:600 var(--pt-t4) var(--pt-fonte)}
+/* formulário de adicionar em dois passos */
+.lid-add{flex-direction:column;align-items:stretch!important}
+.lid-add-p2{display:grid;gap:10px}
+.lid-add-p2[hidden]{display:none}
+.lid-add-p2 label{display:grid;gap:6px;font:700 14px var(--pt-fonte);color:var(--pt-texto)}
+.lid-add-p2 input,.lid-add-p2 select{min-height:44px;padding:8px 12px;border-radius:12px;border:2px solid #C3D0F2;background:#fff;color:var(--pt-texto);font:600 16px var(--pt-fonte)}
+.lid-add-achou{margin:0;font:700 13px/1.35 var(--pt-fonte);color:var(--pt-perda)}
+.lid-add-achou:empty,.lid-add-cls:empty{display:none}
+.lid-add-cls{margin:0;font:700 14px/1.35 var(--pt-fonte);color:var(--pt-ganho)}
+
+/* data digitada e capa provisória das Agrupadas */
+.cls-prov{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#1E3A8A,#0B1736);color:#FFD84D;font:800 13px/1 var(--pt-numero);text-transform:uppercase;letter-spacing:.02em;text-align:center}
+.cls-ico.cls-prov{height:30px;width:20px;font-size:12px}
+.mem-tela .cls-capa.cls-prov{height:108px;padding:4px;font-size:14px;writing-mode:horizontal-tb;word-break:break-word}
+.lid-add-cls.erro{color:var(--pt-perda)}
+.lid-add-p2 input[name="nasc"],.mem-tela .cls-campo input{letter-spacing:.04em;font-variant-numeric:tabular-nums}
+
+/* rankings: nome encostado na posição, caderno logo depois do nome */
+ol.fic-ranking .mem-btn,ol.fic-ranking li:is(.top1,.top2,.top3) .mem-btn{grid-template-columns:34px minmax(0,1fr) auto 18px!important;column-gap:6px!important}
+.uni-pagina .uni-slot>.membros ol.fic-ranking .mnome{justify-content:flex-start!important;text-align:left!important;gap:6px}
+.cls-ico{margin:0 0 0 6px!important}
+.mnome .cls-ico,.nome .cls-ico{height:32px}
+#aviso .top10-btn{gap:8px}
+#aviso .top10 .nome{justify-content:flex-start}
+#aviso .top10 .nome .nome-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* perfil: unidade, classe e idade dentro do painel azul */
+.perfil .perfil-info{display:flex;flex-wrap:wrap;gap:8px 0;margin:14px 0 0;padding:12px 0 0;border-top:1px solid rgba(255,255,255,.22)}
+.perfil .perfil-info p{flex:1 1 0;min-width:0;margin:0;padding:0 10px;display:grid;gap:2px;text-align:center;border-left:1px solid rgba(255,255,255,.22)}
+.perfil .perfil-info p:first-child{border-left:0}
+.perfil .perfil-info span{font:700 var(--pt-t6)/1.2 var(--pt-fonte);color:var(--pt-texto-claro-2)}
+.perfil .perfil-info b{display:inline-flex;align-items:center;justify-content:center;font:800 var(--pt-t4)/1.2 var(--pt-numero);color:#fff}
+.perfil .perfil-info .cls-ico{height:26px;box-shadow:0 0 0 1px rgba(255,255,255,.35)}
+
+/* caderno da classe como ícone de Caderno / Sem caderno */
+img.pt-ico.cad-cls,.pt-ico.cad-cls{width:auto!important;aspect-ratio:2/3;object-fit:cover;border-radius:2px;background:none!important;filter:none!important}
+.pt-ico.cad-sem{position:relative;display:inline-flex;justify-content:center;aspect-ratio:auto;background:none!important}
+.pt-ico.cad-sem>img,.pt-ico.cad-sem>span{height:100%;width:auto;aspect-ratio:2/3;object-fit:cover;border-radius:2px;filter:grayscale(1) opacity(.7)}
+.pt-ico.cad-sem::after{content:"";position:absolute;inset:-2px 10%;background:linear-gradient(to top right,transparent calc(50% - 1.5px),#D9262E calc(50% - 1.5px),#D9262E calc(50% + 1.5px),transparent calc(50% + 1.5px))}
+
+/* ===== ranking da unidade: linha refeita (placar), nome colado na posição, caderno colado no nome ===== */
+.cls-ico{aspect-ratio:auto!important;width:auto!important;height:40px!important;object-fit:contain;border-radius:6px!important;margin:0 0 0 8px!important;box-shadow:0 1px 3px rgba(11,23,54,.25),0 0 0 1px rgba(11,23,54,.12)!important}
+span.cls-ico.cls-prov{width:38px!important;font-size:16px}
+.uni-pagina .fic-thead{display:flex!important;gap:0!important;padding:0 14px 8px!important}
+.uni-pagina .fic-thead span:first-child{width:46px;flex:none}
+.uni-pagina .fic-thead span:nth-child(2){flex:1}
+.uni-pagina .fic-thead span:last-child{padding-right:22px}
+.uni-pagina .uni-slot>.membros ol.fic-ranking{margin:0 12px!important;padding:0!important;list-style:none}
+.uni-pagina .uni-slot>.membros ol.fic-ranking>li{margin:0!important;border-bottom:1px solid var(--pt-linha)!important;background:var(--pt-superficie)!important}
+.uni-pagina .uni-slot>.membros ol.fic-ranking .mem-btn,
+.uni-pagina .uni-slot>.membros ol.fic-ranking li:is(.top1,.top2,.top3) .mem-btn{display:flex!important;align-items:center!important;gap:0!important;width:100%!important;min-height:58px!important;padding:8px 10px 8px 14px!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;text-align:left!important}
+.uni-pagina .uni-slot>.membros ol.fic-ranking .mpos{flex:none!important;width:34px!important;height:34px!important;margin:0 12px 0 0!important;display:inline-flex!important;align-items:center;justify-content:center;border-radius:8px!important;background:var(--pt-superficie-2)!important;font:800 var(--pt-t5)/1 var(--pt-numero)!important;color:var(--pt-texto)!important;box-shadow:none!important}
+.uni-pagina .uni-slot>.membros ol.fic-ranking .mnome{flex:1 1 auto!important;min-width:0!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:0!important;text-align:left!important;font:700 var(--pt-t4)/1.2 var(--pt-fonte)!important;color:var(--pt-texto)!important}
+.uni-pagina .uni-slot>.membros ol.fic-ranking .mnome-t{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.uni-pagina .uni-slot>.membros ol.fic-ranking .mnome small{display:none!important}
+.uni-pagina .uni-slot>.membros ol.fic-ranking .mpts{flex:none!important;margin-left:10px!important;font:800 var(--pt-t3)/1 var(--pt-numero)!important;color:var(--pt-texto)!important;font-variant-numeric:tabular-nums}
+.uni-pagina .uni-slot>.membros ol.fic-ranking .mem-seta{flex:none;width:18px;margin-left:4px;text-align:right;color:var(--pt-texto-2)}
+/* pódio: faixa de cor à esquerda, fundo suave, posição em medalha */
+.uni-pagina .uni-slot>.membros ol.fic-ranking li:is(.top1,.top2,.top3) .mem-btn{min-height:70px!important;border-left:6px solid transparent!important;padding-left:10px!important}
+.uni-pagina .uni-slot>.membros ol.fic-ranking li.top1{background:#FFF6D6!important}
+.uni-pagina .uni-slot>.membros ol.fic-ranking li.top2{background:#EEF1F6!important}
+.uni-pagina .uni-slot>.membros ol.fic-ranking li.top3{background:#F8EADF!important}
+.uni-pagina .uni-slot>.membros ol.fic-ranking li.top1 .mem-btn{border-left-color:#D4A017!important}
+.uni-pagina .uni-slot>.membros ol.fic-ranking li.top2 .mem-btn{border-left-color:#8A96A8!important}
+.uni-pagina .uni-slot>.membros ol.fic-ranking li.top3 .mem-btn{border-left-color:#B0683A!important}
+.uni-pagina .uni-slot>.membros ol.fic-ranking li:is(.top1,.top2,.top3) .mpos{width:38px!important;height:38px!important;border-radius:50%!important;color:#fff!important;font-size:var(--pt-t4)!important}
+.uni-pagina .uni-slot>.membros ol.fic-ranking li.top1 .mpos{background:#D4A017!important;color:#2A1E00!important}
+.uni-pagina .uni-slot>.membros ol.fic-ranking li.top2 .mpos{background:#8A96A8!important}
+.uni-pagina .uni-slot>.membros ol.fic-ranking li.top3 .mpos{background:#B0683A!important}
+.uni-pagina .uni-slot>.membros ol.fic-ranking li:is(.top1,.top2,.top3) .mnome{font:800 var(--pt-t3)/1.15 var(--pt-numero)!important}
+.uni-pagina .uni-slot>.membros ol.fic-ranking li:is(.top1,.top2,.top3) .cls-ico{height:46px!important}
+.uni-pagina .uni-slot>.membros ol.fic-ranking li:is(.top1,.top2,.top3) .mpts{font-size:var(--pt-t2)!important}
+.uni-pagina .uni-slot>.membros ol.fic-ranking li.top1 .mpts{color:#9A7300!important}
+.uni-pagina .uni-slot>.membros ol.fic-ranking li.top3+li{border-top:2px solid var(--pt-texto)!important}
+@media (max-width:420px){.uni-pagina .uni-slot>.membros ol.fic-ranking .mem-btn{padding-right:6px!important}.uni-pagina .uni-slot>.membros ol.fic-ranking .mpos{margin-right:8px!important}.cls-ico{height:34px!important;margin-left:6px!important}.uni-pagina .uni-slot>.membros ol.fic-ranking li:is(.top1,.top2,.top3) .cls-ico{height:40px!important}}
+/* caderno nos botões e dias: proporção nova */
+img.pt-ico.cad-cls,.pt-ico.cad-cls,.pt-ico.cad-sem>img{aspect-ratio:auto!important;object-fit:contain!important;border-radius:3px}
+.perfil .perfil-info .cls-ico{height:34px!important}
+
+/* escudo da classe nos rankings */
+.cls-esc{flex:none;display:inline-block;width:auto;height:30px;margin-left:8px;vertical-align:middle;filter:drop-shadow(0 1px 1.5px rgba(11,23,54,.3))}
+.cls-esc.cls-esc-ag{height:28px}
+.uni-pagina .uni-slot>.membros ol.fic-ranking li:is(.top1,.top2,.top3) .cls-esc{height:34px}
+.uni-pagina .uni-slot>.membros ol.fic-ranking li:is(.top1,.top2,.top3) .cls-esc.cls-esc-ag{height:32px}
+@media (max-width:420px){.cls-esc{height:26px;margin-left:6px}.uni-pagina .uni-slot>.membros ol.fic-ranking li:is(.top1,.top2,.top3) .cls-esc{height:30px}}
+
+/* Passo 2: classe e idade embaixo do nome; Pontos e Perdeu sozinhos embaixo */
+.perfil .perfil-cls{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:6px 0 0;font:700 var(--pt-t5)/1.2 var(--pt-fonte);color:#fff}
+.perfil .perfil-cls-c{display:inline-flex;align-items:center;white-space:nowrap}
+.perfil .perfil-cls-c .cls-esc{height:24px;margin-left:6px}
+.perfil .perfil-cls-i{white-space:nowrap;color:var(--pt-texto-claro-2)}
+.perfil .perfil-cls-c+.perfil-cls-i{padding-left:12px;border-left:1px solid rgba(255,255,255,.3)}
+
+/* Passo 4: escudo da classe como ícone de Caderno e Sem caderno */
+img.pt-ico.cad-esc{width:auto!important;object-fit:contain!important;background:none!important;filter:none!important;border-radius:0!important}
+.pt-ico.cad-sem>img.cad-esc{aspect-ratio:auto!important;width:auto!important;height:100%;object-fit:contain;filter:grayscale(1) opacity(.65)}
+
+/* perfil: cores dos ícones mais fortes (pedido do Victor). Marcado já tem o visto e a borda, então o não marcado não fica mais cinza */
+.mem-tela .pt-ico,.mem-tela .cls-esc{filter:saturate(1.55) contrast(1.12)!important}
+.mem-tela .lid-chip:not(:has(input:checked)) .pt-ico{filter:saturate(1.45) contrast(1.1)!important;opacity:1!important}
+.mem-tela .pt-ico.cad-sem{filter:none!important}
+.mem-tela .pt-ico.cad-sem>img{filter:grayscale(1) contrast(1.1) opacity(.75)!important}
+.mem-tela .lid-chip.trava .pt-ico{filter:grayscale(1)!important}
+
+/* perfil: classe e idade numa coluna do meio, entre os traços, na mesma linha do nome */
+.mem-tela .perfil .perfil-linha>.perfil-cls{flex:none;display:flex!important;flex-wrap:nowrap;align-items:center;justify-content:center;gap:10px;margin:0!important;padding:0 14px!important;height:auto!important;min-height:0;border-left:1px solid rgba(255,255,255,.18);text-align:center;white-space:nowrap}
+.mem-tela .perfil .perfil-cls-c+.perfil-cls-i{padding-left:10px;border-left:1px solid rgba(255,255,255,.3)}
+@media (max-width:520px){
+  .mem-tela .perfil .perfil-linha{flex-wrap:wrap!important;row-gap:10px!important}
+  .mem-tela .perfil .perfil-linha>.perfil-cls{order:9;flex:1 0 100%;border-left:0;border-top:1px solid rgba(255,255,255,.18);padding:10px 0 0!important}
+}
+/* calendário do membro: o dia não estica, os ícones encolhem e se arrumam em grade */
+.mem-tela .cal-membro .ag-dia{height:clamp(58px,9vw,86px)!important;min-height:0!important;overflow:hidden!important;padding:3px!important;gap:2px!important;justify-content:flex-start}
+.mem-tela .cal-membro .ag-num{flex:none;line-height:1}
+.mem-tela .cal-membro .ag-evs.cal-so-ico{flex:1 1 auto;min-height:0;width:100%;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:1px;align-items:center;justify-items:center;overflow:hidden}
+.mem-tela .cal-membro .ag-evs.cal-so-ico>*{width:100%!important;max-width:20px!important;height:auto!important;max-height:100%!important;aspect-ratio:1;min-width:0}
+.mem-tela .cal-membro .ag-evs .pt-ico.cad-sem>img{height:100%!important}
+.mem-tela .cal-membro .ag-mais{display:grid;place-items:center;font:800 9px/1 var(--pt-fonte);color:var(--pt-texto)}
+
+/* corrigir data (liderança) */
+.mem-tela .cor-data-abre{margin:10px 14px 0;text-align:right}
+.mem-tela .cor-data-abre button{min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid var(--pt-linha-forte);background:var(--pt-superficie);color:var(--pt-texto);font:700 var(--pt-t6)/1 var(--pt-fonte);cursor:pointer}
+.mem-tela .cor-data{display:grid;gap:8px;margin:12px 14px 0;padding:12px;border-radius:var(--pt-raio);background:var(--pt-superficie);border:1px solid var(--pt-linha)}
+.mem-tela .cor-data label{display:grid;gap:6px;font:700 var(--pt-t5)/1.2 var(--pt-fonte);color:var(--pt-texto)}
+.mem-tela .cor-data input{min-height:44px;max-width:220px;padding:8px 12px;border-radius:12px;border:2px solid #C3D0F2;font:600 16px var(--pt-fonte);letter-spacing:.04em;color:var(--pt-texto)}
+.mem-tela .cor-data-msg{margin:0;font:700 13px/1.3 var(--pt-fonte);color:var(--pt-perda)}
+.mem-tela .cor-data-msg:empty{display:none}
+.mem-tela .cor-data-bts{display:flex;gap:8px}
+.mem-tela .cor-data-bts button{min-height:40px;padding:8px 16px;border-radius:999px;border:0;font:700 var(--pt-t5)/1 var(--pt-fonte);cursor:pointer}
+.mem-tela .cor-data-bts button[type=submit]{background:var(--pt-azul);color:#fff}
+.mem-tela .cor-data-bts button[type=button]{background:var(--pt-superficie-2);color:var(--pt-texto)}
+
+/* computador: Pesquisador e a idade bem no meio do painel, entre dois traços */
+@media (min-width:521px) and (max-width:759px){
+  .mem-tela .perfil .perfil-linha>.perfil-cls{flex:1 1 auto!important;justify-content:center}
+}
+@media (min-width:760px){
+  .mem-tela .perfil .perfil-linha{position:relative}
+  .mem-tela .perfil .perfil-linha>.perfil-cls{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-left:1px solid rgba(255,255,255,.22);border-right:1px solid rgba(255,255,255,.22);padding:4px 20px!important}
+  .mem-tela .perfil .perfil-linha>.uni-cab-txt{flex:0 1 auto;max-width:calc(50% - 200px)}
+  .mem-tela .perfil .perfil-linha>.perfil-lugar{margin-left:auto!important}
+}
+
+/* computador com zoom pequeno (ex.: 50%): os ícones crescem junto com a tela larga, pra continuar dando pra ler */
+:root{--icoF:1}
+@media (min-width:1600px){:root{--icoF:1.4}}
+@media (min-width:2200px){:root{--icoF:1.8}.mem-tela-in{max-width:1400px!important}}
+@media (min-width:2800px){:root{--icoF:2.2}.mem-tela-in{max-width:1700px!important}}
+@media (min-width:1600px){
+  .mem-tela .perfil .perfil-cls{font-size:calc(var(--pt-t5) * var(--icoF))!important}
+  .mem-tela .perfil .perfil-cls-c .cls-esc{height:calc(26px * var(--icoF))!important}
+  .cls-esc{height:calc(30px * var(--icoF))!important}
+  .uni-pagina .uni-slot>.membros ol.fic-ranking li:is(.top1,.top2,.top3) .cls-esc{height:calc(36px * var(--icoF))!important}
+  .cls-esc.cls-esc-ag{height:calc(30px * var(--icoF))!important}
+  .mem-tela .lid-chip .pt-ico,.mem-tela .lid-chip svg.pt-ico{width:calc(44px * var(--icoF))!important;height:calc(44px * var(--icoF))!important}
+  .mem-tela .cal-membro .ag-dia{height:calc(86px * var(--icoF))!important}
+  .mem-tela .cal-membro .ag-evs.cal-so-ico>*{max-width:calc(20px * var(--icoF))!important}
+  .mem-tela .cal-membro .ag-num{font-size:calc(14px * var(--icoF))}
+  .mem-tela .cal-mem .cal-leg .pt-ico,.mem-tela .cal-leg2-linha .pt-ico{width:calc(46px * var(--icoF))!important;height:calc(46px * var(--icoF))!important}
+}
+
+/* só a classe no meio do perfil */
+.mem-tela .perfil .perfil-cls{justify-content:center!important;text-align:center}
+.mem-tela .perfil .perfil-cls-c{font-size:inherit}
+/* aniversário */
+.mem-tela .cal-membro .ag-dia.niver{border-color:#F28C28!important;background:#FFF3E6!important}
+.niver-msg{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px 14px 0;padding:14px 16px;border-radius:var(--pt-raio);background:#FFF3CC;border:2px solid #F6C343;font:800 var(--pt-t4)/1.3 var(--pt-numero);color:#5A3B00;text-align:center}
+.niver-msg .pt-ico{width:32px;height:32px;flex:none}
+.confete{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+.mem-tela-in{position:relative;z-index:3}
+.confete i{position:absolute;top:-16px;width:8px;height:14px;border-radius:2px;opacity:.9;animation:cair linear infinite}
+@keyframes cair{0%{transform:translate3d(0,-20px,0) rotate(0)}100%{transform:translate3d(calc(var(--gira) * 40px),105vh,0) rotate(calc(var(--gira) * 540deg))}}
+@media (prefers-reduced-motion:reduce){.confete{display:none}}
+
+/* ícones bordados (Presença, Especialidade, Lenço) no mesmo formato */
+img.pt-ico[data-bordado]{object-fit:contain!important;background:none!important;border-radius:0!important}
+.pt-ico.bord-sem>img{width:100%!important;height:100%!important;aspect-ratio:1!important;object-fit:contain!important}
+/* confete cai por cima de tudo, até do painel azul (sem atrapalhar o toque) */
+.confete{z-index:6!important}
+/* mensagem de aniversário */
+.mem-tela .niver-msg{display:grid;justify-items:center;gap:6px;margin:14px 14px 0;padding:18px 16px 16px;border-radius:var(--pt-raio);background:linear-gradient(180deg,#FFF6D6,#FFE7C2);border:2px solid #F6C343;text-align:center;box-shadow:0 2px 0 #E9B23A}
+.mem-tela .niver-bolo .pt-ico{width:calc(54px * var(--icoF))!important;height:calc(54px * var(--icoF))!important;filter:none!important}
+.mem-tela .niver-tit{margin:0;font:800 calc(var(--pt-t2) * var(--icoF))/1.1 var(--pt-numero)!important;color:#B4231F!important}
+.mem-tela .niver-txt{margin:0;font:700 calc(var(--pt-t4) * var(--icoF))/1.3 var(--pt-fonte)!important;color:#5A3B00!important}
+/* bolo centralizado no dia do calendário */
+.mem-tela .cal-membro .ag-niver{flex:none;display:flex;justify-content:center;width:100%;line-height:0}
+.mem-tela .cal-membro .ag-niver .pt-ico{width:calc(22px * var(--icoF))!important;height:calc(22px * var(--icoF))!important;filter:none!important}
+.mem-tela .cal-membro .ag-dia.niver{align-items:center}
+.mem-tela .cal-membro .ag-dia.niver:not(.tem) .ag-niver{flex:1 1 auto;align-items:center}
+.mem-tela .cal-membro .ag-dia.niver:not(.tem) .ag-niver .pt-ico{width:calc(30px * var(--icoF))!important;height:calc(30px * var(--icoF))!important}
+.mem-tela .cal-membro .ag-dia.niver:not(.tem) .ag-evs{display:none!important}
+
+/* pontos extras e adicionar ícone (liderança) */
+.mem-tela .lid-extras{margin-top:12px;padding:10px;border-radius:16px;background:#FFF8E1;border:1px solid #F1D27A}
+.mem-tela .lid-extras .lid-grupo-tit.x{margin:0 0 10px;text-align:center;padding:6px;border-radius:999px;background:#8A6300;color:#fff!important}
+.mem-tela .lid-extras .lid-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.mem-tela .lid-chip-extra .lid-extra-pts{display:block;margin-top:2px;font:800 12px/1 var(--pt-fonte);color:#1E7A3C}
+.mem-tela .add-ico-abre{text-align:center}
+.mem-tela .add-ico{display:grid;gap:10px;margin:12px 0 0;padding:14px;border-radius:var(--pt-raio);background:var(--pt-superficie);border:1px solid var(--pt-linha)}
+.mem-tela .add-ico-tit{margin:0;font:800 var(--pt-t3)/1.1 var(--pt-numero);color:var(--pt-texto)}
+.mem-tela .add-ico label{display:grid;gap:6px;font:700 var(--pt-t5)/1.2 var(--pt-fonte);color:var(--pt-texto)}
+.mem-tela .add-ico input[type=text],.mem-tela .add-ico input[type=number]{min-height:44px;padding:8px 12px;border-radius:12px;border:2px solid #C3D0F2;font:600 16px var(--pt-fonte);color:var(--pt-texto);max-width:320px}
+.mem-tela .add-ico input[type=file]{font:600 14px var(--pt-fonte)}
+.mem-tela .add-ico-tipo{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0;padding:0;border:0}
+.mem-tela .add-ico-tipo legend{padding:0;margin-bottom:6px;font:700 var(--pt-t5)/1.2 var(--pt-fonte);color:var(--pt-texto)}
+.mem-tela .add-ico-tipo label{display:flex;align-items:center;gap:6px;min-height:40px}
+.mem-tela .add-ico-msg{margin:0;font:700 13px/1.3 var(--pt-fonte);color:var(--pt-perda)}
+.mem-tela .add-ico-msg:empty{display:none}
+
+/* escudos com o nome maior: mostrar um pouco maiores pra dar pra ler */
+.cls-esc{height:calc(42px * var(--icoF))!important;margin-left:10px}
+.cls-esc.cls-esc-ag{height:calc(40px * var(--icoF))!important}
+.uni-pagina .uni-slot>.membros ol.fic-ranking li:is(.top1,.top2,.top3) .cls-esc{height:calc(48px * var(--icoF))!important}
+.mem-tela .perfil .perfil-cls-c .cls-esc{height:calc(40px * var(--icoF))!important}
+@media (max-width:420px){.cls-esc{height:38px!important;margin-left:6px}.uni-pagina .uni-slot>.membros ol.fic-ranking li:is(.top1,.top2,.top3) .cls-esc{height:42px!important}.cls-esc.cls-esc-ag{height:36px!important}}
+.uni-pagina .uni-slot>.membros ol.fic-ranking .mem-btn{min-height:62px!important}

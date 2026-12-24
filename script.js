@@ -1,3 +1,4 @@
+
 {
   const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const $ = s => document.querySelector(s);
@@ -517,6 +518,23 @@
   ];
   const PONTOS_RELATORIO = 10;
   const anoAtual = () => String(new Date().getFullYear());
+  // classe pela idade que faz no ano atual (tabela confirmada pelo Victor): 10 Amigo ... 15 Guia
+  const CLASSES = { 10: 'Amigo', 11: 'Companheiro', 12: 'Pesquisador', 13: 'Pioneiro', 14: 'Excursionista', 15: 'Guia' };
+  const anoDe = m => { const a = parseInt(m && (m.nasc ? String(m.nasc).slice(0, 4) : m.ano), 10); return a >= 1990 && a <= +anoAtual() ? a : null; };
+  const classeDe = m => { const a = anoDe(m); if (!a) return null; const idade = +anoAtual() - a; return CLASSES[idade] || (idade > 15 ? 'Agrupadas' : null); };
+  const CAPA_PROVISORIA = {}; // capa das Agrupadas: o Victor vai mandar a foto
+  // data digitada dd/mm/aaaa -> aaaa-mm-dd (só data real, não futura, de 1990 pra frente)
+  const lerData = t => { const m = String(t || '').match(/^(\d{1,2})\D+(\d{1,2})\D+(\d{4})$/) || String(t || '').replace(/\D/g, '').match(/^(\d{2})(\d{2})(\d{4})$/); if (!m) return null; const d = +m[1], mo = +m[2], y = +m[3], dt = new Date(y, mo - 1, d); if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d || y < 1990 || dt > new Date()) return null; return `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`; };
+  const mostrarData = iso => /^\d{4}-\d{2}-\d{2}$/.test(iso || '') ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : '';
+  const mascaraData = el => { const n = el.value.replace(/\D/g, '').slice(0, 8); el.value = n.length > 4 ? `${n.slice(0, 2)}/${n.slice(2, 4)}/${n.slice(4)}` : n.length > 2 ? `${n.slice(0, 2)}/${n.slice(2)}` : n; };
+  const idadeDe = m => {
+    const a = anoDe(m); if (!a) return null;
+    if (m.nasc && /^\d{4}-\d{2}-\d{2}$/.test(m.nasc)) { const h = new Date(), [y, mo, d] = m.nasc.split('-').map(Number); let i = h.getFullYear() - y; if (h.getMonth() + 1 < mo || (h.getMonth() + 1 === mo && h.getDate() < d)) i--; return i; }
+    return +anoAtual() - a;
+  };
+  // nos rankings, o escudo colorido da classe (Agrupadas: os seis escudos juntos)
+  const escClasse = m => { const c = classeDe(m); if (!c) return ''; const ag = c === 'Agrupadas'; return `<img class="cls-esc${ag ? ' cls-esc-ag' : ''}" src="escudo-${c.toLowerCase()}.webp" alt="Classe ${c}" title="Classe ${c}" width="${ag ? 612 : 256}" height="${ag ? 402 : 256}" decoding="async" loading="lazy">`; };
+  const icoClasse = (m, tam = 'p') => { const c = classeDe(m); if (!c) return ''; if (CAPA_PROVISORIA[c]) return `<span class="cls-ico cls-prov" role="img" aria-label="Classe ${c}" title="Classe ${c}">A</span>`; return `<img class="cls-ico cls-${tam}" src="classe-${c.toLowerCase()}-ico.webp" alt="Classe ${c}" title="Classe ${c}" width="128" height="132" decoding="async" loading="lazy">`; };
   const bimAtual = () => { const m = new Date().getMonth() + 1; return BIMESTRES.findIndex(b => b.de.includes(m)); };
   const relDoAno = u => { const r = u.relatorios && u.relatorios[anoAtual()]; return [0, 1, 2, 3].map(k => !!(Array.isArray(r) && r[k])); };
   // total da unidade = pontos de todos os membros + relatórios entregues (+ pontos extras antigos, se houver)
@@ -549,7 +567,8 @@
   const cal = (marca) => `<rect x="3.5" y="5" width="17" height="15.5" rx="2.4" fill="#fff" ${L}/><path d="M3.5 7.4a2.4 2.4 0 0 1 2.4-2.4h12.2a2.4 2.4 0 0 1 2.4 2.4V10h-17z" fill="#E5484D" ${L}/><rect x="7" y="2.8" width="2" height="4" rx="1" fill="#9AA5C4" ${L}/><rect x="15" y="2.8" width="2" height="4" rx="1" fill="#9AA5C4" ${L}/>${marca}`;
   const caderno = `<rect x="5.5" y="3.5" width="14" height="17" rx="2" fill="#2F6FDE" ${L}/><rect x="16.6" y="4.6" width="2" height="14.8" rx="1" fill="#F7F3E8"/><rect x="9" y="7" width="7" height="3.6" rx=".8" fill="#fff" ${L}/><path d="M10.3 8.8h4.4" stroke="#2F6FDE" stroke-width=".9" stroke-linecap="round"/><g fill="#D9DEE9" ${L}><rect x="3.6" y="6" width="3.6" height="1.8" rx=".9"/><rect x="3.6" y="11" width="3.6" height="1.8" rx=".9"/><rect x="3.6" y="16" width="3.6" height="1.8" rx=".9"/></g>`;
   const lenco = `<path d="M3 6.5h18L12 20.5z" fill="#F6C343" ${L}/><path d="M3 6.5h18" stroke="#D63A2F" stroke-width="2.2" stroke-linecap="round"/><path d="M7.6 6.8L12 13l4.4-6.2" fill="none" stroke="#D63A2F" stroke-width="1.2"/><circle cx="12" cy="12" r="2.4" fill="#8B5A2B" ${L}/><circle cx="12" cy="12" r=".9" fill="#F6C343"/>`;
-  const camisa = `<path d="M8.4 3.6L3.4 6.4l2 4.4 2-.9v10.5h9.2V9.9l2 .9 2-4.4-5-2.8c-.6 1.4-2 2.3-3.6 2.3S9 5 8.4 3.6z" fill="#2F6FDE" ${L}/><path d="M8.4 3.6c.6 1.4 2 2.3 3.6 2.3s3-.9 3.6-2.3" fill="none" stroke="#F6C343" stroke-width="1.6"/><circle cx="15" cy="10.2" r="1.3" fill="#F6C343" ${L}/>`;
+  // uniforme do clube (desenho tirado da camiseta da foto que o Victor mandou): vermelha em cima, faixa branca na diagonal, azul embaixo, emblema no peito
+  const camisa = `<path d="M8.4 3.6L3.4 6.4l2 4.4 2-.9v10.5h9.2V9.9l2 .9 2-4.4-5-2.8c-.6 1.4-2 2.3-3.6 2.3S9 5 8.4 3.6z" fill="#3C3FA8"/><path d="M8.4 3.6L3.4 6.4l.9 2 2.63 1.71.47-.21v.52l9.2 5.98V9.9l2 .9 2-4.4-5-2.8c-.6 1.4-2 2.3-3.6 2.3S9 5 8.4 3.6z" fill="#D9262E"/><path d="M4.3 8.4l2.63 1.71L5.4 10.8l-.5-1.1zM7.4 10.42l9.2 5.98v2.2l-9.2-5.98z" fill="#fff"/><path d="M7.6 9.55l9 5.85" stroke="#F6C343" stroke-width=".7"/><path d="M8.2 17.2h8M8.2 18.9h8" stroke="#6E72D6" stroke-width=".55"/><path d="M8.4 3.6L3.4 6.4l2 4.4 2-.9v10.5h9.2V9.9l2 .9 2-4.4-5-2.8c-.6 1.4-2 2.3-3.6 2.3S9 5 8.4 3.6z" fill="none" ${L}/><path d="M8.4 3.6c.6 1.4 2 2.3 3.6 2.3s3-.9 3.6-2.3" fill="none" stroke="#F6C343" stroke-width="1.5"/><path d="M13.8 6.9h2.6l-1.3 2.8z" fill="#2FA866" stroke="#fff" stroke-width=".5" stroke-linejoin="round"/>`;
   const menor = d => `<g transform="translate(2.6 2.6) scale(.78)">${d}</g>`;
   const ICO = {
     presenca: cal(`<path d="M8 14.6l2.6 2.6 5.4-5.6" fill="none" stroke="#22A35A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`),
@@ -573,11 +592,19 @@
   };
   const ICONES = {};
   ['presenca', 'comCaderno', 'comLenco', 'comCamisa', 'atividades', 'especialidades', 'notaPts', 'faltas', 'semLenco', 'semCamisa', 'semCaderno'].forEach(k => { ICONES[k] = `<svg class="pt-ico" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">${ICO[k]}</svg>`; });
+  // Presença: o emblema bordado que o Victor mandou (calendário com o check azul)
+  // ícones bordados que o Victor mandou, todos no mesmo formato (quadrado, fundo transparente)
+  const bordado = (arq, sem) => { const img = `<img class="pt-ico" data-bordado="1" src="${arq}.webp" alt="" width="192" height="192" decoding="async">`; return sem ? `<span class="pt-ico cad-sem bord-sem">${img.replace('class="pt-ico" ', '')}</span>` : img; };
+  ICONES.presenca = bordado('presenca');
+  ICONES.especialidades = bordado('especialidade');
+  ICONES.comLenco = bordado('lenco');
+  ICONES.semLenco = bordado('lenco', true);
+  ICONES.trouxeAmigo = '<svg class="pt-ico" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="8.4" cy="7.6" r="3.2" fill="#F6C343" stroke="#1B2440" stroke-width="1"/><path d="M2.6 19.4c0-3.6 2.6-6 5.8-6s5.8 2.4 5.8 6z" fill="#2F6FDE" stroke="#1B2440" stroke-width="1" stroke-linejoin="round"/><circle cx="15.6" cy="8.6" r="2.7" fill="#F6C343" stroke="#1B2440" stroke-width="1"/><path d="M11.8 19.4c.2-3 2-5 4.6-5 2.5 0 4.4 2 4.6 5z" fill="#D9262E" stroke="#1B2440" stroke-width="1" stroke-linejoin="round"/><circle cx="19.2" cy="4.8" r="3.4" fill="#2FA866" stroke="#1B2440" stroke-width=".9"/><path d="M19.2 3.1v3.4M17.5 4.8h3.4" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/></svg>';
   const GANHOS = [
     { campo: 'presenca', nome: 'Presença na reunião', un: 'por reunião' },
     { campo: 'comCaderno', nome: 'Levou o caderno de atividades', un: 'por reunião' },
     { campo: 'comLenco', nome: 'Foi com o lenço', un: 'por reunião' },
-    ...(CAMISA_LIGADA ? [{ campo: 'comCamisa', nome: 'Foi com a camisa do clube', un: 'por reunião' }] : []),
+    ...(CAMISA_LIGADA ? [{ campo: 'comCamisa', nome: 'Foi com o uniforme do clube', un: 'por reunião' }] : []),
     { campo: 'atividades', nome: 'Participou das atividades', un: 'por atividade' },
     { campo: 'especialidades', nome: 'Fez especialidade', un: 'por especialidade' },
     { campo: 'notaPts', nome: 'Nota do bimestre escolar', un: 'por bimestre com média 7 ou mais' }
@@ -585,22 +612,38 @@
   const DESCONTOS = [
     { campo: 'faltas', nome: 'Falta sem justificativa', un: 'por falta' },
     { campo: 'semLenco', nome: 'Veio sem o lenço', un: 'por vez' },
-    { campo: 'semCamisa', nome: 'Veio sem a camisa do clube', un: 'por vez' },
+    { campo: 'semCamisa', nome: 'Veio sem o uniforme do clube', un: 'por vez' },
     { campo: 'semCaderno', nome: 'Esqueceu o caderno de atividades', un: 'por vez' }
   ];
-  const CAMPOS = [...GANHOS, ...DESCONTOS];
+  // pontos extras (área separada no modo liderança)
+  const EXTRAS = [{ campo: 'trouxeAmigo', nome: 'Trouxe um amigo', un: 'por amigo' }];
+  VALORES.trouxeAmigo = 100;
+  const CAMPOS = [...GANHOS, ...DESCONTOS, ...EXTRAS];
+  // itens que a liderança cria (Adicionar ícone): { campo, tipo 'g'|'p', nome, pts, img }
+  const ITENS = [], ITENS_NOVOS = [];
+  const ICO_EXTRA_G = '<svg class="pt-ico" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="9.8" fill="#2FA866" stroke="#1B2440" stroke-width="1"/><path d="M12 6.6l1.6 3.3 3.6.5-2.6 2.5.6 3.6L12 14.8l-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#fff"/></svg>';
+  const ICO_EXTRA_P = '<svg class="pt-ico" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="9.8" fill="#E5484D" stroke="#1B2440" stroke-width="1"/><path d="M7.4 12h9.2" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>';
+  const limparItem = it => { if (!it || !/^x_[a-z0-9]{4,16}$/.test(it.campo || '')) return null; const nome = String(it.nome || '').replace(/[<>]/g, '').trim().slice(0, 28); if (!nome) return null; const img = /^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(it.img || '') && it.img.length < 60000 ? it.img : ''; return { campo: it.campo, tipo: it.tipo === 'p' ? 'p' : 'g', nome, pts: Math.max(1, Math.min(500, parseInt(it.pts, 10) || 1)), img }; };
+  const registrarItem = it0 => {
+    const it = limparItem(it0); if (!it || ITENS.some(x => x.campo === it.campo)) return null;
+    ITENS.push(it); VALORES[it.campo] = it.pts;
+    const def = { campo: it.campo, nome: it.nome, un: it.tipo === 'g' ? 'por vez' : 'por vez', extra: true };
+    (it.tipo === 'g' ? GANHOS : DESCONTOS).push(def); CAMPOS.push(def);
+    ITENS_NOVOS.push(def);
+    return it;
+  };
   const num = v => Math.max(0, Math.min(999, parseInt(v, 10) || 0));
   // calendário do membro: m.dias = { 'AAAA-MM-DD': ['presenca', 'semLenco', ...] }
   const limparDias = d => { const o = {}; if (d && typeof d === 'object') Object.keys(d).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k)).sort().slice(-400).forEach(k => { const v = Array.isArray(d[k]) ? [...new Set(d[k].filter(c => VALORES[c] != null))] : []; if (v.length) o[k] = v; }); return o; };
   const qtd = (m, campo) => num(m[campo]) + Object.values(m.dias || {}).filter(v => v.includes(campo)).length;
   const soma = (m, lista) => lista.reduce((t, d) => t + qtd(m, d.campo) * (VALORES[d.campo] || 0), 0);
   const nDesc = m => soma(m, DESCONTOS);
-  const ptsMembro = m => Math.max(0, (Number(m.pontos) || 0) + soma(m, GANHOS) - nDesc(m));
+  const ptsMembro = m => Math.max(0, (Number(m.pontos) || 0) + soma(m, GANHOS) + soma(m, EXTRAS) - nDesc(m));
   const fotoOk = f => (typeof f === 'string' && /^data:image\/(webp|jpeg);base64,[A-Za-z0-9+/=]+$/.test(f) && f.length < 160000) ? f : '';
-  const limparMembro = m => { const o = { nome: String(m.nome || '').split(/\s+/)[0].slice(0, 30), pontos: Math.max(0, parseInt(m.pontos, 10) || 0) }; CAMPOS.forEach(d => { o[d.campo] = num(m[d.campo]); }); const dias = limparDias(m.dias); if (Object.keys(dias).length) o.dias = dias; return o; };
+  const limparMembro = m => { const o = { nome: String(m.nome || '').split(/\s+/)[0].slice(0, 30), pontos: Math.max(0, parseInt(m.pontos, 10) || 0) }; const ano = anoDe(m); if (ano) o.ano = ano; const av = anivDe(m); if (av) o.aniv = av; CAMPOS.forEach(d => { o[d.campo] = num(m[d.campo]); }); const dias = limparDias(m.dias); if (Object.keys(dias).length) o.dias = dias; return o; };
   const cartoes = (m, lista, sinal, tipo) => lista.map(d => { const n = qtd(m, d.campo), v = VALORES[d.campo] || 0; return `<li class="req-card ${tipo}${n ? ' tem' : ''}"><span class="req-ic">${ICONES[d.campo]}</span><span class="req-txt"><span class="req-nome">${d.nome}</span><span class="req-val">${sinal}${v} ${d.un}</span></span><span class="req-conta"><small>${n}×</small><b>${sinal}${n * v}</b></span></li>`; }).join('');
   const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
-  const ehGanho = c => GANHOS.some(d => d.campo === c);
+  const ehGanho = c => GANHOS.some(d => d.campo === c) || EXTRAS.some(d => d.campo === c);
   const ptsDia = v => v.reduce((t, c) => t + (ehGanho(c) ? 1 : -1) * (VALORES[c] || 0), 0);
   const nomeCampo = c => (CAMPOS.find(d => d.campo === c) || {}).nome || c;
   const hojeChave = () => { const h = new Date(); return `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}-${String(h.getDate()).padStart(2, '0')}`; };
@@ -614,21 +657,21 @@
     let html = SEM_CURTA.map((d, k) => `<div class="ag-sem" role="columnheader" aria-label="${SEM_LONGA[k]}">${d}</div>`).join('');
     for (let k = 0; k < ini; k++) html += '<div class="ag-vazio" aria-hidden="true"></div>';
     for (let dd = 1; dd <= fim; dd++) {
-      const k = `${ano}-${z(mes + 1)}-${z(dd)}`, v = dias[k] || [];
-      const rot = `${dd} de ${MESES[mes]}` + (v.length ? `: ${v.map(nomeCampo).join('; ')}` : '');
-      html += `<button type="button" role="gridcell" class="ag-dia${k === hk ? ' hoje' : ''}${k === sel ? ' sel' : ''}${v.length ? ' tem' : ''}" data-dia="${k}" aria-label="${esc(rot)}">
+      const k = `${ano}-${z(mes + 1)}-${z(dd)}`, v = dias[k] || [], niver = anivDe(m) === k.slice(5);
+      const rot = `${dd} de ${MESES[mes]}` + (niver ? (k === hk ? ': hoje é o seu aniversário' : ': aniversário') : '') + (v.length ? `: ${v.map(nomeCampo).join('; ')}` : '');
+      html += `<button type="button" role="gridcell" class="ag-dia${k === hk ? ' hoje' : ''}${k === sel ? ' sel' : ''}${v.length ? ' tem' : ''}${niver ? ' niver' : ''}" data-dia="${k}" aria-label="${esc(rot)}">
         <span class="ag-num">${dd}</span>
-        <span class="ag-evs cal-so-ico">${v.slice(0, 6).map(c => icoDia(c)).join('')}</span>
+        ${niver ? `<span class="ag-niver">${ICO_BOLO}</span>` : ''}<span class="ag-evs cal-so-ico">${v.slice(0, v.length > 9 ? 8 : 9).map(c => icoDia(c)).join('')}${v.length > 9 ? `<span class="ag-mais">+${v.length - 8}</span>` : ''}</span>
       </button>`;
     }
     return `<div class="agenda cal-membro" data-ano="${ano}" data-mes="${mes}">
       <div class="ag-topo"><button type="button" class="ag-nav cal-seta" data-ir="-1" aria-label="Mês anterior">‹</button><h4 class="ag-mes" aria-live="polite"><img class="ag-escudo" src="escudo-novo-480.webp" alt="" width="40" height="40" decoding="async"><span>${MESES[mes]} de ${ano}</span><img class="ag-escudo ag-emblema" src="emblema-desbravadores.webp" alt="" width="32" height="40" decoding="async"></h4><button type="button" class="ag-nav cal-seta" data-ir="1" aria-label="Próximo mês">›</button></div>
       <div class="ag-grade" role="grid">${html}</div>
       <div class="ag-detalhe cal-det"${sel ? '' : ' hidden'}>${sel ? detDia(m, sel) : ''}</div>
-      <div class="cal-leg2">${[[GANHOS, 'g', 'Dá ponto'], [DESCONTOS, 'p', 'Tira ponto']].map(([lista, cl, tit]) => `<p class="cal-leg2-tit ${cl}">${tit}</p><ul class="cal-leg2-linha">${lista.map(d => `<li>${icoDia(d.campo)}<span>${CURTO_LEG[d.campo]}</span></li>`).join('')}</ul>`).join('')}</div>
+      <div class="cal-leg2">${[[[...GANHOS, ...EXTRAS], 'g', 'Dá ponto'], [DESCONTOS, 'p', 'Tira ponto']].map(([lista, cl, tit]) => `<p class="cal-leg2-tit ${cl}">${tit}</p><ul class="cal-leg2-linha">${lista.map(d => `<li>${icoDia(d.campo)}<span>${CURTO_LEG[d.campo]}</span></li>`).join('')}</ul>`).join('')}</div>
     </div>`;
   };
-  const CURTO_LEG = { presenca: 'Presença', comCaderno: 'Caderno', comLenco: 'Lenço', atividades: 'Atividades', especialidades: 'Especialidade', notaPts: 'Nota escolar', faltas: 'Falta sem justificativa', semLenco: 'Sem lenço', semCamisa: 'Sem camisa', semCaderno: 'Sem caderno' , comCamisa: 'Camisa' };
+  const CURTO_LEG = { presenca: 'Presença', comCaderno: 'Caderno', comLenco: 'Lenço', atividades: 'Atividades', especialidades: 'Especialidade', notaPts: 'Nota escolar', faltas: 'Falta sem justificativa', semLenco: 'Sem lenço', semCamisa: 'Sem uniforme', semCaderno: 'Sem caderno' , comCamisa: 'Uniforme', trouxeAmigo: 'Trouxe um amigo' };
   const detDia = (m, chave) => {
     const v = (m.dias || {})[chave] || [], [a, me, d] = chave.split('-').map(Number), p = ptsDia(v), dt = new Date(a, me - 1, d);
     return `<p class="ag-det-tit">${SEM_LONGA[dt.getDay()]}, ${d} de ${MESES[me - 1]}${v.length ? `, <b class="${p >= 0 ? 'g' : 'p'}">${p >= 0 ? '+' : '−'}${Math.abs(p)} pontos</b>` : ''}</p>${v.length ? `<ul class="ag-lista">${v.map(c => `<li>${icoDia(c, 'ag-ico ag-ico-g')}<span><b>${nomeCampo(c)}</b></span><b class="${ehGanho(c) ? 'g' : 'p'}">${ehGanho(c) ? '+' : '−'}${VALORES[c]}</b></li>`).join('')}</ul>` : '<p class="ag-nada">Nada marcado neste dia.</p>'}`;
@@ -657,7 +700,7 @@
       const m = todos[k];
       const cls = m ? (k < 3 ? 'podio ' + ['ouro', 'prata', 'bronze'][k] : '') : 'vago', selo = '';
       return m
-        ? `<li class="${cls}"><button type="button" class="top10-btn" data-ui="${m.ui}" data-idx="${m.idx}"><span class="pos">${k + 1}</span><span class="nome">${selo}${esc(m.nome)}<span class="uni">${esc(m.unidade)}</span></span><span class="pts">${pts(m.pontos)}</span></button></li>`
+        ? `<li class="${cls}"><button type="button" class="top10-btn" data-ui="${m.ui}" data-idx="${m.idx}"><span class="pos">${k + 1}</span><span class="nome">${selo}<span class="nome-t">${esc(m.nome)}</span>${escClasse(m)}<span class="uni">${esc(m.unidade)}</span></span><span class="pts">${pts(m.pontos)}</span></button></li>`
         : `<li class="${cls}"><span class="pos">${k + 1}</span><span class="nome">${selo}Em breve</span><span class="pts">–</span></li>`;
     }).join('');
   };
@@ -679,9 +722,9 @@
       <div class="membros" id="membros-${u.i}" hidden>
         <div class="uni-cab"><span class="uni-cab-ico" aria-hidden="true">${u.icone ? `<img src="${esc(u.icone)}" alt="" width="58" height="58" loading="lazy">` : u.simbolo}</span><div class="uni-cab-txt"><p class="uni-cab-nome">${esc(u.nome)}</p><p class="uni-cab-sub">${u.membros.length} ${u.membros.length === 1 ? 'desbravador' : 'desbravadores'}</p></div><p class="uni-cab-pts"><b>${pts(u.pontos)}</b><span>pontos</span></p></div>
         ${u.membros.length
-          ? `<div class="fic-thead" aria-hidden="true"><span>Pos.</span><span>Desbravador</span><span>Pontos</span></div><ol class="fic-ranking">${u.membros.map((m, idx) => ({ ...m, final: ptsMembro(m), idx })).sort((a, b) => b.final - a.final).map((m, j) => (memDados[`${u.i}-${j}`] = m, `<li class="mem${j < 3 ? ' top' + (j + 1) : ''}"><button type="button" class="mem-btn" aria-expanded="false" aria-controls="req-${u.i}-${j}"><span class="mpos">${j + 1}º</span><span class="mini" aria-hidden="true">${esc(m.nome.charAt(0))}</span><span class="mnome">${esc(m.nome)}<small>Ver calendário</small></span><b class="mpts">${pts(m.final)}<small>pts</small></b><span class="mem-seta" aria-hidden="true">›</span></button><div class="mem-req" id="req-${u.i}-${j}" data-ref="${u.i}-${m.idx}" data-nome="${esc(m.nome)}" data-uni="${esc(u.nome)}" data-pos="${j + 1}" data-pts="${m.final}" hidden>${blocoRequisitos(m)}</div></li>`)).join('')}</ol>`
+          ? `<div class="fic-thead" aria-hidden="true"><span>Pos.</span><span>Desbravador</span><span>Pontos</span></div><ol class="fic-ranking">${u.membros.map((m, idx) => ({ ...m, final: ptsMembro(m), idx })).sort((a, b) => b.final - a.final).map((m, j) => (memDados[`${u.i}-${j}`] = m, `<li class="mem${j < 3 ? ' top' + (j + 1) : ''}"><button type="button" class="mem-btn" aria-expanded="false" aria-controls="req-${u.i}-${j}"><span class="mpos">${j + 1}º</span><span class="mini" aria-hidden="true">${esc(m.nome.charAt(0))}</span><span class="mnome"><span class="mnome-t">${esc(m.nome)}</span>${escClasse(m)}<small>Ver calendário</small></span><b class="mpts">${pts(m.final)}<small>pts</small></b><span class="mem-seta" aria-hidden="true">›</span></button><div class="mem-req" id="req-${u.i}-${j}" data-ref="${u.i}-${m.idx}" data-nome="${esc(m.nome)}" data-uni="${esc(u.nome)}" data-pos="${j + 1}" data-pts="${m.final}" hidden>${blocoRequisitos(m)}</div></li>`)).join('')}</ol>`
           : (editandoPortal ? '<p class="vazio">Adicione os desbravadores da unidade logo abaixo.</p>' : '<p class="vazio">Em breve, os desbravadores da unidade ' + esc(u.nome) + ' e os pontos de cada um vão aparecer aqui.</p>')}
-        ${editandoPortal ? `<form class="lid-add" data-uni="${u.i}"><label>Novo desbravador<input type="text" maxlength="30" placeholder="Primeiro nome" required></label><button type="submit">+ Adicionar</button></form>` : ''}
+        ${editandoPortal ? `<form class="lid-add" data-uni="${u.i}" data-passo="1"><label class="lid-add-nome">Novo desbravador<input type="text" name="nome" maxlength="30" placeholder="Primeiro nome" required autocomplete="off"></label><p class="lid-add-achou" aria-live="polite"></p><div class="lid-add-p2" hidden><label>Data de nascimento<input type="text" name="nasc" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="dd/mm/aaaa"></label><label>Unidade<select name="uni">${portalAtual.map((x, k) => `<option value="${k}"${k === u.i ? ' selected' : ''}>${esc(x.nome)}</option>`).join('')}</select></label><p class="lid-add-cls" aria-live="polite"></p></div><button type="submit">Próximo</button></form>` : ''}
         ${iconeRelatorios(u)}
       </div>
     </li>`).join('');
@@ -690,8 +733,9 @@
   // ===== modo de edição do portal (aberto pelo painel Maranata) =====
   // marcar uma reunião: a liderança escolhe o dia e marca o que cada desbravador fez
   let diaMarcar = '';
-  const CURTO = { presenca: 'Presença', comCaderno: 'Caderno', comLenco: 'Lenço', atividades: 'Atividade', especialidades: 'Especialidade', faltas: 'Falta sem justificativa', semLenco: 'Sem lenço', semCamisa: 'Sem camisa', semCaderno: 'Sem caderno' , comCamisa: 'Camisa' };
+  const CURTO = { presenca: 'Presença', comCaderno: 'Caderno', comLenco: 'Lenço', atividades: 'Atividade', especialidades: 'Especialidade', faltas: 'Falta sem justificativa', semLenco: 'Sem lenço', semCamisa: 'Sem uniforme', semCaderno: 'Sem caderno' , comCamisa: 'Uniforme', trouxeAmigo: 'Trouxe um amigo' };
   const NO_DIA = [...GANHOS, ...DESCONTOS].filter(d => d.campo !== 'notaPts');
+  const pegarNovos = () => { while (ITENS_NOVOS.length) { const d = ITENS_NOVOS.shift(); if (!NO_DIA.includes(d)) NO_DIA.push(d); const it = ITENS.find(x => x.campo === d.campo); CURTO_LEG[d.campo] = d.nome; CURTO[d.campo] = d.nome; ICONES[d.campo] = it && it.img ? `<img class="pt-ico" data-bordado="1" src="${it.img}" alt="" width="96" height="96">` : (it && it.tipo === 'p' ? ICO_EXTRA_P : ICO_EXTRA_G); } };
   const blocoMarcar = (u, i) => {
     if (!diaMarcar) diaMarcar = hojeChave();
     const [a, me, d] = diaMarcar.split('-').map(Number);
@@ -725,8 +769,8 @@
     desenharTop10(portalAtual);
   };
   const primeiroNome = t => String(t).trim().split(/\s+/)[0].slice(0, 30);
-  listaUnidades.addEventListener('input', () => avisarMudou());
-  listaUnidades.addEventListener('change', () => avisarMudou());
+  listaUnidades.addEventListener('input', e => { if (!e.target.closest('.lid-add')) avisarMudou(); });
+  listaUnidades.addEventListener('change', e => { if (!e.target.closest('.lid-add')) avisarMudou(); });
   listaUnidades.addEventListener('input', e => {
     const el = e.target;
     if (editandoPortal && el.dataset.dia) {
@@ -816,6 +860,8 @@
   window.centaurusPortal = (dados, forcar) => {
     if (!Array.isArray(dados)) return;
     if (editandoPortal && !forcar) return;
+    // ícones criados pela liderança ficam guardados junto da primeira unidade (itensLideranca)
+    dados.forEach(d => { if (d && Array.isArray(d.itensLideranca)) d.itensLideranca.slice(0, 30).forEach(registrarItem); }); pegarNovos();
     const lista = UNIDADES.map(u => {
       const d = dados.find(x => x && x.nome === u.nome) || {};
       const membros = Array.isArray(d.membros) ? d.membros.filter(m => m && m.nome).map(limparMembro) : u.membros.map(m => ({ ...m }));
@@ -862,7 +908,9 @@
       desenharPortal(portalAtual);
     },
     ler() {
-      return portalAtual.map(u => ({
+      const itens = ITENS.map(limparItem).filter(Boolean).slice(0, 30);
+      return portalAtual.map((u, k) => ({
+        ...(k === 0 && itens.length ? { itensLideranca: itens } : {}),
         nome: u.nome,
         pontos: Math.max(0, parseInt(u.pontos, 10) || 0),
         relatorios: limparRel(u.relatorios),
@@ -877,6 +925,10 @@
     // boletins: vão para um lugar separado, que só a liderança lê (nunca para o Portal aberto)
     lerBoletins() {
       return portalAtual.flatMap(u => u.membros.filter(m => m.boletins).flatMap(m => Object.entries(m.boletins).map(([dia, arquivo]) => ({ unidade: u.nome, nome: primeiroNome(m.nome || ''), dia, arquivo }))));
+    },
+    lerItens() { return ITENS.map(limparItem).filter(Boolean); },
+    lerNascimentos() {
+      return portalAtual.flatMap(u => u.membros.filter(m => primeiroNome(m.nome || '') && m.nasc).map(m => ({ unidade: u.nome, nome: primeiroNome(m.nome), nasc: m.nasc })));
     },
     lerNotas() {
       return portalAtual.flatMap(u => u.membros.filter(m => primeiroNome(m.nome || '') && m.nota != null).map(m => ({ unidade: u.nome, nome: primeiroNome(m.nome), nota: m.nota })));
@@ -894,6 +946,9 @@
     desenharPortal(portalAtual);
     if (uniAberta != null) { encaixarUnidade(); telaUni.scrollTop = y; }
   };
+  // voltar do navegador (gesto de puxar de lado no celular): cada tela do Portal entra no histórico
+  const empilharTela = tela => { try { const st = history.state; if (st && st.tela === tela) return; history.pushState({ tela }, '', '#portal'); } catch (e) {} };
+  const voltarTela = fechaAqui => { const st = history.state; if (st && (st.tela === 'mem' || st.tela === 'uni')) { try { history.back(); return; } catch (e) {} } fechaAqui(); };
   const fecharMembro = () => {
     telaMem.hidden = true; telaMem.innerHTML = ''; if (uniAberta == null) document.documentElement.classList.remove('mem-aberto');
     telaAtual = null; memAtual = null;
@@ -927,11 +982,98 @@
     const u = portalAtual[telaAtual.ui], nm = i => esc(primeiroNome((u.membros[o[i]] || {}).nome || ''));
     return `<div class="mem-nav"><button type="button" class="mem-nav-b" data-navm="-1" ${k === 0 ? 'disabled' : ''} aria-label="Desbravador anterior${k > 0 ? ': ' + nm(k - 1) : ''}">Anterior</button><span class="mem-nav-n">${k + 1} de ${o.length}</span><button type="button" class="mem-nav-b prox" data-navm="1" ${k === o.length - 1 ? 'disabled' : ''} aria-label="Próximo desbravador${k < o.length - 1 ? ': ' + nm(k + 1) : ''}">Próximo</button></div>`;
   };
-  const desenharMembro = () => {
+  // cartão da classe no perfil: capa, classe, idade; aniversário e data só no modo liderança
+  const MESES_C = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  // linha do painel azul do perfil: traço, unidade, classe com o caderno e a idade
+  // botão pequeno de corrigir a data de nascimento (só liderança); os pontos não mudam
+  const corrigirData = m => telaAtual.corrigindo
+    ? `<form class="cor-data" data-cordata><label>Data de nascimento certa<input type="text" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="dd/mm/aaaa" data-lnasc value="${mostrarData(m.nasc)}"></label><p class="cor-data-msg" aria-live="polite"></p><div class="cor-data-bts"><button type="submit">Salvar data</button><button type="button" data-corfechar>Cancelar</button></div></form>`
+    : `<p class="cor-data-abre"><button type="button" data-corrigir>Corrigir data de nascimento</button></p>`;
+  telaMem.addEventListener('click', e => {
+    if (!editandoPortal) return;
+    if (e.target.closest('[data-corrigir]')) { telaAtual.corrigindo = true; desenharMembro(); const i = telaMem.querySelector('.cor-data [data-lnasc]'); if (i) i.focus(); }
+    else if (e.target.closest('[data-corfechar]')) { telaAtual.corrigindo = false; desenharMembro(); }
+  });
+  telaMem.addEventListener('submit', e => {
+    const f = e.target.closest('[data-cordata]'); if (!f || !editandoPortal) return; e.preventDefault();
+    const inp = f.querySelector('[data-lnasc]'), iso = lerData(inp.value);
+    if (!iso) { f.querySelector('.cor-data-msg').textContent = 'Essa data não existe. Confira o dia, o mês e o ano.'; inp.focus(); return; }
+    const m = memAtual; m.nasc = iso; m.ano = +iso.slice(0, 4); telaAtual.corrigindo = false; desenharMembro(); avisarMudou();
+  });
+  // classe e idade logo embaixo do nome, no painel azul
+  const linhaClasse = m => { const c = classeDe(m); return c ? `<p class="perfil-cls"><span class="perfil-cls-c">${c}${escClasse(m)}</span></p>` : ''; };
+  // aniversário: só dia e mês (MM-DD); o ano fica de fora
+  const anivDe = m => { const a = m && (m.aniv || (m.nasc ? String(m.nasc).slice(5, 10) : '')); return /^\d{2}-\d{2}$/.test(a || '') ? a : ''; };
+  const ehAniversario = m => { const a = anivDe(m); return !!a && hojeChave().slice(5) === a; };
+  const ICO_BOLO = '<svg class="pt-ico ico-bolo" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 2.6c1 1.2 1.4 2 1.4 2.7a1.4 1.4 0 0 1-2.8 0c0-.7.4-1.5 1.4-2.7z" fill="#F28C28"/><rect x="11.2" y="6.4" width="1.6" height="3.4" rx=".6" fill="#2F6FDE"/><rect x="4" y="9.6" width="16" height="5.4" rx="1.6" fill="#F7A8C4" stroke="#1B2440" stroke-width="1"/><path d="M4 12.2c1.3 1 2.7 1 4 0s2.7-1 4 0 2.7 1 4 0 2.7-1 4 0" fill="none" stroke="#fff" stroke-width="1.1"/><rect x="2.8" y="15" width="18.4" height="5.8" rx="1.6" fill="#D9262E" stroke="#1B2440" stroke-width="1"/><path d="M6 17.8h1.6M11.2 17.8h1.6M16.4 17.8H18" stroke="#F6C343" stroke-width="1.4" stroke-linecap="round"/></svg>';
+  const confete = () => { if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return ''; const cores = ['#D9262E', '#2F6FDE', '#F6C343', '#2FA866', '#9B4DCA', '#F28C28']; let h = ''; for (let k = 0; k < 28; k++) h += `<i style="left:${(k * 37) % 100}%;background:${cores[k % cores.length]};animation-duration:${4 + (k % 5) * .8}s;animation-delay:-${(k * .45).toFixed(2)}s;--gira:${k % 2 ? 1 : -1}"></i>`; return `<div class="confete" aria-hidden="true">${h}</div>`; };
+  const infoClasse = (m, u) => {
+    const c = classeDe(m), idade = idadeDe(m);
+    return `<div class="perfil-info">${c ? `<p class="perfil-info-cls"><span>Classe</span><b>${c}${icoClasse(m)}</b></p>` : ''}<p><span>Idade</span><b>${idade != null ? `${idade} anos` : '—'}</b></p></div>`;
+  };
+  const blocoClasse = (m, lider) => {
+    const c = classeDe(m), idade = idadeDe(m);
+    const aniv = m.nasc && /^\d{4}-\d{2}-\d{2}$/.test(m.nasc) ? `${+m.nasc.slice(8, 10)} de ${MESES_C[+m.nasc.slice(5, 7) - 1]}` : '';
+    if (!lider && !c && idade == null) return '';
+    const fora = idade != null && !c ? 'Ainda não tem idade de classe (as classes começam aos 10 anos)' : c === 'Agrupadas' ? 'Passou dos 15 anos, então faz o caderno das classes agrupadas' : '';
+    return `<section class="cls-box" aria-label="Classe">
+      ${c && CAPA_PROVISORIA[c] ? `<span class="cls-capa cls-prov" role="img" aria-label="Cartão da classe ${c}">Agrupadas</span>` : c ? `<img class="cls-capa" src="classe-${c.toLowerCase()}.webp" alt="Cartão da classe ${c}" width="200" height="300" decoding="async">` : '<span class="cls-capa cls-vazia" aria-hidden="true"></span>'}
+      <div class="cls-txt">
+        <p class="cls-nome">${c ? `Classe ${c}` : (idade == null ? 'Classe ainda não definida' : 'Sem classe')}</p>
+        ${idade != null ? `<p class="cls-idade"><b>${idade}</b> anos</p>` : ''}
+        ${fora ? `<p class="cls-obs">${fora}</p>` : ''}
+        ${lider ? `<p class="cls-aniv">${aniv ? `Aniversário: <b>${aniv}</b>` : 'Falta a data de nascimento'}</p>
+        <label class="cls-campo">Data de nascimento<input type="text" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="dd/mm/aaaa" data-lnasc value="${mostrarData(m.nasc)}"></label>` : ''}
+      </div>
+    </section>`;
+  };
+  // Caderno e Sem caderno usam o caderno da classe do desbravador como ícone
+  const icoCaderno = (m, sem) => { const c = classeDe(m); if (!c) return null; const img = `<img class="pt-ico cad-esc" src="escudo-${c.toLowerCase()}.webp" alt="" width="${c === 'Agrupadas' ? 612 : 256}" height="${c === 'Agrupadas' ? 402 : 256}" decoding="async">`; return sem ? `<span class="pt-ico cad-sem">${img.replace('class="pt-ico ', 'class="')}</span>` : img; };
+  let ICONES_CAD = null;
+  const comCadernoDaClasse = (m, f) => { if (!ICONES_CAD) ICONES_CAD = { comCaderno: ICONES.comCaderno, semCaderno: ICONES.semCaderno }; const a = icoCaderno(m, false), b = icoCaderno(m, true); if (a) { ICONES.comCaderno = a; ICONES.semCaderno = b; } try { return f(); } finally { ICONES.comCaderno = ICONES_CAD.comCaderno; ICONES.semCaderno = ICONES_CAD.semCaderno; } };
+  const desenharMembro = () => { const u0 = portalAtual[telaAtual.ui], m0 = u0 && u0.membros[telaAtual.idx]; return m0 ? comCadernoDaClasse(m0, desenharMembroBase) : desenharMembroBase(); };
+  // Adicionar ícone (liderança): dá ponto ou tira ponto, nome, pontos e imagem opcional
+  const formIcone = () => telaAtual.addIcone
+    ? `<form class="add-ico" data-addico><p class="add-ico-tit">Novo ícone</p>
+        <fieldset class="add-ico-tipo"><legend>Esse ícone</legend><label><input type="radio" name="tipo" value="g" checked> Dá ponto</label><label><input type="radio" name="tipo" value="p"> Tira ponto</label></fieldset>
+        <label>Nome<input type="text" name="nome" maxlength="28" required placeholder="Ex.: Ajudou na limpeza" autocomplete="off"></label>
+        <label>Quantos pontos<input type="number" name="pts" min="1" max="500" value="5" required inputmode="numeric"></label>
+        <label>Imagem (opcional)<input type="file" name="img" accept="image/*"></label>
+        <p class="add-ico-msg" aria-live="polite"></p>
+        <div class="cor-data-bts"><button type="submit">Adicionar</button><button type="button" data-addfechar>Cancelar</button></div></form>`
+    : `<p class="cor-data-abre add-ico-abre"><button type="button" data-addico-abre>+ Adicionar ícone</button></p>`;
+  const icoDeArquivo = async arq => {
+    const img = await createImageBitmap(arq, { imageOrientation: 'from-image' }).catch(() => null); if (!img) throw new Error('imagem');
+    const S = 96, r = Math.min(S / img.width, S / img.height), w = Math.round(img.width * r), h = Math.round(img.height * r);
+    const cv = document.createElement('canvas'); cv.width = cv.height = S; const cx = cv.getContext('2d'); cx.imageSmoothingQuality = 'high';
+    cx.drawImage(img, (S - w) / 2, (S - h) / 2, w, h);
+    for (const q of [0.9, 0.8, 0.7]) { const u = cv.toDataURL('image/webp', q); if (u.startsWith('data:image/webp') && u.length < 60000) return u; }
+    const u = cv.toDataURL('image/png'); if (u.length < 60000) return u; throw new Error('grande');
+  };
+  telaMem.addEventListener('click', e => {
+    if (!editandoPortal) return;
+    if (e.target.closest('[data-addico-abre]')) { telaAtual.addIcone = true; desenharMembro(); const n = telaMem.querySelector('.add-ico [name=nome]'); if (n) n.focus(); }
+    else if (e.target.closest('[data-addfechar]')) { telaAtual.addIcone = false; desenharMembro(); }
+  });
+  telaMem.addEventListener('submit', async e => {
+    const f = e.target.closest('[data-addico]'); if (!f || !editandoPortal) return; e.preventDefault();
+    const msg = f.querySelector('.add-ico-msg'), nome = f.elements.nome.value.trim(), pts = parseInt(f.elements.pts.value, 10);
+    if (!nome) { msg.textContent = 'Escreva o nome do ícone.'; return; }
+    if (!(pts >= 1 && pts <= 500)) { msg.textContent = 'Os pontos vão de 1 a 500.'; return; }
+    let img = ''; const arq = f.elements.img.files && f.elements.img.files[0];
+    if (arq) { try { img = await icoDeArquivo(arq); } catch (er) { msg.textContent = 'Não deu pra usar essa imagem. Tente outra, ou deixe sem.'; return; } }
+    const campo = 'x_' + Date.now().toString(36).slice(-6) + Math.random().toString(36).slice(2, 5);
+    const it = registrarItem({ campo, tipo: f.elements.tipo.value, nome, pts, img }); if (!it) { msg.textContent = 'Não deu pra criar esse ícone.'; return; }
+    pegarNovos(); telaAtual.addIcone = false; telaAtual.aviso = `Ícone "${it.nome}" criado: ${it.tipo === 'g' ? '+' : '−'}${it.pts} ${it.pts === 1 ? 'ponto' : 'pontos'}.`;
+    desenharMembro(); avisarMudou();
+  });
+  window.centaurusPortalItens = lista => { (Array.isArray(lista) ? lista : []).forEach(registrarItem); pegarNovos(); };
+  const desenharMembroBase = () => {
+    pegarNovos();
     const u = portalAtual[telaAtual.ui], m = u && u.membros[telaAtual.idx];
     if (!m) { fecharMembro(); return; }
     memAtual = m;
-    const nome = m.nome || 'Sem nome', total = ptsMembro(m), g = soma(m, GANHOS), pd = nDesc(m), nd = Object.keys(m.dias || {}).length;
+    const nome = m.nome || 'Sem nome', total = ptsMembro(m), g = soma(m, GANHOS) + soma(m, EXTRAS), pd = nDesc(m), nd = Object.keys(m.dias || {}).length;
     const lider = editandoPortal, foto = lider ? fotoOk(m.foto) : '';
     if (!diaMarcar) diaMarcar = hojeChave();
     const v = (m.dias || {})[diaMarcar] || [], pdia = ptsDia(v), [da, dm, dd] = diaMarcar.split('-').map(Number);
@@ -942,20 +1084,24 @@
         <p class="lid-aviso" role="status" aria-live="polite">${telaAtual.aviso || ''}</p>
         ${boletimBox(m, v)}
         <div class="lid-colunas">${[[GANHOS, 'g', 'Dá ponto'], [DESCONTOS, 'p', 'Tira ponto']].map(([lista, cl, tit]) => `<div class="lid-col ${cl}"><p class="lid-grupo-tit ${cl}">${tit}</p><div class="lid-chips">${lista.map(c => { const trava = OPOSTO[c.campo] && v.includes(OPOSTO[c.campo]); return `<label class="lid-chip ${cl}${trava ? ' trava' : ''}"${trava ? ` title="Já marcou ${CURTO_LEG[OPOSTO[c.campo]]} neste dia"` : ''}><input type="checkbox" data-ldia="${c.campo}" ${v.includes(c.campo) ? 'checked' : ''} ${trava ? 'disabled' : ''}>${ICONES[c.campo]}<span>${CURTO_LEG[c.campo]}</span>${trava ? '<small class="lid-trava">Já tem ' + CURTO_LEG[OPOSTO[c.campo]] + '</small>' : ''}</label>`; }).join('')}</div></div>`).join('')}</div>
+        <div class="lid-extras"><p class="lid-grupo-tit x">Pontos extras</p><div class="lid-chips">${EXTRAS.map(c => `<label class="lid-chip g lid-chip-extra"><input type="checkbox" data-ldia="${c.campo}" ${v.includes(c.campo) ? 'checked' : ''}>${ICONES[c.campo]}<span>${CURTO_LEG[c.campo]}</span><small class="lid-extra-pts">+${VALORES[c.campo]} pontos</small></label>`).join('')}</div></div>
+        ${formIcone()}
       </div>`, ' lid') : '';
     const dados = '';
     const cal = telaAtual.cal || [new Date().getFullYear(), new Date().getMonth()];
     const y = telaMem.scrollTop;
-    telaMem.innerHTML = `<div class="mem-tela-in"><div class="mem-barra"><button type="button" class="mem-voltar">Voltar</button>${navMembro()}</div>${lider ? '<p class="lid-faixa">Modo liderança</p>' : ''}
+    telaMem.innerHTML = `${ehAniversario(m) ? confete() : ''}<div class="mem-tela-in"><div class="mem-barra"><button type="button" class="mem-voltar">Voltar</button>${navMembro()}</div>${lider ? '<p class="lid-faixa">Modo liderança</p>' : ''}
       <header class="perfil mem-cartao">
         <div class="uni-cab perfil-linha">
           <span class="uni-cab-ico perfil-ini" aria-hidden="true">${foto ? `<img src="${foto}" alt="" width="58" height="58">` : esc(nome.charAt(0))}</span>
-          <div class="uni-cab-txt"><p class="uni-cab-tag">Unidade ${esc(u.nome)}</p><h3 class="uni-cab-nome" id="mem-tela-nome">${esc(nome)}</h3></div>
+          <div class="uni-cab-txt"><p class="uni-cab-tag">Unidade ${esc(u.nome)}</p><h3 class="uni-cab-nome" id="mem-tela-nome">${esc(nome)}</h3></div>${linhaClasse(m)}
           <p class="perfil-lugar"><b>${posNaUnidade(u, m)}º</b><span>lugar no ranking</span></p>
           <p class="uni-cab-pts mem-placar"><b>${pts(total)}</b><span>pontos</span></p>
         </div>
         <div class="perfil-resumo"><p class="g"><b>+${g}</b><span>pontos</span></p><p class="p"><b>−${pd}</b><span>perdeu</span></p></div>
       </header>
+      ${ehAniversario(m) ? `<section class="niver-msg" aria-label="Aniversário"><span class="niver-bolo" aria-hidden="true">${ICO_BOLO}</span><p class="niver-tit">Parabéns, ${esc(nome)}!</p><p class="niver-txt">O Clube Centaurus deseja parabéns pelo seu aniversário.</p></section>` : ''}
+      ${lider ? corrigirData(m) : ''}
       ${marcar}
       ${secao('Calendário do', 'amarelo', 'membro', calMembro(m, cal[0], cal[1]))}
       ${dados}
@@ -969,7 +1115,7 @@
     const ordem = [...document.querySelectorAll(`#membros-${ui} .mem-btn`)].map(b => { const f = document.getElementById(b.getAttribute('aria-controls')); return f ? +f.dataset.ref.split('-')[1] : null; }).filter(x => x != null);
     telaAtual = { tipo: 'membro', ui, idx, cal: null, ordem: ordem.includes(idx) ? ordem : [idx] };
     telaMem.scrollTop = 0; desenharMembro(); mostrarTela(); telaMem.scrollTop = 0;
-    telaMem.querySelector('.mem-voltar').focus();
+    telaMem.querySelector('.mem-voltar').focus(); empilharTela('mem');
   };
   const desenharUnidadePts = () => {
     const u = portalAtual[telaAtual.ui]; if (!u) { fecharMembro(); return; }
@@ -1003,7 +1149,7 @@
   };
   const redesenharTela = () => { sujo = true; avisarMudou(); if (telaAtual && telaAtual.tipo === 'membro') desenharMembro(); else if (telaAtual) desenharUnidadePts(); desenharTop10(portalAtual); };
   telaMem.addEventListener('click', e => {
-    if (e.target.closest('.mem-voltar')) { fecharMembro(); return; }
+    if (e.target.closest('.mem-voltar')) { voltarTela(fecharMembro); return; }
     const nv = e.target.closest('[data-navm]');
     if (nv && telaAtual && telaAtual.tipo === 'membro') {
       const o = telaAtual.ordem, k = o.indexOf(telaAtual.idx) + +nv.dataset.navm;
@@ -1076,6 +1222,8 @@
       return;
     }
     if (el.dataset.ldata != null) { if (/^\d{4}-\d{2}-\d{2}$/.test(el.value)) { diaMarcar = el.value; telaAtual.aviso = ''; const [a2, m2] = el.value.split('-').map(Number); telaAtual.cal = [a2, m2 - 1]; desenharMembro(); } return; }
+    if (el.dataset.lnasc != null && el.closest('[data-cordata]')) return;
+    if (el.dataset.lnasc != null) { const iso = lerData(el.value); if (iso) { m.nasc = iso; m.ano = +iso.slice(0, 4); redesenharTela(); } else if (!el.value.trim()) { delete m.nasc; delete m.ano; redesenharTela(); } else { el.setCustomValidity('Data inválida'); el.reportValidity && el.reportValidity(); el.setCustomValidity(''); } return; }
     if (el.dataset.lcampo === 'nome') { m.nome = primeiroNome(el.value); redesenharTela(); return; }
     if (el.dataset.lcampo === 'nota') { const n = parseFloat(String(el.value).replace(',', '.')); if (el.value === '' || isNaN(n)) delete m.nota; else m.nota = Math.max(0, Math.min(10, Math.round(n * 10) / 10)); redesenharTela(); return; }
     if (el.dataset.lcampo === 'notaPts') { m.notaPts = Math.max(0, Math.min(4, parseInt(el.value, 10) || 0)); redesenharTela(); return; }
@@ -1100,6 +1248,7 @@
     telaUni.hidden = false; telaUni.scrollTop = 0;
     document.documentElement.classList.add('mem-aberto');
     telaUni.querySelector('.uni-voltar').focus();
+    empilharTela('uni');
   };
   const fecharUnidade = () => {
     if (uniAberta == null) return;
@@ -1109,7 +1258,7 @@
     desenharPortal(portalAtual);
     const b = listaUnidades.querySelector(`.unidade-btn[aria-controls="membros-${i}"]`); if (b) b.focus();
   };
-  telaUni.addEventListener('click', e => { if (e.target.closest('.uni-voltar')) fecharUnidade(); });
+  telaUni.addEventListener('click', e => { if (e.target.closest('.uni-voltar')) voltarTela(fecharUnidade); });
   // Ranking dos membros: tocar num membro abre a unidade dele e já entra no perfil (o Voltar do perfil cai na unidade)
   document.getElementById('top10')?.addEventListener('click', e => {
     const b = e.target.closest('.top10-btn'); if (!b) return;
@@ -1119,14 +1268,37 @@
     const mb = fonte && telaUni.querySelector(`.mem-btn[aria-controls="${fonte.id}"]`);
     if (fonte && mb) abrirMembro(fonte, mb);
   });
+  // adicionar desbravador em dois passos: primeiro o nome, depois a data de nascimento (e a unidade)
+  const achouIguais = nome => { const n = primeiroNome(nome || '').toLowerCase(); if (!n) return []; return portalAtual.flatMap(u => u.membros.filter(m => primeiroNome(m.nome || '').toLowerCase() === n).map(() => u.nome)); };
+  const previaAdd = f => {
+    const nome = f.elements.nome.value, nasc = f.elements.nasc.value;
+    const iguais = achouIguais(nome), ach = f.querySelector('.lid-add-achou');
+    ach.textContent = iguais.length ? `Já tem ${primeiroNome(nome)} em: ${[...new Set(iguais)].join(', ')}. Confira se não é a mesma pessoa.` : '';
+    const cl = f.querySelector('.lid-add-cls');
+    const iso = lerData(nasc);
+    if (iso) { const t = { nasc: iso }, c = classeDe(t), i = idadeDe(t); cl.classList.remove('erro'); cl.textContent = c ? `Vai entrar na classe ${c} (${i} anos).` : `${i} anos: ainda não tem idade de classe (começa aos 10).`; }
+    else if (nasc.replace(/\D/g, '').length === 8) { cl.classList.add('erro'); cl.textContent = 'Essa data não existe. Confira o dia, o mês e o ano.'; }
+    else { cl.classList.remove('erro'); cl.textContent = ''; }
+  };
+  const digitarUnidade = e => { const f = e.target.closest && e.target.closest('.lid-add'); if (!f || !editandoPortal) return; if (e.type === 'input' && e.target.name === 'nasc') mascaraData(e.target); previaAdd(f); };
+  telaMem.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.lnasc != null) mascaraData(e.target); });
+  listaUnidades.addEventListener('input', digitarUnidade);
+  telaUni.addEventListener('input', digitarUnidade);
+  telaUni.addEventListener('change', digitarUnidade);
   const enviarUnidade = e => {
     const f = e.target.closest('.lid-add'); if (!f || !editandoPortal) return;
     e.preventDefault();
-    const inp = f.querySelector('input'), nome = primeiroNome(inp.value || '');
+    const nome = primeiroNome(f.elements.nome.value || '');
     if (!nome) return;
-    portalAtual[+f.dataset.uni].membros.push({ nome, pontos: 0 });
+    if (f.dataset.passo === '1') {
+      f.dataset.passo = '2'; f.querySelector('.lid-add-p2').hidden = false; f.querySelector('button[type="submit"]').textContent = 'Adicionar';
+      f.elements.nasc.required = true; f.elements.nasc.focus(); previaAdd(f); return;
+    }
+    const nasc = lerData(f.elements.nasc.value); if (!nasc) { previaAdd(f); f.elements.nasc.focus(); return; }
+    const ui = +f.elements.uni.value;
+    portalAtual[ui].membros.push({ nome, pontos: 0, nasc, ano: +nasc.slice(0, 4) });
     redesenhar(); avisarMudou();
-    const novo = document.querySelector(`.lid-add[data-uni="${f.dataset.uni}"] input`); if (novo) novo.focus();
+    const novo = document.querySelector(`.lid-add[data-uni="${f.dataset.uni}"] input[name="nome"]`); if (novo) novo.focus();
   };
   listaUnidades.addEventListener('submit', enviarUnidade);
   telaUni.addEventListener('submit', enviarUnidade);
@@ -1275,7 +1447,12 @@
     if (location.hash === '#portal') { try { history.back(); } catch (e) { fecharPortal(); } } else fecharPortal();
   };
   $('#fechar').addEventListener('click', fechar);
-  addEventListener('popstate', () => { if (location.hash === '#portal') abrirPortal(); else fecharPortal(); });
+  addEventListener('popstate', () => {
+    const st = history.state, nivel = st && st.tela === 'mem' ? 3 : st && st.tela === 'uni' ? 2 : 1;
+    if (nivel < 3 && !telaMem.hidden) fecharMembro();
+    if (nivel < 2 && uniAberta != null) fecharUnidade();
+    if (location.hash === '#portal') { if (!aviso.classList.contains('ativo')) abrirPortal(); } else { if (!telaMem.hidden) fecharMembro(); if (uniAberta != null) fecharUnidade(); fecharPortal(); }
+  });
   if (location.hash === '#portal') abrirPortal();
   addEventListener('keydown', e => { if (e.key === 'Escape') fechar(); });
   // ===== celular: a linha dos anos rola de lado até o ano escolhido =====
