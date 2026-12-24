@@ -840,6 +840,20 @@
     else alvo.nome = el.value;
     desenharTop10(portalAtual);
   });
+  // grava o desenho em WebP: usa o do navegador; se ele não souber (alguns iPhones), carrega só nessa hora o codificador WebP do próprio site
+  let codWebp = null;
+  const webpDoCanvas = async (cv, q) => {
+    const u = cv.toDataURL('image/webp', q);
+    if (u.startsWith('data:image/webp')) return u;
+    try {
+      codWebp = codWebp || import(new URL('webp/encode.js', document.baseURI).href);
+      const mod = await codWebp;
+      const buf = await mod.default(cv.getContext('2d').getImageData(0, 0, cv.width, cv.height), { quality: Math.round(q * 100) });
+      const b = new Uint8Array(buf); let t = '';
+      for (let i = 0; i < b.length; i += 0x8000) t += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+      return 'data:image/webp;base64,' + btoa(t);
+    } catch (e) { codWebp = null; return null; }
+  };
   // foto do membro: o navegador corta em quadrado, diminui para 400 px e salva em WebP (sem perder qualidade visível)
   const paraWebp = async arquivo => {
     const img = await createImageBitmap(arquivo, { imageOrientation: 'from-image' }).catch(() => null);
@@ -849,10 +863,11 @@
     const cx = cv.getContext('2d'); cx.imageSmoothingQuality = 'high';
     cx.drawImage(img, (img.width - lado) / 2, (img.height - lado) / 2, lado, lado, 0, 0, alvo, alvo);
     for (const q of [0.9, 0.82, 0.74]) {
-      const url = cv.toDataURL('image/webp', q);
-      if (url.startsWith('data:image/webp') && url.length < 160000) return url;
+      const url = await webpDoCanvas(cv, q);
+      if (!url) break;
+      if (url.length < 160000) return url;
     }
-    // navegador que não grava WebP (alguns iPhones): usa JPG de boa qualidade
+    // se nem o codificador do site funcionar: usa JPG de boa qualidade
     for (const q of [0.9, 0.82]) { const url = cv.toDataURL('image/jpeg', q); if (url.length < 160000) return url; }
     throw new Error('webp');
   };
@@ -1001,9 +1016,7 @@
     const esc2 = Math.min(1, 1600 / Math.max(img.width, img.height)), w = Math.round(img.width * esc2), h = Math.round(img.height * esc2);
     const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
     const cx = cv.getContext('2d'); cx.imageSmoothingQuality = 'high'; cx.drawImage(img, 0, 0, w, h);
-    let url = cv.toDataURL('image/webp', 0.9);
-    if (!url.startsWith('data:image/webp')) url = cv.toDataURL('image/jpeg', 0.9);
-    return url;
+    return (await webpDoCanvas(cv, 0.9)) || cv.toDataURL('image/jpeg', 0.9);
   };
   const pdfParaUrl = arquivo => new Promise((ok, erro) => { if (arquivo.size > 2 * 1024 * 1024) { erro(new Error('grande')); return; } const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = erro; r.readAsDataURL(arquivo); });
   const boletimBox = (m, v) => {
@@ -1084,7 +1097,7 @@
     const S = 96, r = Math.min(S / img.width, S / img.height), w = Math.round(img.width * r), h = Math.round(img.height * r);
     const cv = document.createElement('canvas'); cv.width = cv.height = S; const cx = cv.getContext('2d'); cx.imageSmoothingQuality = 'high';
     cx.drawImage(img, (S - w) / 2, (S - h) / 2, w, h);
-    for (const q of [0.9, 0.8, 0.7]) { const u = cv.toDataURL('image/webp', q); if (u.startsWith('data:image/webp') && u.length < 60000) return u; }
+    for (const q of [0.9, 0.8, 0.7]) { const u = await webpDoCanvas(cv, q); if (!u) break; if (u.length < 60000) return u; }
     const u = cv.toDataURL('image/png'); if (u.length < 60000) return u; throw new Error('grande');
   };
   telaMem.addEventListener('click', e => {
