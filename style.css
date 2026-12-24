@@ -2359,3 +2359,6 @@ input.tremer{border-color:#FF5A5A!important;box-shadow:0 0 0 3px rgba(255,90,90,
 .uni-pagina .uni-slot>.membros>.uni-painel>.mem-cartao{display:block;width:auto!important;max-width:none!important;box-sizing:border-box!important;margin:0 12px!important}
 .uni-pagina .uni-slot>.membros .uni-rel-aba ol.uni-rel-lista{padding:0!important;margin:0!important;border:0!important;background:none!important}
 .uni-pagina .uni-slot>.membros .uni-rel-aba .uni-rel-lista li{box-sizing:border-box;min-width:0}
+
+/* Campori: fotos sempre à mostra, história logo embaixo */
+#painel-historia{margin-top:clamp(22px,4vw,40px)}

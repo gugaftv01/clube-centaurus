@@ -451,7 +451,7 @@
   });
 
   // ===== Abas do Campori =====
-  const abas = [...document.querySelectorAll('[role=tab]')];
+  const abas = [...document.querySelectorAll('.campori [role=tab]')];
   const abrir = aba => {
     abas.forEach(a => {
       const sel = a === aba;
