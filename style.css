@@ -1764,3 +1764,8 @@ svg.pt-ico{filter:none!important}
 @media(max-width:640px){#aviso .portal-menu{justify-content:flex-start}#aviso .portal-menu>button,#aviso .portal-menu .lid-aba-b{padding:7px 11px;min-height:40px;font-size:13px}}
 #aviso #fechar{order:4;margin-right:auto;padding:6px 16px;min-height:36px;font-size:13px}
 .lid-aba-menu{position:fixed!important}
+/* Voltar ao lado do título "Portal do Membro", na mesma linha */
+#aviso .portal-barra>#fechar{order:0!important;margin:0!important;flex:none;background:var(--amarelo)!important;color:#0A1A45!important;padding:6px 14px!important;min-height:34px!important;font:800 13px system-ui,sans-serif!important}
+#aviso .portal-barra>img{order:1}
+#aviso .portal-barra>h3{order:2}
+#aviso .portal-barra>.portal-menu{order:3}
