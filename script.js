@@ -822,25 +822,35 @@
     });
     desenharPortal(lista);
   };
-  // selo da liderança + aviso de salvamento automático (o editor.js salva sozinho a cada mudança)
-  const selo = document.createElement('div');
-  selo.className = 'lid-selo'; selo.hidden = true; selo.setAttribute('role', 'status'); selo.setAttribute('aria-live', 'polite');
-  selo.innerHTML = '<b>Liderança</b><span class="lid-selo-st"></span><button type="button" class="lid-selo-sair" hidden>Sair</button>';
-  document.body.appendChild(selo);
+  // aba "Liderança" no menu do Portal (só no modo liderança) + aviso curto de salvamento
+  const menuPt = document.querySelector('.portal-menu');
+  const abaLid = document.createElement('div');
+  abaLid.className = 'lid-aba'; abaLid.hidden = true;
+  abaLid.innerHTML = '<button type="button" class="lid-aba-b" aria-expanded="false" aria-haspopup="true">Liderança</button><div class="lid-aba-menu" hidden><button type="button" data-lid="ficar">Continuar na página</button><button type="button" data-lid="sair" class="sair">Sair</button></div>';
+  if (menuPt) menuPt.prepend(abaLid);
+  const lidMenu = abaLid.querySelector('.lid-aba-menu'), lidB = abaLid.querySelector('.lid-aba-b');
+  const fecharLid = () => { lidMenu.hidden = true; lidB.setAttribute('aria-expanded', 'false'); };
+  lidB.addEventListener('click', () => { const abrir = lidMenu.hidden; lidMenu.hidden = !abrir; lidB.setAttribute('aria-expanded', String(abrir)); });
+  lidMenu.addEventListener('click', e => { const b = e.target.closest('[data-lid]'); if (!b) return; fecharLid(); if (b.dataset.lid === 'sair') { if (aoSair) aoSair(); else location.href = 'maranata/'; } else lidB.focus(); });
+  document.addEventListener('click', e => { if (!lidMenu.hidden && !abaLid.contains(e.target)) fecharLid(); });
+  const aviso2 = document.createElement('div');
+  aviso2.className = 'lid-toast'; aviso2.hidden = true; aviso2.setAttribute('role', 'status'); aviso2.setAttribute('aria-live', 'polite');
+  document.body.appendChild(aviso2);
   let seloT = null, aoSair = null;
-  selo.querySelector('.lid-selo-sair').addEventListener('click', () => { if (aoSair) aoSair(); });
   const avisarMudou = () => { if (editandoPortal) window.dispatchEvent(new CustomEvent('centaurus-portal-mudou')); };
   window.centaurusPortalEdicao = {
-    // estado: 'salvando' | 'ok' | 'erro'
+    // estado: 'salvando' | 'ok' | 'erro' — só aparece o "Salvo" rapidinho e o erro (que fica até salvar)
     status(estado, texto) {
-      const st = selo.querySelector('.lid-selo-st'); clearTimeout(seloT);
-      selo.dataset.st = estado || '';
-      st.textContent = texto || (estado === 'salvando' ? 'Salvando...' : estado === 'ok' ? '✓ Salvo' : estado === 'erro' ? 'Não salvou. Confira a internet.' : '');
-      if (estado === 'ok') seloT = setTimeout(() => { st.textContent = ''; selo.dataset.st = ''; }, 2500);
+      clearTimeout(seloT);
+      aviso2.dataset.st = estado || '';
+      if (estado === 'salvando' && aviso2.hidden) return;
+      const t = texto || (estado === 'ok' ? '✓ Salvo' : estado === 'erro' ? 'Não salvou. Confira a internet.' : estado === 'salvando' ? 'Salvando...' : '');
+      aviso2.textContent = t; aviso2.hidden = !t;
+      if (estado === 'ok') seloT = setTimeout(() => { aviso2.hidden = true; }, 1500);
     },
-    aoSair(fn) { aoSair = fn; selo.querySelector('.lid-selo-sair').hidden = !fn; },
+    aoSair(fn) { aoSair = fn; },
     ligar() {
-      selo.hidden = false;
+      abaLid.hidden = false;
       editandoPortal = true;
       portalAtual = portalAtual.map(u => ({ ...u, relatorios: limparRel(u.relatorios), membros: u.membros.map(m => ({ ...m })) }));
       document.documentElement.classList.add('modo-lider');

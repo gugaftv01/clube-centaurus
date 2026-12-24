@@ -146,7 +146,7 @@ async function ligar(user, fs, db, soPortal) {
       if (denovo) { denovo = false; salvar(); }
     };
     addEventListener('centaurus-portal-mudou', () => { clearTimeout(t); t = setTimeout(salvar, 700); });
-    addEventListener('online', () => { if (document.querySelector('.lid-selo[data-st="erro"]')) salvar(); });
+    addEventListener('online', () => { if (document.querySelector('.lid-toast[data-st="erro"]')) salvar(); });
     if (P.aoSair) P.aoSair(async () => { try { const au = await import(SDK + 'firebase-auth.js'); await au.signOut(au.getAuth()); } catch (e) {} location.href = 'maranata/'; });
     document.getElementById('portal')?.click();
     return;
