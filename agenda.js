@@ -9,15 +9,42 @@ const ESCUDO = new URL('escudo-novo-480.webp', import.meta.url).href;
 const EMBLEMA = new URL('emblema-desbravadores.webp', import.meta.url).href;
 const SELO_CAMPORI = new URL('selo-campori-2027.webp', import.meta.url).href;
 const GLOBO = new URL('emblema-reuniao.webp', import.meta.url).href;
+// desenhos coloridos dos tipos (mesmo conjunto dos ícones de pontos do Portal)
+const K = '#1B2440';
+const L = `stroke="${K}" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"`;
+const proib = `<circle cx="12" cy="12" r="9.6" fill="none" stroke="#fff" stroke-width="3.6"/><circle cx="12" cy="12" r="9.6" fill="none" stroke="#E11D2E" stroke-width="2.2"/><path d="M5.3 5.3l13.4 13.4" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/><path d="M5.3 5.3l13.4 13.4" stroke="#E11D2E" stroke-width="2.2" stroke-linecap="round"/>`;
+const cal = (marca) => `<rect x="3.5" y="5" width="17" height="15.5" rx="2.4" fill="#fff" ${L}/><path d="M3.5 7.4a2.4 2.4 0 0 1 2.4-2.4h12.2a2.4 2.4 0 0 1 2.4 2.4V10h-17z" fill="#E5484D" ${L}/><rect x="7" y="2.8" width="2" height="4" rx="1" fill="#9AA5C4" ${L}/><rect x="15" y="2.8" width="2" height="4" rx="1" fill="#9AA5C4" ${L}/>${marca}`;
+const caderno = `<rect x="5.5" y="3.5" width="14" height="17" rx="2" fill="#2F6FDE" ${L}/><rect x="16.6" y="4.6" width="2" height="14.8" rx="1" fill="#F7F3E8"/><rect x="9" y="7" width="7" height="3.6" rx=".8" fill="#fff" ${L}/><path d="M10.3 8.8h4.4" stroke="#2F6FDE" stroke-width=".9" stroke-linecap="round"/><g fill="#D9DEE9" ${L}><rect x="3.6" y="6" width="3.6" height="1.8" rx=".9"/><rect x="3.6" y="11" width="3.6" height="1.8" rx=".9"/><rect x="3.6" y="16" width="3.6" height="1.8" rx=".9"/></g>`;
+const lenco = `<path d="M3 6.5h18L12 20.5z" fill="#F6C343" ${L}/><path d="M3 6.5h18" stroke="#D63A2F" stroke-width="2.2" stroke-linecap="round"/><path d="M7.6 6.8L12 13l4.4-6.2" fill="none" stroke="#D63A2F" stroke-width="1.2"/><circle cx="12" cy="12" r="2.4" fill="#8B5A2B" ${L}/><circle cx="12" cy="12" r=".9" fill="#F6C343"/>`;
+const camisa = `<path d="M8.4 3.6L3.4 6.4l2 4.4 2-.9v10.5h9.2V9.9l2 .9 2-4.4-5-2.8c-.6 1.4-2 2.3-3.6 2.3S9 5 8.4 3.6z" fill="#2F6FDE" ${L}/><path d="M8.4 3.6c.6 1.4 2 2.3 3.6 2.3s3-.9 3.6-2.3" fill="none" stroke="#F6C343" stroke-width="1.6"/><circle cx="15" cy="10.2" r="1.3" fill="#F6C343" ${L}/>`;
+const menor = d => `<g transform="translate(2.6 2.6) scale(.78)">${d}</g>`;
+const ICO = {
+  presenca: cal(`<path d="M8 14.6l2.6 2.6 5.4-5.6" fill="none" stroke="#22A35A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`),
+  comCaderno: caderno,
+  comLenco: lenco,
+  atividades: `<path d="M12 3.5L2.8 20.2h18.4z" fill="#2FA866" ${L}/><path d="M12 3.5l-2.6 16.7h5.2z" fill="#1F7A47" ${L}/><path d="M12 12.8l-2.4 7.4h4.8z" fill="#7A4A22" ${L}/><path d="M12 3.5V1.6" stroke="${K}" stroke-width="1"/><path d="M12 1.6l3 1-3 1.1z" fill="#E5484D" ${L}/><path d="M2 20.6h20" stroke="${K}" stroke-width="1.2" stroke-linecap="round"/>`,
+  especialidades: `<path d="M8.4 13.8L6.6 21l3.2-1.4L12 22l2.2-2.4 3.2 1.4-1.8-7.2" fill="#E5484D" ${L}/><circle cx="12" cy="10" r="7.4" fill="#F6C343" ${L}/><circle cx="12" cy="10" r="5.4" fill="#2F6FDE" ${L}/><path d="M12 6.4l1.1 2.3 2.5.3-1.8 1.7.5 2.5-2.3-1.2-2.3 1.2.5-2.5-1.8-1.7 2.5-.3z" fill="#fff"/>`,
+  notaPts: `<rect x="4.5" y="2.8" width="13" height="18" rx="1.8" fill="#fff" ${L}/><rect x="4.5" y="2.8" width="13" height="3.8" rx="1.8" fill="#2F6FDE" ${L}/><path d="M7 16.4l2-6 2 6M7.7 14.4h2.6" fill="none" stroke="#22A35A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.4 12.8h3M14.9 11.3v3" stroke="#22A35A" stroke-width="1.6" stroke-linecap="round"/><path d="M16.6 21.4l5-9.4 1.6.9-5 9.4-2 .9z" fill="#F6C343" ${L}/><path d="M21.6 12l.7-1.3 1.6.9-.7 1.3z" fill="#E5484D"/>`,
+  faltas: cal(`<path d="M9 12.6l6 5.6M15 12.6l-6 5.6" stroke="#E11D2E" stroke-width="2.4" stroke-linecap="round"/>`),
+  semLenco: menor(lenco) + proib,
+  semCamisa: menor(camisa) + proib,
+  semCaderno: menor(caderno) + proib,
+  // agenda
+  reuniao: `<circle cx="12" cy="12" r="9.8" fill="#F6C343" ${L}/><g fill="none" stroke="#C99528" stroke-width=".9"><ellipse cx="12" cy="12" rx="9.8" ry="4"/><ellipse cx="12" cy="12" rx="4" ry="9.8"/></g><path d="M6 7.4h12L12 18.6z" fill="#D63A2F" ${L}/><path d="M8.6 8.9h6.8L12 15.2z" fill="#fff"/><path d="M9.6 13.4l5.4-3" stroke="#2F6FDE" stroke-width="1.4" stroke-linecap="round"/>`,
+  'sem-reuniao': menor(cal('')) + proib,
+  acampamento: `<path d="M12 3.2c3.2 3.4 4.6 5.6 4.6 8.2a4.6 4.6 0 0 1-9.2 0c0-1.8.9-3.2 2.2-4.4.3 1.4 1.1 2.4 2.4 2.7C11.6 7.6 11.4 5.6 12 3.2z" fill="#F28C28" ${L}/><path d="M12 8.6c1.6 1.8 2.3 3 2.3 4.2a2.3 2.3 0 0 1-4.6 0c0-1.1.6-2 1.4-2.7.1.7.5 1.2 1.1 1.3-.2-.9-.3-1.8-.2-2.8z" fill="#F6C343"/><rect x="3.6" y="16.4" width="16.8" height="2.8" rx="1.4" fill="#8B5A2B" ${L} transform="rotate(-12 12 17.8)"/><rect x="3.6" y="16.4" width="16.8" height="2.8" rx="1.4" fill="#A86B36" ${L} transform="rotate(12 12 17.8)"/>`,
+  atividade: `<path d="M12 2.6l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z" fill="#F6C343" ${L}/><path d="M12 6.4l1.6 3.3 3.6.5" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/>`,
+  fanfarra: `<path d="M4 10v6.4c0 1.8 3.6 3.2 8 3.2s8-1.4 8-3.2V10" fill="#E5484D" ${L}/><path d="M4 12.6c0 1.8 3.6 3.2 8 3.2s8-1.4 8-3.2M7 14.6l2 4.6M17 14.6l-2 4.6M12 15.8v3.8" fill="none" stroke="#F6C343" stroke-width="1.1"/><ellipse cx="12" cy="10" rx="8" ry="3.2" fill="#F7F3E8" ${L}/><path d="M6.6 2.6l5 6.4M17.4 2.6l-5 6.4" stroke="#8B5A2B" stroke-width="1.6" stroke-linecap="round"/><circle cx="6.4" cy="2.4" r="1.4" fill="#F6C343" ${L}/><circle cx="17.6" cy="2.4" r="1.4" fill="#F6C343" ${L}/>`,
+  alerta: `<path d="M12 3l10 17.6H2z" fill="#F6C343" ${L}/><path d="M12 9.2v5.6" stroke="${K}" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1.4" fill="${K}"/>`
+};
 export const TIPOS = {
-  // cada ícone: um círculo na cor do tipo com o desenho branco por cima
-  reuniao: { nome: 'Reunião', curto: 'Reunião', img: GLOBO, w: 240, h: 177 },
-  'sem-reuniao': { nome: 'Sem reunião', curto: 'Sem reunião', cor: '#D21E26', g: '<rect x="5.5" y="6.6" width="13" height="11.4" rx="2" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M5.5 9.6h13" stroke="#fff" stroke-width="1.8"/><path d="M8.6 5.2v2.6M15.4 5.2v2.6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><path d="M9.8 12l4.4 4.2M14.2 12l-4.4 4.2" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/>' },
-  acampamento: { nome: 'Acampamento ou Campori', curto: 'Acampamento', cor: '#1E7A3C', g: '<path d="M12 6.4l-6.8 11.2h13.6z"/><path d="M12 11.2l-2.3 6.4h4.6z" fill="#1E7A3C"/><path d="M12 6.4V4.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M12 4.2l3 1-3 1z"/>' },
-  atividade: { nome: 'Atividade', curto: 'Atividade', cor: '#7A3FB0', g: '<path d="M12 4.6l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z"/>' },
-  fanfarra: { nome: 'Fanfarra', curto: 'Fanfarra', cor: '#E07B1A', g: '<ellipse cx="12" cy="10.2" rx="6.6" ry="2.3"/><path d="M5.4 10.2v5.6c0 1.3 3 2.3 6.6 2.3s6.6-1 6.6-2.3v-5.6c0 1.3-3 2.3-6.6 2.3s-6.6-1-6.6-2.3z" fill="#fff" opacity=".85"/><path d="M7.4 12.6l3 4.9M16.6 12.6l-3 4.9" stroke="#E07B1A" stroke-width="1.3" stroke-linecap="round"/><path d="M7.6 4.2l4.6 5.4M16.4 4.2l-4.6 5.4" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="7.4" cy="4" r="1.2"/><circle cx="16.6" cy="4" r="1.2"/>' },
+  reuniao: { nome: 'Reunião', curto: 'Reunião', svg: ICO.reuniao },
+  'sem-reuniao': { nome: 'Sem reunião', curto: 'Sem reunião', svg: ICO['sem-reuniao'] },
+  acampamento: { nome: 'Acampamento ou Campori', curto: 'Acampamento', svg: ICO.acampamento },
+  atividade: { nome: 'Atividade', curto: 'Atividade', svg: ICO.atividade },
+  fanfarra: { nome: 'Fanfarra', curto: 'Fanfarra', svg: ICO.fanfarra },
   campori: { nome: 'VI Campori Sul-Americano', curto: 'Campori', img: SELO_CAMPORI, fixo: true },
-  alerta: { nome: 'Aviso', curto: 'Aviso', cor: '#F4C64B', escuro: true, g: '<path d="M12 5.2l7.4 12.8H4.6z" fill="#3A2A00"/><path d="M12 10v3.8" stroke="#F4C64B" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="16.2" r="1.05" fill="#F4C64B"/>' }
+  alerta: { nome: 'Aviso', curto: 'Aviso', svg: ICO.alerta }
 };
 
 // Eventos que já vêm marcados no site, sem precisar do Firebase
@@ -33,7 +60,7 @@ const chave = (a, m, d) => `${a}-${dois(m + 1)}-${dois(d)}`;
 export const icone = (tipo, cls = 'ag-ico') => {
   const t = TIPOS[tipo] || TIPOS.atividade;
   if (t.img) return `<img class="${cls} ag-ico-img" src="${t.img}" alt="" width="${t.w || 240}" height="${t.h || 142}" decoding="async">`;
-  return `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="${t.cor}"/><g fill="#fff">${t.g}</g></svg>`;
+  return `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${t.svg}</svg>`;
 };
 
 // Leitura pública: só baixa o Firebase quando o calendário aparece na tela

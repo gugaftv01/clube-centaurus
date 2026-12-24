@@ -497,7 +497,7 @@
   //   membros: { nome: 'Ana', pontos: 0 } (só o primeiro nome, decisão do Victor, site público)
   //   icone: nome da imagem da unidade, por exemplo 'unidade-delta.webp' (vazio usa a letra grega)
   const UNIDADES = [
-    { nome: 'Delta', simbolo: 'Δ', icone: '', pontos: 0, membros: [] },
+    { nome: 'Delta', simbolo: 'Δ', icone: '', pontos: 0, membros: [{ nome: 'Joás', pontos: 0 }, { nome: 'Jorge', pontos: 0 }, { nome: 'Gabriel', pontos: 0 }, { nome: 'Cauê', pontos: 0 }, { nome: 'Jonas', pontos: 0 }, { nome: 'Arthur', pontos: 0 }, { nome: 'Miguel', pontos: 0 }, { nome: 'João', pontos: 0 }, { nome: 'Cássio', pontos: 0 }, { nome: 'Paulinho', pontos: 0 }] },
     { nome: 'Zeta',  simbolo: 'Ζ', icone: '', pontos: 0, membros: [] },
     { nome: 'Gama',  simbolo: 'Γ', icone: '', pontos: 0, membros: [] },
     { nome: 'Beta',  simbolo: 'Β', icone: '', pontos: 0, membros: [] },
@@ -519,12 +519,131 @@
   const anoAtual = () => String(new Date().getFullYear());
   const bimAtual = () => { const m = new Date().getMonth() + 1; return BIMESTRES.findIndex(b => b.de.includes(m)); };
   const relDoAno = u => { const r = u.relatorios && u.relatorios[anoAtual()]; return [0, 1, 2, 3].map(k => !!(Array.isArray(r) && r[k])); };
-  const total = u => (Number(u.pontos) || 0) + relDoAno(u).filter(Boolean).length * PONTOS_RELATORIO;
+  // total da unidade = pontos de todos os membros + relatórios entregues (+ pontos extras antigos, se houver)
+  const ptsRel = u => relDoAno(u).filter(Boolean).length * PONTOS_RELATORIO;
+  const ptsMembros = u => (u.membros || []).reduce((t, m) => t + ptsMembro(m), 0);
+  const total = u => (Number(u.pontosBase != null ? u.pontosBase : u.pontos) || 0) + ptsRel(u) + ptsMembros(u);
   const limparRel = r => { const out = {}; if (r && typeof r === 'object') Object.keys(r).filter(a => /^\d{4}$/.test(a)).slice(-3).forEach(a => { out[a] = [0, 1, 2, 3].map(k => !!(Array.isArray(r[a]) && r[a][k])); }); return out; };
+  // ===== Portal, mudança 3: página de cada membro (tela cheia), com ícones do que dá e tira ponto =====
+  // VALORES DOS PONTOS: mude os números aqui e o site todo acompanha.
+  const VALORES = {
+    presenca: 10,       // presença na reunião
+    comCaderno: 3,      // levou o caderno de atividades
+    comLenco: 2,        // foi com o lenço
+    atividades: 3,      // participou das atividades
+    especialidades: 10, // cada especialidade concluída
+    notaPts: 5,         // cada bimestre com média escolar 7 ou mais
+    faltas: 1,          // faltou sem justificativa (tira)
+    semLenco: 1,        // veio sem o lenço (tira)
+    semCamisa: 1,       // veio sem a camisa do clube (tira)
+    semCaderno: 1,      // esqueceu o caderno de atividades (tira)
+    comCamisa: 2        // foi com a camisa do clube (só entra quando CAMISA_LIGADA for true)
+  };
+  const CAMISA_LIGADA = true; // item "Camisa" confirmado pelo Victor
+  // itens que não podem ser marcados juntos no mesmo dia
+  const OPOSTO = { presenca: 'faltas', faltas: 'presenca', comCaderno: 'semCaderno', semCaderno: 'comCaderno', comLenco: 'semLenco', semLenco: 'comLenco', comCamisa: 'semCamisa', semCamisa: 'comCamisa' };
+  // ícones em desenho colorido (mesmo conjunto da agenda)
+  const K = '#1B2440';
+  const L = `stroke="${K}" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"`;
+  const proib = `<circle cx="12" cy="12" r="9.6" fill="none" stroke="#fff" stroke-width="3.6"/><circle cx="12" cy="12" r="9.6" fill="none" stroke="#E11D2E" stroke-width="2.2"/><path d="M5.3 5.3l13.4 13.4" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/><path d="M5.3 5.3l13.4 13.4" stroke="#E11D2E" stroke-width="2.2" stroke-linecap="round"/>`;
+  const cal = (marca) => `<rect x="3.5" y="5" width="17" height="15.5" rx="2.4" fill="#fff" ${L}/><path d="M3.5 7.4a2.4 2.4 0 0 1 2.4-2.4h12.2a2.4 2.4 0 0 1 2.4 2.4V10h-17z" fill="#E5484D" ${L}/><rect x="7" y="2.8" width="2" height="4" rx="1" fill="#9AA5C4" ${L}/><rect x="15" y="2.8" width="2" height="4" rx="1" fill="#9AA5C4" ${L}/>${marca}`;
+  const caderno = `<rect x="5.5" y="3.5" width="14" height="17" rx="2" fill="#2F6FDE" ${L}/><rect x="16.6" y="4.6" width="2" height="14.8" rx="1" fill="#F7F3E8"/><rect x="9" y="7" width="7" height="3.6" rx=".8" fill="#fff" ${L}/><path d="M10.3 8.8h4.4" stroke="#2F6FDE" stroke-width=".9" stroke-linecap="round"/><g fill="#D9DEE9" ${L}><rect x="3.6" y="6" width="3.6" height="1.8" rx=".9"/><rect x="3.6" y="11" width="3.6" height="1.8" rx=".9"/><rect x="3.6" y="16" width="3.6" height="1.8" rx=".9"/></g>`;
+  const lenco = `<path d="M3 6.5h18L12 20.5z" fill="#F6C343" ${L}/><path d="M3 6.5h18" stroke="#D63A2F" stroke-width="2.2" stroke-linecap="round"/><path d="M7.6 6.8L12 13l4.4-6.2" fill="none" stroke="#D63A2F" stroke-width="1.2"/><circle cx="12" cy="12" r="2.4" fill="#8B5A2B" ${L}/><circle cx="12" cy="12" r=".9" fill="#F6C343"/>`;
+  const camisa = `<path d="M8.4 3.6L3.4 6.4l2 4.4 2-.9v10.5h9.2V9.9l2 .9 2-4.4-5-2.8c-.6 1.4-2 2.3-3.6 2.3S9 5 8.4 3.6z" fill="#2F6FDE" ${L}/><path d="M8.4 3.6c.6 1.4 2 2.3 3.6 2.3s3-.9 3.6-2.3" fill="none" stroke="#F6C343" stroke-width="1.6"/><circle cx="15" cy="10.2" r="1.3" fill="#F6C343" ${L}/>`;
+  const menor = d => `<g transform="translate(2.6 2.6) scale(.78)">${d}</g>`;
+  const ICO = {
+    presenca: cal(`<path d="M8 14.6l2.6 2.6 5.4-5.6" fill="none" stroke="#22A35A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`),
+    comCaderno: caderno,
+    comLenco: lenco,
+    atividades: `<path d="M12 3.5L2.8 20.2h18.4z" fill="#2FA866" ${L}/><path d="M12 3.5l-2.6 16.7h5.2z" fill="#1F7A47" ${L}/><path d="M12 12.8l-2.4 7.4h4.8z" fill="#7A4A22" ${L}/><path d="M12 3.5V1.6" stroke="${K}" stroke-width="1"/><path d="M12 1.6l3 1-3 1.1z" fill="#E5484D" ${L}/><path d="M2 20.6h20" stroke="${K}" stroke-width="1.2" stroke-linecap="round"/>`,
+    especialidades: `<path d="M8.4 13.8L6.6 21l3.2-1.4L12 22l2.2-2.4 3.2 1.4-1.8-7.2" fill="#E5484D" ${L}/><circle cx="12" cy="10" r="7.4" fill="#F6C343" ${L}/><circle cx="12" cy="10" r="5.4" fill="#2F6FDE" ${L}/><path d="M12 6.4l1.1 2.3 2.5.3-1.8 1.7.5 2.5-2.3-1.2-2.3 1.2.5-2.5-1.8-1.7 2.5-.3z" fill="#fff"/>`,
+    notaPts: `<rect x="4.5" y="2.8" width="13" height="18" rx="1.8" fill="#fff" ${L}/><rect x="4.5" y="2.8" width="13" height="3.8" rx="1.8" fill="#2F6FDE" ${L}/><path d="M7 16.4l2-6 2 6M7.7 14.4h2.6" fill="none" stroke="#22A35A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.4 12.8h3M14.9 11.3v3" stroke="#22A35A" stroke-width="1.6" stroke-linecap="round"/><path d="M16.6 21.4l5-9.4 1.6.9-5 9.4-2 .9z" fill="#F6C343" ${L}/><path d="M21.6 12l.7-1.3 1.6.9-.7 1.3z" fill="#E5484D"/>`,
+    faltas: cal(`<path d="M9 12.6l6 5.6M15 12.6l-6 5.6" stroke="#E11D2E" stroke-width="2.4" stroke-linecap="round"/>`),
+    semLenco: menor(lenco) + proib,
+    semCamisa: menor(camisa) + proib,
+    comCamisa: camisa,
+    semCaderno: menor(caderno) + proib,
+    // agenda
+    reuniao: `<circle cx="12" cy="12" r="9.8" fill="#F6C343" ${L}/><g fill="none" stroke="#C99528" stroke-width=".9"><ellipse cx="12" cy="12" rx="9.8" ry="4"/><ellipse cx="12" cy="12" rx="4" ry="9.8"/></g><path d="M6 7.4h12L12 18.6z" fill="#D63A2F" ${L}/><path d="M8.6 8.9h6.8L12 15.2z" fill="#fff"/><path d="M9.6 13.4l5.4-3" stroke="#2F6FDE" stroke-width="1.4" stroke-linecap="round"/>`,
+    'sem-reuniao': menor(cal('')) + proib,
+    acampamento: `<path d="M12 3.2c3.2 3.4 4.6 5.6 4.6 8.2a4.6 4.6 0 0 1-9.2 0c0-1.8.9-3.2 2.2-4.4.3 1.4 1.1 2.4 2.4 2.7C11.6 7.6 11.4 5.6 12 3.2z" fill="#F28C28" ${L}/><path d="M12 8.6c1.6 1.8 2.3 3 2.3 4.2a2.3 2.3 0 0 1-4.6 0c0-1.1.6-2 1.4-2.7.1.7.5 1.2 1.1 1.3-.2-.9-.3-1.8-.2-2.8z" fill="#F6C343"/><rect x="3.6" y="16.4" width="16.8" height="2.8" rx="1.4" fill="#8B5A2B" ${L} transform="rotate(-12 12 17.8)"/><rect x="3.6" y="16.4" width="16.8" height="2.8" rx="1.4" fill="#A86B36" ${L} transform="rotate(12 12 17.8)"/>`,
+    atividade: `<path d="M12 2.6l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z" fill="#F6C343" ${L}/><path d="M12 6.4l1.6 3.3 3.6.5" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/>`,
+    fanfarra: `<path d="M4 10v6.4c0 1.8 3.6 3.2 8 3.2s8-1.4 8-3.2V10" fill="#E5484D" ${L}/><path d="M4 12.6c0 1.8 3.6 3.2 8 3.2s8-1.4 8-3.2M7 14.6l2 4.6M17 14.6l-2 4.6M12 15.8v3.8" fill="none" stroke="#F6C343" stroke-width="1.1"/><ellipse cx="12" cy="10" rx="8" ry="3.2" fill="#F7F3E8" ${L}/><path d="M6.6 2.6l5 6.4M17.4 2.6l-5 6.4" stroke="#8B5A2B" stroke-width="1.6" stroke-linecap="round"/><circle cx="6.4" cy="2.4" r="1.4" fill="#F6C343" ${L}/><circle cx="17.6" cy="2.4" r="1.4" fill="#F6C343" ${L}/>`,
+    alerta: `<path d="M12 3l10 17.6H2z" fill="#F6C343" ${L}/><path d="M12 9.2v5.6" stroke="${K}" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1.4" fill="${K}"/>`
+  };
+  const ICONES = {};
+  ['presenca', 'comCaderno', 'comLenco', 'comCamisa', 'atividades', 'especialidades', 'notaPts', 'faltas', 'semLenco', 'semCamisa', 'semCaderno'].forEach(k => { ICONES[k] = `<svg class="pt-ico" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">${ICO[k]}</svg>`; });
+  const GANHOS = [
+    { campo: 'presenca', nome: 'Presença na reunião', un: 'por reunião' },
+    { campo: 'comCaderno', nome: 'Levou o caderno de atividades', un: 'por reunião' },
+    { campo: 'comLenco', nome: 'Foi com o lenço', un: 'por reunião' },
+    ...(CAMISA_LIGADA ? [{ campo: 'comCamisa', nome: 'Foi com a camisa do clube', un: 'por reunião' }] : []),
+    { campo: 'atividades', nome: 'Participou das atividades', un: 'por atividade' },
+    { campo: 'especialidades', nome: 'Fez especialidade', un: 'por especialidade' },
+    { campo: 'notaPts', nome: 'Nota do bimestre escolar', un: 'por bimestre com média 7 ou mais' }
+  ];
+  const DESCONTOS = [
+    { campo: 'faltas', nome: 'Falta sem justificativa', un: 'por falta' },
+    { campo: 'semLenco', nome: 'Veio sem o lenço', un: 'por vez' },
+    { campo: 'semCamisa', nome: 'Veio sem a camisa do clube', un: 'por vez' },
+    { campo: 'semCaderno', nome: 'Esqueceu o caderno de atividades', un: 'por vez' }
+  ];
+  const CAMPOS = [...GANHOS, ...DESCONTOS];
+  const num = v => Math.max(0, Math.min(999, parseInt(v, 10) || 0));
+  // calendário do membro: m.dias = { 'AAAA-MM-DD': ['presenca', 'semLenco', ...] }
+  const limparDias = d => { const o = {}; if (d && typeof d === 'object') Object.keys(d).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k)).sort().slice(-400).forEach(k => { const v = Array.isArray(d[k]) ? [...new Set(d[k].filter(c => VALORES[c] != null))] : []; if (v.length) o[k] = v; }); return o; };
+  const qtd = (m, campo) => num(m[campo]) + Object.values(m.dias || {}).filter(v => v.includes(campo)).length;
+  const soma = (m, lista) => lista.reduce((t, d) => t + qtd(m, d.campo) * (VALORES[d.campo] || 0), 0);
+  const nDesc = m => soma(m, DESCONTOS);
+  const ptsMembro = m => Math.max(0, (Number(m.pontos) || 0) + soma(m, GANHOS) - nDesc(m));
+  const fotoOk = f => (typeof f === 'string' && /^data:image\/(webp|jpeg);base64,[A-Za-z0-9+/=]+$/.test(f) && f.length < 160000) ? f : '';
+  const limparMembro = m => { const o = { nome: String(m.nome || '').split(/\s+/)[0].slice(0, 30), pontos: Math.max(0, parseInt(m.pontos, 10) || 0) }; CAMPOS.forEach(d => { o[d.campo] = num(m[d.campo]); }); const dias = limparDias(m.dias); if (Object.keys(dias).length) o.dias = dias; return o; };
+  const cartoes = (m, lista, sinal, tipo) => lista.map(d => { const n = qtd(m, d.campo), v = VALORES[d.campo] || 0; return `<li class="req-card ${tipo}${n ? ' tem' : ''}"><span class="req-ic">${ICONES[d.campo]}</span><span class="req-txt"><span class="req-nome">${d.nome}</span><span class="req-val">${sinal}${v} ${d.un}</span></span><span class="req-conta"><small>${n}×</small><b>${sinal}${n * v}</b></span></li>`; }).join('');
+  const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+  const ehGanho = c => GANHOS.some(d => d.campo === c);
+  const ptsDia = v => v.reduce((t, c) => t + (ehGanho(c) ? 1 : -1) * (VALORES[c] || 0), 0);
+  const nomeCampo = c => (CAMPOS.find(d => d.campo === c) || {}).nome || c;
+  const hojeChave = () => { const h = new Date(); return `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}-${String(h.getDate()).padStart(2, '0')}`; };
+  const SEM_CURTA = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
+  // calendário do membro: cópia da agenda do Portal (mesmo desenho), com os ícones dos itens do membro em cada dia
+  const SEM_LONGA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+  const icoDia = (c, cls = 'ag-ico') => ICONES[c].replace('class="pt-ico"', `class="${cls} pt-ico"`);
+  const calMembro = (m, ano, mes, sel = '') => {
+    const dias = m.dias || {}, z = n => String(n).padStart(2, '0');
+    const ini = new Date(ano, mes, 1).getDay(), fim = new Date(ano, mes + 1, 0).getDate(), hk = hojeChave();
+    let html = SEM_CURTA.map((d, k) => `<div class="ag-sem" role="columnheader" aria-label="${SEM_LONGA[k]}">${d}</div>`).join('');
+    for (let k = 0; k < ini; k++) html += '<div class="ag-vazio" aria-hidden="true"></div>';
+    for (let dd = 1; dd <= fim; dd++) {
+      const k = `${ano}-${z(mes + 1)}-${z(dd)}`, v = dias[k] || [];
+      const rot = `${dd} de ${MESES[mes]}` + (v.length ? `: ${v.map(nomeCampo).join('; ')}` : '');
+      html += `<button type="button" role="gridcell" class="ag-dia${k === hk ? ' hoje' : ''}${k === sel ? ' sel' : ''}${v.length ? ' tem' : ''}" data-dia="${k}" aria-label="${esc(rot)}">
+        <span class="ag-num">${dd}</span>
+        <span class="ag-evs cal-so-ico">${v.slice(0, 6).map(c => icoDia(c)).join('')}</span>
+      </button>`;
+    }
+    return `<div class="agenda cal-membro" data-ano="${ano}" data-mes="${mes}">
+      <div class="ag-topo"><button type="button" class="ag-nav cal-seta" data-ir="-1" aria-label="Mês anterior">‹</button><h4 class="ag-mes" aria-live="polite"><img class="ag-escudo" src="escudo-novo-480.webp" alt="" width="40" height="40" decoding="async"><span>${MESES[mes]} de ${ano}</span><img class="ag-escudo ag-emblema" src="emblema-desbravadores.webp" alt="" width="32" height="40" decoding="async"></h4><button type="button" class="ag-nav cal-seta" data-ir="1" aria-label="Próximo mês">›</button></div>
+      <div class="ag-grade" role="grid">${html}</div>
+      <div class="ag-detalhe cal-det"${sel ? '' : ' hidden'}>${sel ? detDia(m, sel) : ''}</div>
+      <div class="cal-leg2">${[[GANHOS, 'g', 'Dá ponto'], [DESCONTOS, 'p', 'Tira ponto']].map(([lista, cl, tit]) => `<p class="cal-leg2-tit ${cl}">${tit}</p><ul class="cal-leg2-linha">${lista.map(d => `<li>${icoDia(d.campo)}<span>${CURTO_LEG[d.campo]}</span></li>`).join('')}</ul>`).join('')}</div>
+    </div>`;
+  };
+  const CURTO_LEG = { presenca: 'Presença', comCaderno: 'Caderno', comLenco: 'Lenço', atividades: 'Atividades', especialidades: 'Especialidade', notaPts: 'Nota escolar', faltas: 'Falta sem justificativa', semLenco: 'Sem lenço', semCamisa: 'Sem camisa', semCaderno: 'Sem caderno' , comCamisa: 'Camisa' };
+  const detDia = (m, chave) => {
+    const v = (m.dias || {})[chave] || [], [a, me, d] = chave.split('-').map(Number), p = ptsDia(v), dt = new Date(a, me - 1, d);
+    return `<p class="ag-det-tit">${SEM_LONGA[dt.getDay()]}, ${d} de ${MESES[me - 1]}${v.length ? ` · <b class="${p >= 0 ? 'g' : 'p'}">${p >= 0 ? '+' : '−'}${Math.abs(p)} pontos</b>` : ''}</p>${v.length ? `<ul class="ag-lista">${v.map(c => `<li>${icoDia(c, 'ag-ico ag-ico-g')}<span><b>${nomeCampo(c)}</b></span><b class="${ehGanho(c) ? 'g' : 'p'}">${ehGanho(c) ? '+' : '−'}${VALORES[c]}</b></li>`).join('')}</ul>` : '<p class="ag-nada">Nada marcado neste dia.</p>'}`;
+  };
+  const blocoRequisitos = m => `<div class="req-box"><p class="req-sub ganha">Ganha pontos</p><ul class="req-grade">${cartoes(m, GANHOS, '+', 'ganha')}</ul><p class="req-sub perde">Perde pontos</p><ul class="req-grade">${cartoes(m, DESCONTOS, '−', 'perde')}</ul><p class="req-total">${Number(m.pontos) ? `${pts(m.pontos)} + ` : ''}${soma(m, GANHOS)} − ${nDesc(m)} = <b>${pts(ptsMembro(m))} pontos</b></p><p class="req-dica">A nota escolar fica só no painel da liderança; aqui aparecem só os pontos que ela deu.</p></div>`;
   const blocoRelatorios = u => {
     const rel = relDoAno(u), agora = bimAtual();
     const ferias = agora < 0 ? '<p class="rel-ferias">Agora é férias. O próximo relatório é do 1º bimestre.</p>' : '';
     return `<div class="rel-box"><p class="rel-tit">Relatórios de ${anoAtual()}</p><p class="rel-dica">A unidade entrega 1 relatório por bimestre. Cada relatório entregue vale ${PONTOS_RELATORIO} pontos.</p>${ferias}<ol class="rel-lista">${BIMESTRES.map((b, k) => `<li class="${rel[k] ? 'ok' : 'pend'}${k === agora ? ' agora' : ''}"><span class="rel-nome">${b.nome}${k === agora ? '<em>agora</em>' : ''}</span><span class="rel-meses">${b.meses}</span><span class="rel-st">${rel[k] ? `Entregue · +${PONTOS_RELATORIO}` : 'Pendente'}</span></li>`).join('')}</ol></div>`;
+  };
+  // relatórios viram um ícone da unidade: tocar abre os 4 bimestres
+  const ICO_REL = '<svg class="pt-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#D21E26"/><path d="M7.6 4.8h6.4l3.2 3.2v10.4a.8.8 0 0 1-.8.8H7.6a.8.8 0 0 1-.8-.8V5.6a.8.8 0 0 1 .8-.8z" fill="#fff"/><path d="M14 4.8V8h3.2" fill="none" stroke="#D21E26" stroke-width="1.1" stroke-linejoin="round"/><path d="M9.2 11.2h5.6M9.2 13.6h5.6M9.2 16h3.4" stroke="#D21E26" stroke-width="1.3" stroke-linecap="round"/></svg>';
+  const iconeRelatorios = u => {
+    const n = relDoAno(u).filter(Boolean).length;
+    return `<div class="rel-icone-linha"><button type="button" class="rel-icone" data-uni="${u.i}" aria-haspopup="dialog">${ICO_REL}<span><b>Pontos da unidade ${esc(u.nome)}</b><small>Relatórios de ${anoAtual()}: ${n} de 4 entregues · +${n * PONTOS_RELATORIO} pontos</small></span><span class="rel-seta" aria-hidden="true">›</span></button></div>`;
   };
   // ranking das unidades, da maior pontuação para a menor (empate mantém a ordem da lista)
   const listaUnidades = $('#unidades');
@@ -532,21 +651,21 @@
   let editandoPortal = false;
   const desenharTop10 = lista => {
     // ranking dos membros: só os 10 primeiros de todas as unidades
-    const todos = lista.flatMap(u => u.membros.map(m => ({ ...m, unidade: u.nome }))).sort(porPontos).slice(0, 10);
+    const todos = lista.flatMap(u => u.membros.map(m => ({ ...m, pontos: ptsMembro(m), unidade: u.nome }))).sort(porPontos).slice(0, 10);
     $('#top10').innerHTML = Array.from({ length: 10 }, (_, k) => {
       const m = todos[k];
-      const medalha = ['ouro', 'prata', 'bronze'][k];
-      const cls = [medalha ? 'podio ' + medalha : '', m ? '' : 'vago'].join(' ').trim();
-      const selo = medalha ? `<span class="selo">${k + 1}º lugar · premiado</span>` : '';
+      const cls = m ? '' : 'vago', selo = '';
       return m
         ? `<li class="${cls}"><span class="pos">${k + 1}</span><span class="nome">${selo}${esc(m.nome)}<span class="uni">${esc(m.unidade)}</span></span><span class="pts">${pts(m.pontos)}</span></li>`
         : `<li class="${cls}"><span class="pos">${k + 1}</span><span class="nome">${selo}Em breve</span><span class="pts">–</span></li>`;
     }).join('');
   };
+  const memDados = {}, uniDados = {};
   const desenharPortal = lista => {
     portalAtual = lista;
-    if (editandoPortal) { desenharEdicao(); return; }
     const ordem = lista.map((u, i) => ({ ...u, i, pontosBase: u.pontos, pontos: total(u) })).sort((a, b) => porPontos(a, b) || a.i - b.i);
+    Object.keys(memDados).forEach(k => delete memDados[k]);
+    ordem.forEach(u => { uniDados[u.i] = u; });
     listaUnidades.innerHTML = ordem.map((u, k) => `
     <li>
       <button type="button" class="unidade-btn" aria-expanded="false" aria-controls="membros-${u.i}">
@@ -557,16 +676,30 @@
         <span class="unidade-seta" aria-hidden="true">›</span>
       </button>
       <div class="membros" id="membros-${u.i}" hidden>
-        ${blocoRelatorios(u)}
-        <p class="membros-tit">Ranking da unidade ${esc(u.nome)}</p>
+        <div class="uni-cab"><span class="uni-cab-ico" aria-hidden="true">${u.icone ? `<img src="${esc(u.icone)}" alt="" width="58" height="58" loading="lazy">` : u.simbolo}</span><div class="uni-cab-txt"><p class="uni-cab-nome">${esc(u.nome)}</p><p class="uni-cab-sub">${u.membros.length} ${u.membros.length === 1 ? 'desbravador' : 'desbravadores'}</p></div><p class="uni-cab-pts"><b>${pts(u.pontos)}</b><span>pontos</span></p></div>
         ${u.membros.length
-          ? `<ol>${[...u.membros].sort(porPontos).map((m, j) => `<li><span class="mpos">${j + 1}º</span><span class="mnome">${esc(m.nome)}</span><b>${pts(m.pontos)} pts</b></li>`).join('')}</ol>`
-          : '<p class="vazio">Em breve, os desbravadores da unidade ' + esc(u.nome) + ' e os pontos de cada um vão aparecer aqui.</p>'}
+          ? `<ol>${u.membros.map((m, idx) => ({ ...m, final: ptsMembro(m), idx })).sort((a, b) => b.final - a.final).map((m, j) => (memDados[`${u.i}-${j}`] = m, `<li class="mem${j < 3 && m.final > 0 ? ' top' + (j + 1) : ''}"><button type="button" class="mem-btn" aria-expanded="false" aria-controls="req-${u.i}-${j}"><span class="mpos">${j + 1}º</span><span class="mini" aria-hidden="true">${esc(m.nome.charAt(0))}</span><span class="mnome">${esc(m.nome)}<small>Ver calendário</small></span><b class="mpts">${pts(m.final)}<small>pts</small></b><span class="mem-seta" aria-hidden="true">›</span></button><div class="mem-req" id="req-${u.i}-${j}" data-ref="${u.i}-${m.idx}" data-nome="${esc(m.nome)}" data-uni="${esc(u.nome)}" data-pos="${j + 1}" data-pts="${m.final}" hidden>${blocoRequisitos(m)}</div></li>`)).join('')}</ol>`
+          : (editandoPortal ? '<p class="vazio">Adicione os desbravadores da unidade logo abaixo.</p>' : '<p class="vazio">Em breve, os desbravadores da unidade ' + esc(u.nome) + ' e os pontos de cada um vão aparecer aqui.</p>')}
+        ${editandoPortal ? `<form class="lid-add" data-uni="${u.i}"><label>Novo desbravador<input type="text" maxlength="30" placeholder="Primeiro nome" required></label><button type="submit">+ Adicionar</button></form>` : ''}
+        ${iconeRelatorios(u)}
       </div>
     </li>`).join('');
     desenharTop10(lista);
   };
   // ===== modo de edição do portal (aberto pelo painel Maranata) =====
+  // marcar uma reunião: a liderança escolhe o dia e marca o que cada desbravador fez
+  let diaMarcar = '';
+  const CURTO = { presenca: 'Presença', comCaderno: 'Caderno', comLenco: 'Lenço', atividades: 'Atividade', especialidades: 'Especialidade', faltas: 'Falta sem justificativa', semLenco: 'Sem lenço', semCamisa: 'Sem camisa', semCaderno: 'Sem caderno' , comCamisa: 'Camisa' };
+  const NO_DIA = [...GANHOS, ...DESCONTOS].filter(d => d.campo !== 'notaPts');
+  const blocoMarcar = (u, i) => {
+    if (!diaMarcar) diaMarcar = hojeChave();
+    const [a, me, d] = diaMarcar.split('-').map(Number);
+    return `<fieldset class="ed-dia"><legend>Marcar reunião</legend>
+      <label class="ed-dia-data">Dia da reunião <input type="date" data-diamarcar value="${diaMarcar}"></label>
+      <p class="ed-dia-ajuda">Marque o que cada um fez em ${d} de ${MESES[me - 1].toLowerCase()} de ${a}. Salva sozinho no calendário do membro.</p>
+      ${u.membros.length ? `<ul class="ed-dia-lista">${u.membros.map((m, j) => { const v = (m.dias || {})[diaMarcar] || [], p = ptsDia(v); return `<li class="ed-dia-card"><div class="ed-dia-topo"><span class="mini" aria-hidden="true">${esc((m.nome || '?').charAt(0))}</span><p class="ed-dia-nome">${esc(m.nome || 'Sem nome')}</p><b class="ed-dia-pts ${p >= 0 ? 'g' : 'p'}">${v.length ? `${p >= 0 ? '+' : '−'}${Math.abs(p)} pts` : '0 pts'}</b></div><div class="ed-chips">${NO_DIA.map(c => `<label class="ed-chip ${ehGanho(c.campo) ? 'g' : 'p'}"><input type="checkbox" data-u="${i}" data-m="${j}" data-dia="${c.campo}" ${v.includes(c.campo) ? 'checked' : ''}>${ICONES[c.campo]}<span>${CURTO_LEG[c.campo]}</span></label>`).join('')}</div></li>`; }).join('')}</ul>` : '<p class="ed-dia-ajuda">Adicione os desbravadores da unidade abaixo para marcar a reunião.</p>'}
+    </fieldset>`;
+  };
   const desenharEdicao = () => {
     listaUnidades.innerHTML = portalAtual.map((u, i) => `
     <li class="ed-uni">
@@ -577,11 +710,13 @@
       </div>
       <div class="membros">
         <fieldset class="ed-rel"><legend>Relatórios de ${anoAtual()} (cada um vale ${PONTOS_RELATORIO} pontos)</legend>${BIMESTRES.map((b, k) => `<label><input type="checkbox" data-u="${i}" data-rel="${k}" ${relDoAno(u)[k] ? 'checked' : ''}> ${b.nome} <small>(${b.meses})</small></label>`).join('')}</fieldset>
+        ${blocoMarcar(u, i)}
         <p class="membros-tit">Desbravadores da unidade ${esc(u.nome)}</p>
         <ol class="ed-lista">${u.membros.map((m, j) => `
           <li><input class="ed-nome" data-u="${i}" data-m="${j}" data-campo="nome" value="${esc(m.nome)}" placeholder="Primeiro nome" maxlength="30" aria-label="Nome">
           <input class="ed-mpts" type="number" min="0" max="999999" inputmode="numeric" data-u="${i}" data-m="${j}" data-campo="pontos" value="${Number(m.pontos) || 0}" aria-label="Pontos de ${esc(m.nome || 'desbravador')}">
-          <button type="button" class="ed-tirar" data-tirar="${i}-${j}" aria-label="Tirar ${esc(m.nome || 'desbravador')}">Tirar</button></li>`).join('')}
+          <button type="button" class="ed-tirar" data-tirar="${i}-${j}" aria-label="Tirar ${esc(m.nome || 'desbravador')}">Tirar</button>
+          <div class="ed-req"><div class="ed-foto"><span class="ed-foto-ver">${fotoOk(m.foto) ? `<img src="${fotoOk(m.foto)}" alt="" width="64" height="64">` : esc((m.nome || '?').charAt(0))}</span><label class="ed-foto-btn">${fotoOk(m.foto) ? 'Trocar foto' : 'Adicionar foto'}<input type="file" accept="image/*" data-u="${i}" data-m="${j}" data-foto></label>${fotoOk(m.foto) ? `<button type="button" class="ed-foto-tirar" data-semfoto="${i}-${j}">Tirar foto</button>` : ''}<small>Só a liderança vê a foto. O site converte para WebP sozinho.</small></div><p class="ed-req-sub">Ganha pontos</p>${GANHOS.map(d => `<label>${d.nome} (+${VALORES[d.campo]} ${d.un})<input type="number" min="0" max="999" inputmode="numeric" data-u="${i}" data-m="${j}" data-campo="${d.campo}" value="${num(m[d.campo])}"></label>`).join('')}<p class="ed-req-sub perde">Perde pontos</p>${DESCONTOS.map(d => `<label>${d.nome} (−${VALORES[d.campo]} ${d.un})<input type="number" min="0" max="999" inputmode="numeric" data-u="${i}" data-m="${j}" data-campo="${d.campo}" value="${num(m[d.campo])}"></label>`).join('')}<label class="ed-nota">Média da nota escolar <small>(só a liderança vê)</small><input type="number" min="0" max="10" step="0.1" inputmode="decimal" data-u="${i}" data-m="${j}" data-campo="nota" value="${m.nota != null ? esc(m.nota) : ''}" placeholder="0 a 10"></label></div></li>`).join('')}
         </ol>
         <button type="button" class="ed-add" data-add="${i}">+ Adicionar desbravador</button>
       </div>
@@ -591,6 +726,21 @@
   const primeiroNome = t => String(t).trim().split(/\s+/)[0].slice(0, 30);
   listaUnidades.addEventListener('input', e => {
     const el = e.target;
+    if (editandoPortal && el.dataset.dia) {
+      const m = portalAtual[+el.dataset.u].membros[+el.dataset.m];
+      m.dias = { ...(m.dias || {}) };
+      const v = new Set(m.dias[diaMarcar] || []);
+      if (el.checked) v.add(el.dataset.dia); else v.delete(el.dataset.dia);
+      if (v.size) m.dias[diaMarcar] = [...v]; else delete m.dias[diaMarcar];
+      const li = el.closest('li'), p = ptsDia(m.dias[diaMarcar] || []), b = li.querySelector('.ed-dia-pts');
+      b.className = 'ed-dia-pts ' + (p >= 0 ? 'g' : 'p'); b.textContent = v.size ? `${p >= 0 ? '+' : '−'}${Math.abs(p)} pts` : '0 pts';
+      desenharTop10(portalAtual);
+      return;
+    }
+    if (editandoPortal && el.dataset.diamarcar != null) {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(el.value)) { diaMarcar = el.value; const y = scrollY; desenharEdicao(); scrollTo(0, y); }
+      return;
+    }
     if (editandoPortal && el.dataset.rel != null) {
       const u = portalAtual[+el.dataset.u]; const a = anoAtual();
       u.relatorios = limparRel(u.relatorios); if (!u.relatorios[a]) u.relatorios[a] = [false, false, false, false];
@@ -601,11 +751,35 @@
     const u = portalAtual[+el.dataset.u];
     const alvo = el.dataset.m != null ? u.membros[+el.dataset.m] : u;
     if (el.dataset.campo === 'pontos') alvo.pontos = Math.max(0, parseInt(el.value, 10) || 0);
+    else if (el.dataset.campo === 'nota') alvo.nota = el.value === '' ? null : Math.max(0, Math.min(10, parseFloat(String(el.value).replace(',', '.')) || 0));
+    else if (CAMPOS.some(d => d.campo === el.dataset.campo)) alvo[el.dataset.campo] = num(el.value);
     else alvo.nome = el.value;
     desenharTop10(portalAtual);
   });
-  listaUnidades.addEventListener('change', e => {
+  // foto do membro: o navegador corta em quadrado, diminui para 400 px e salva em WebP (sem perder qualidade visível)
+  const paraWebp = async arquivo => {
+    const img = await createImageBitmap(arquivo, { imageOrientation: 'from-image' }).catch(() => null);
+    if (!img) throw new Error('imagem');
+    const lado = Math.min(img.width, img.height), alvo = Math.min(400, lado);
+    const cv = document.createElement('canvas'); cv.width = cv.height = alvo;
+    const cx = cv.getContext('2d'); cx.imageSmoothingQuality = 'high';
+    cx.drawImage(img, (img.width - lado) / 2, (img.height - lado) / 2, lado, lado, 0, 0, alvo, alvo);
+    for (const q of [0.9, 0.82, 0.74]) {
+      const url = cv.toDataURL('image/webp', q);
+      if (url.startsWith('data:image/webp') && url.length < 160000) return url;
+    }
+    // navegador que não grava WebP (alguns iPhones): usa JPG de boa qualidade
+    for (const q of [0.9, 0.82]) { const url = cv.toDataURL('image/jpeg', q); if (url.length < 160000) return url; }
+    throw new Error('webp');
+  };
+  listaUnidades.addEventListener('change', async e => {
     const el = e.target;
+    if (editandoPortal && el.dataset.foto != null && el.files && el.files[0]) {
+      const m = portalAtual[+el.dataset.u].membros[+el.dataset.m];
+      try { m.foto = await paraWebp(el.files[0]); } catch (_) { alert('Não deu para usar essa foto. Tente outra imagem.'); }
+      const y = scrollY; desenharEdicao(); scrollTo(0, y);
+      return;
+    }
     if (editandoPortal && el.dataset.rel != null) {
       const u = portalAtual[+el.dataset.u]; const ano = anoAtual();
       u.relatorios = limparRel(u.relatorios); if (!u.relatorios[ano]) u.relatorios[ano] = [false, false, false, false];
@@ -641,7 +815,7 @@
     if (editandoPortal && !forcar) return;
     const lista = UNIDADES.map(u => {
       const d = dados.find(x => x && x.nome === u.nome) || {};
-      const membros = Array.isArray(d.membros) ? d.membros.filter(m => m && m.nome).map(m => ({ nome: String(m.nome).split(/\s+/)[0].slice(0, 30), pontos: Number(m.pontos) || 0 })) : u.membros.map(m => ({ ...m }));
+      const membros = Array.isArray(d.membros) ? d.membros.filter(m => m && m.nome).map(limparMembro) : u.membros.map(m => ({ ...m }));
       return { ...u, pontos: d.pontos != null ? Number(d.pontos) || 0 : u.pontos, membros, relatorios: limparRel(d.relatorios) };
     });
     desenharPortal(lista);
@@ -650,25 +824,282 @@
     ligar() {
       editandoPortal = true;
       portalAtual = portalAtual.map(u => ({ ...u, relatorios: limparRel(u.relatorios), membros: u.membros.map(m => ({ ...m })) }));
-      desenharEdicao();
+      document.documentElement.classList.add('modo-lider');
+      desenharPortal(portalAtual);
     },
     ler() {
       return portalAtual.map(u => ({
         nome: u.nome,
         pontos: Math.max(0, parseInt(u.pontos, 10) || 0),
         relatorios: limparRel(u.relatorios),
-        membros: u.membros.map(m => ({ nome: primeiroNome(m.nome || ''), pontos: Math.max(0, parseInt(m.pontos, 10) || 0) })).filter(m => m.nome).slice(0, 80)
+        membros: u.membros.map(m => limparMembro({ ...m, nome: primeiroNome(m.nome || '') })).filter(m => m.nome).slice(0, 80)
       }));
+    },
+    // a nota escolar é de menores: fica num documento separado, que só a liderança lê (nunca no documento aberto do portal)
+    // fotos dos membros: vão para um lugar separado, que só a liderança lê (nunca para o Portal aberto)
+    lerFotos() {
+      return portalAtual.flatMap(u => u.membros.filter(m => primeiroNome(m.nome || '') && fotoOk(m.foto)).map(m => ({ unidade: u.nome, nome: primeiroNome(m.nome), foto: m.foto })));
+    },
+    // boletins: vão para um lugar separado, que só a liderança lê (nunca para o Portal aberto)
+    lerBoletins() {
+      return portalAtual.flatMap(u => u.membros.filter(m => m.boletins).flatMap(m => Object.entries(m.boletins).map(([dia, arquivo]) => ({ unidade: u.nome, nome: primeiroNome(m.nome || ''), dia, arquivo }))));
+    },
+    lerNotas() {
+      return portalAtual.flatMap(u => u.membros.filter(m => primeiroNome(m.nome || '') && m.nota != null).map(m => ({ unidade: u.nome, nome: primeiroNome(m.nome), nota: m.nota })));
     }
   };
-  listaUnidades.addEventListener('click', e => {
-    if (editandoPortal) return;
+  // tela cheia do membro e dos pontos da unidade (no modo liderança, com os controles de marcar)
+  const telaMem = document.createElement('div');
+  telaMem.className = 'mem-tela'; telaMem.hidden = true;
+  telaMem.setAttribute('role', 'dialog'); telaMem.setAttribute('aria-modal', 'true'); telaMem.setAttribute('aria-labelledby', 'mem-tela-nome');
+  document.body.appendChild(telaMem);
+  let voltaPara = null, memAtual = null, telaAtual = null, sujo = false;
+  const unidadesAbertas = () => [...listaUnidades.querySelectorAll('.unidade-btn[aria-expanded="true"]')].map(b => b.getAttribute('aria-controls'));
+  const redesenhar = () => {
+    const y = uniAberta != null ? telaUni.scrollTop : 0;
+    desenharPortal(portalAtual);
+    if (uniAberta != null) { encaixarUnidade(); telaUni.scrollTop = y; }
+  };
+  const fecharMembro = () => {
+    telaMem.hidden = true; telaMem.innerHTML = ''; if (uniAberta == null) document.documentElement.classList.remove('mem-aberto');
+    telaAtual = null; memAtual = null;
+    if (sujo) { sujo = false; redesenhar(); voltaPara = null; }
+    if (voltaPara && document.contains(voltaPara)) voltaPara.focus();
+  };
+  const mostrarTela = () => { telaMem.hidden = false; document.documentElement.classList.add('mem-aberto'); };
+  const secao = (titulo, cor, sub, corpo, extra = '') => `<section class="mem-sec${extra}"><h4 class="mem-sec-tit">${titulo} <span class="${cor}">${sub}</span></h4>${corpo}</section>`;
+  const posNaUnidade = (u, m) => [...u.membros].sort((a, b) => ptsMembro(b) - ptsMembro(a)).indexOf(m) + 1;
+  // boletim da Nota escolar: só a liderança vê; foto vira WebP sem cortar, PDF vai como está (até 2 MB)
+  const boletimParaWebp = async arquivo => {
+    const img = await createImageBitmap(arquivo, { imageOrientation: 'from-image' });
+    const esc2 = Math.min(1, 1600 / Math.max(img.width, img.height)), w = Math.round(img.width * esc2), h = Math.round(img.height * esc2);
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const cx = cv.getContext('2d'); cx.imageSmoothingQuality = 'high'; cx.drawImage(img, 0, 0, w, h);
+    let url = cv.toDataURL('image/webp', 0.9);
+    if (!url.startsWith('data:image/webp')) url = cv.toDataURL('image/jpeg', 0.9);
+    return url;
+  };
+  const pdfParaUrl = arquivo => new Promise((ok, erro) => { if (arquivo.size > 2 * 1024 * 1024) { erro(new Error('grande')); return; } const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = erro; r.readAsDataURL(arquivo); });
+  const boletimBox = (m, v) => {
+    const b = (m.boletins || {})[diaMarcar];
+    if (b) return `<div class="lid-boletim ok"><p class="lid-boletim-tit">✓ Boletim anexado neste dia</p>${b.startsWith('data:application/pdf') ? '<p class="lid-boletim-pdf">PDF do boletim</p>' : `<img src="${b}" alt="Boletim anexado" class="lid-boletim-img">`}<label class="ed-foto-btn">Trocar boletim<input type="file" accept="image/*,application/pdf" data-lboletim></label><small>Só a liderança vê o boletim.</small></div>`;
+    if (!telaAtual.pedeBoletim) return '';
+    return `<div class="lid-boletim"><p class="lid-boletim-tit">Anexe o boletim para liberar a Nota escolar (+${VALORES.notaPts})</p><label class="ed-foto-btn">Anexar boletim (foto ou PDF)<input type="file" accept="image/*,application/pdf" data-lboletim></label><small>Só a liderança vê o boletim. A foto é salva em WebP sem perder qualidade.</small></div>`;
+  };
+  // setas para ir ao desbravador anterior / próximo da mesma unidade (ordem do ranking quando abriu)
+  const navMembro = () => {
+    const o = telaAtual.ordem || [], k = o.indexOf(telaAtual.idx);
+    if (o.length < 2 || k < 0) return '';
+    const u = portalAtual[telaAtual.ui], nm = i => esc(primeiroNome((u.membros[o[i]] || {}).nome || ''));
+    return `<div class="mem-nav"><button type="button" class="mem-nav-b" data-navm="-1" ${k === 0 ? 'disabled' : ''} aria-label="Desbravador anterior${k > 0 ? ': ' + nm(k - 1) : ''}">‹</button><span class="mem-nav-n">${k + 1} de ${o.length}</span><button type="button" class="mem-nav-b prox" data-navm="1" ${k === o.length - 1 ? 'disabled' : ''} aria-label="Próximo desbravador${k < o.length - 1 ? ': ' + nm(k + 1) : ''}">Próximo ›</button></div>`;
+  };
+  const desenharMembro = () => {
+    const u = portalAtual[telaAtual.ui], m = u && u.membros[telaAtual.idx];
+    if (!m) { fecharMembro(); return; }
+    memAtual = m;
+    const nome = m.nome || 'Sem nome', total = ptsMembro(m), g = soma(m, GANHOS), pd = nDesc(m), nd = Object.keys(m.dias || {}).length;
+    const lider = editandoPortal, foto = lider ? fotoOk(m.foto) : '';
+    if (!diaMarcar) diaMarcar = hojeChave();
+    const v = (m.dias || {})[diaMarcar] || [], pdia = ptsDia(v), [da, dm, dd] = diaMarcar.split('-').map(Number);
+    const marcar = lider ? secao('Marcar', 'verde', 'reunião', `<div class="mem-cartao lid-marcar">
+        <label class="lid-data">Dia da reunião <input type="date" data-ldata value="${diaMarcar}"></label>
+        <p class="lid-ajuda">Toque no que ${esc(nome)} fez em ${dd} de ${MESES[dm - 1].toLowerCase()} de ${da}. Verde dá ponto, vermelho tira. Para outro dia, troque a data ou toque no dia do calendário.</p>
+        <p class="lid-dia-pts">Pontos deste dia: <b class="${pdia >= 0 ? 'g' : 'p'}">${v.length ? `${pdia >= 0 ? '+' : '−'}${Math.abs(pdia)}` : '0'}</b></p>
+        <p class="lid-aviso" role="status" aria-live="polite">${telaAtual.aviso || ''}</p>
+        ${boletimBox(m, v)}
+        <div class="lid-colunas">${[[GANHOS, 'g', 'Dá ponto'], [DESCONTOS, 'p', 'Tira ponto']].map(([lista, cl, tit]) => `<div class="lid-col ${cl}"><p class="lid-grupo-tit ${cl}">${tit}</p><div class="lid-chips">${lista.map(c => { const trava = OPOSTO[c.campo] && v.includes(OPOSTO[c.campo]); return `<label class="lid-chip ${cl}${trava ? ' trava' : ''}"${trava ? ` title="Já marcou ${CURTO_LEG[OPOSTO[c.campo]]} neste dia"` : ''}><input type="checkbox" data-ldia="${c.campo}" ${v.includes(c.campo) ? 'checked' : ''} ${trava ? 'disabled' : ''}>${ICONES[c.campo]}<span>${CURTO_LEG[c.campo]}</span>${trava ? '<small class="lid-trava">Já tem ' + CURTO_LEG[OPOSTO[c.campo]] + '</small>' : ''}</label>`; }).join('')}</div></div>`).join('')}</div>
+      </div>`, ' lid') : '';
+    const dados = '';
+    const cal = telaAtual.cal || [new Date().getFullYear(), new Date().getMonth()];
+    const y = telaMem.scrollTop;
+    telaMem.innerHTML = `<div class="mem-tela-in"><div class="mem-barra"><button type="button" class="mem-voltar">‹ Voltar</button>${navMembro()}</div>${lider ? '<p class="lid-faixa">Modo liderança</p>' : ''}
+      <header class="perfil mem-cartao">
+        <div class="uni-cab perfil-linha">
+          <span class="uni-cab-ico perfil-ini" aria-hidden="true">${foto ? `<img src="${foto}" alt="" width="58" height="58">` : esc(nome.charAt(0))}</span>
+          <div class="uni-cab-txt"><p class="uni-cab-tag">Unidade ${esc(u.nome)}</p><h3 class="uni-cab-nome" id="mem-tela-nome">${esc(nome)}</h3></div>
+          <p class="perfil-lugar"><b>${posNaUnidade(u, m)}º lugar</b><span>no ranking</span></p>
+          <p class="uni-cab-pts mem-placar"><b>${pts(total)}</b><span>pontos</span></p>
+        </div>
+        <div class="perfil-resumo"><p class="g"><b>+${g}</b><span>pontos</span></p><p class="p"><b>−${pd}</b><span>perdeu</span></p></div>
+      </header>
+      ${marcar}
+      ${secao('Calendário do', 'amarelo', 'membro', calMembro(m, cal[0], cal[1]))}
+      ${dados}
+      ${lider ? '' : '<p class="mem-nota">A nota escolar fica só com a liderança. Aqui aparecem só os pontos que ela deu.</p>'}</div>`;
+    if (lider) telaMem.querySelectorAll(`.cal-membro [data-dia="${diaMarcar}"]`).forEach(x => x.classList.add('sel'));
+    telaMem.scrollTop = y;
+  };
+  const abrirMembro = (fonte, botao) => {
+    voltaPara = botao;
+    const [ui, idx] = fonte.dataset.ref.split('-').map(Number);
+    const ordem = [...document.querySelectorAll(`#membros-${ui} .mem-btn`)].map(b => { const f = document.getElementById(b.getAttribute('aria-controls')); return f ? +f.dataset.ref.split('-')[1] : null; }).filter(x => x != null);
+    telaAtual = { tipo: 'membro', ui, idx, cal: null, ordem: ordem.includes(idx) ? ordem : [idx] };
+    telaMem.scrollTop = 0; desenharMembro(); mostrarTela(); telaMem.scrollTop = 0;
+    telaMem.querySelector('.mem-voltar').focus();
+  };
+  const desenharUnidadePts = () => {
+    const u = portalAtual[telaAtual.ui]; if (!u) { fecharMembro(); return; }
+    const lider = editandoPortal, rel = relDoAno(u), agora = bimAtual(), n = rel.filter(Boolean).length, y = telaMem.scrollTop;
+    telaMem.innerHTML = `<div class="mem-tela-in"><button type="button" class="mem-voltar">‹ Voltar</button>${lider ? '<p class="lid-faixa">Modo liderança</p>' : ''}
+      <header class="mem-cab mem-cartao uni-tela-cab">
+        <div class="mem-foto">${u.icone ? `<img src="${esc(u.icone)}" alt="" width="128" height="128">` : `<span aria-hidden="true">${u.simbolo || esc(u.nome.charAt(0))}</span>`}</div>
+        <div class="mem-id"><p class="mem-tag-uni">Pontos da unidade</p><h3 id="mem-tela-nome">${esc(u.nome)}</h3><p class="mem-pos">${u.membros.length} ${u.membros.length === 1 ? 'desbravador' : 'desbravadores'}</p></div>
+        <div class="mem-placar"><b>${pts(total(u))}</b><span>pontos</span></div>
+        <div class="mem-resumo"><p class="g"><b>${pts(ptsMembros(u))}</b><span>pontos dos membros</span></p><p class="r"><b>+${pts(ptsRel(u))}</b><span>relatórios (${n} de 4)</span></p><p><b>${pts(total(u))}</b><span>total da unidade</span></p></div>
+      </header>
+      <section class="mem-sec"><h4 class="mem-sec-tit">Relatórios de <span class="amarelo">${anoAtual()}</span></h4>
+        <div class="mem-cartao uni-rel">
+          <p class="uni-rel-dica">A unidade entrega 1 relatório por bimestre. Cada relatório entregue vale ${PONTOS_RELATORIO} pontos.${lider ? ' Toque no bimestre para marcar a entrega.' : ''}</p>
+          ${agora < 0 ? '<p class="uni-rel-ferias">Agora é férias. O próximo relatório é do 1º bimestre.</p>' : ''}
+          <ol class="uni-rel-lista">${BIMESTRES.map((b, k) => {
+            const corpo = `${ICO_REL}<div><p class="uni-rel-nome">${b.nome}${k === agora ? '<em>agora</em>' : ''}</p><p class="uni-rel-meses">${b.meses}</p></div><p class="uni-rel-st">${rel[k] ? `Entregue<b>+${PONTOS_RELATORIO}</b>` : 'Pendente'}</p>`;
+            return `<li class="${rel[k] ? 'ok' : 'pend'}${k === agora ? ' agora' : ''}">${lider ? `<label class="uni-rel-marcar"><input type="checkbox" data-lrel="${k}" ${rel[k] ? 'checked' : ''}>${corpo}</label>` : corpo}</li>`;
+          }).join('')}</ol>
+        </div>
+      </section>
+      </div>`;
+    telaMem.scrollTop = y;
+  };
+  const abrirPontosUnidade = (u, botao) => {
+    if (!u) return;
+    voltaPara = botao; memAtual = null;
+    telaAtual = { tipo: 'unidade', ui: u.i };
+    telaMem.scrollTop = 0; desenharUnidadePts(); mostrarTela(); telaMem.scrollTop = 0;
+    telaMem.querySelector('.mem-voltar').focus();
+  };
+  const redesenharTela = () => { sujo = true; if (telaAtual && telaAtual.tipo === 'membro') desenharMembro(); else if (telaAtual) desenharUnidadePts(); desenharTop10(portalAtual); };
+  telaMem.addEventListener('click', e => {
+    if (e.target.closest('.mem-voltar')) { fecharMembro(); return; }
+    const nv = e.target.closest('[data-navm]');
+    if (nv && telaAtual && telaAtual.tipo === 'membro') {
+      const o = telaAtual.ordem, k = o.indexOf(telaAtual.idx) + +nv.dataset.navm;
+      if (k >= 0 && k < o.length) { telaAtual.idx = o[k]; telaAtual.cal = null; telaAtual.aviso = ''; telaAtual.pedeBoletim = false; desenharMembro(); telaMem.scrollTop = 0; const f = telaMem.querySelector(`[data-navm="${nv.dataset.navm}"]`); if (f && !f.disabled) f.focus(); }
+      return;
+    }
+    if (e.target.closest('.cal-hoje')) { const h = new Date(); telaAtual.cal = [h.getFullYear(), h.getMonth()]; telaMem.querySelector('.cal-membro').outerHTML = calMembro(memAtual, h.getFullYear(), h.getMonth()); telaMem.querySelector('.cal-seta').focus(); return; }
+    const seta = e.target.closest('.cal-seta');
+    if (seta) { const c = telaMem.querySelector('.cal-membro'); const dt = new Date(+c.dataset.ano, +c.dataset.mes + Number(seta.dataset.ir), 1); telaAtual.cal = [dt.getFullYear(), dt.getMonth()]; c.outerHTML = calMembro(memAtual, dt.getFullYear(), dt.getMonth()); telaMem.querySelector(`.cal-seta[data-ir="${seta.dataset.ir}"]`).focus(); return; }
+    if (editandoPortal && telaAtual && telaAtual.tipo === 'membro') {
+      if (e.target.closest('[data-lsemfoto]')) { delete memAtual.foto; redesenharTela(); return; }
+      if (e.target.closest('[data-ltirar]')) {
+        if (!confirm(`Tirar ${memAtual.nome || 'este desbravador'} da unidade?`)) return;
+        portalAtual[telaAtual.ui].membros.splice(telaAtual.idx, 1); sujo = true; fecharMembro(); return;
+      }
+      const qd = e.target.closest('.cal-membro [data-dia]');
+      if (qd) { diaMarcar = qd.dataset.dia; telaAtual.aviso = ''; desenharMembro(); const mc = telaMem.querySelector('.lid-marcar'); if (mc) mc.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
+    }
+    const dia = e.target.closest('.cal-membro .ag-dia');
+    if (dia) { telaMem.querySelectorAll('.cal-membro .ag-dia.sel').forEach(x => x.classList.remove('sel')); dia.classList.add('sel'); const det = telaMem.querySelector('.cal-membro .cal-det'); det.innerHTML = detDia(memAtual, dia.dataset.dia); det.hidden = false; }
+  });
+  telaMem.addEventListener('change', async e => {
+    if (!editandoPortal || !telaAtual) return;
+    const el = e.target;
+    if (telaAtual.tipo === 'unidade') {
+      const u = portalAtual[telaAtual.ui];
+      if (el.dataset.lrel != null) { const a = anoAtual(); u.relatorios = limparRel(u.relatorios); if (!u.relatorios[a]) u.relatorios[a] = [false, false, false, false]; u.relatorios[a][+el.dataset.lrel] = el.checked; redesenharTela(); }
+      else if (el.dataset.lupts != null) { u.pontos = Math.max(0, parseInt(el.value, 10) || 0); redesenharTela(); }
+      return;
+    }
+    const m = memAtual;
+    if (el.dataset.ldia === 'notaPts' && el.checked && !(m.boletins || {})[diaMarcar]) {
+      el.checked = false; telaAtual.pedeBoletim = true; telaAtual.aviso = 'Para dar os pontos da Nota escolar, anexe o boletim logo abaixo.';
+      desenharMembro(); const bx = telaMem.querySelector('.lid-boletim'); if (bx) { bx.scrollIntoView({ block: 'center', behavior: 'smooth' }); const fi = bx.querySelector('input'); if (fi) fi.focus(); }
+      return;
+    }
+    if (el.dataset.lboletim != null && el.files && el.files[0]) {
+      const f = el.files[0];
+      try {
+        const url = f.type === 'application/pdf' ? await pdfParaUrl(f) : await boletimParaWebp(f);
+        m.boletins = { ...(m.boletins || {}), [diaMarcar]: url };
+        m.dias = { ...(m.dias || {}) }; const v2 = new Set(m.dias[diaMarcar] || []); v2.add('notaPts'); m.dias[diaMarcar] = [...v2];
+        telaAtual.pedeBoletim = false;
+        telaAtual.aviso = `✓ Boletim anexado: +${VALORES.notaPts} pontos de Nota escolar para ${esc(m.nome || '')}. Toque em Salvar tudo para guardar.`;
+        redesenharTela();
+      } catch (_) { alert('Não deu para usar esse arquivo. Envie uma foto ou um PDF do boletim de até 2 MB.'); }
+      return;
+    }
+    if (el.dataset.ldia) {
+      const op = OPOSTO[el.dataset.ldia];
+      if (el.checked && op && (m.dias?.[diaMarcar] || []).includes(op)) {
+        el.checked = false;
+        telaAtual.aviso = `Não dá para marcar ${CURTO_LEG[el.dataset.ldia]} e ${CURTO_LEG[op]} no mesmo dia. Desmarque ${CURTO_LEG[op]} primeiro.`;
+        redesenharTela(); return;
+      }
+      if (el.dataset.ldia === 'notaPts' && !el.checked && m.boletins) { m.boletins = { ...m.boletins }; delete m.boletins[diaMarcar]; }
+      m.dias = { ...(m.dias || {}) };
+      const v = new Set(m.dias[diaMarcar] || []);
+      if (el.checked) v.add(el.dataset.ldia); else v.delete(el.dataset.ldia);
+      if (v.size) m.dias[diaMarcar] = [...v]; else delete m.dias[diaMarcar];
+      const nm = CURTO_LEG[el.dataset.ldia], val = VALORES[el.dataset.ldia], gan = ehGanho(el.dataset.ldia);
+      telaAtual.aviso = el.checked ? `✓ ${nm} marcado: ${gan ? '+' : '−'}${val} ${val === 1 ? 'ponto' : 'pontos'} para ${esc(m.nome || '')}. Toque em Salvar tudo para guardar.` : `${nm} desmarcado. Toque em Salvar tudo para guardar.`;
+      redesenharTela();
+      // mostra na hora quanto valeu o toque: no botão e no placar
+      const delta = (el.checked ? 1 : -1) * (gan ? 1 : -1) * val, txt = `${delta >= 0 ? '+' : '−'}${Math.abs(delta)} ${val === 1 ? 'ponto' : 'pontos'}`;
+      const novo = telaMem.querySelector(`[data-ldia="${el.dataset.ldia}"]`);
+      if (novo) { const chip = novo.closest('.lid-chip'), pop = document.createElement('span'); pop.className = 'lid-pop' + (delta < 0 ? ' p' : ''); pop.textContent = txt; pop.setAttribute('aria-hidden', 'true'); chip.appendChild(pop); setTimeout(() => pop.remove(), 1500); novo.focus(); }
+      const plc = telaMem.querySelector('.mem-placar');
+      if (plc) { const dl = document.createElement('span'); dl.className = 'placar-delta ' + (delta >= 0 ? 'g' : 'p'); dl.textContent = txt; plc.appendChild(dl); plc.classList.add('pulsa'); }
+      return;
+    }
+    if (el.dataset.ldata != null) { if (/^\d{4}-\d{2}-\d{2}$/.test(el.value)) { diaMarcar = el.value; telaAtual.aviso = ''; const [a2, m2] = el.value.split('-').map(Number); telaAtual.cal = [a2, m2 - 1]; desenharMembro(); } return; }
+    if (el.dataset.lcampo === 'nome') { m.nome = primeiroNome(el.value); redesenharTela(); return; }
+    if (el.dataset.lcampo === 'nota') { const n = parseFloat(String(el.value).replace(',', '.')); if (el.value === '' || isNaN(n)) delete m.nota; else m.nota = Math.max(0, Math.min(10, Math.round(n * 10) / 10)); redesenharTela(); return; }
+    if (el.dataset.lcampo === 'notaPts') { m.notaPts = Math.max(0, Math.min(4, parseInt(el.value, 10) || 0)); redesenharTela(); return; }
+    if (el.dataset.lfoto != null && el.files && el.files[0]) { try { m.foto = await paraWebp(el.files[0]); } catch (_) { alert('Não deu para usar essa foto. Tente outra imagem.'); } redesenharTela(); }
+  });
+  document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!telaMem.hidden) fecharMembro(); else if (uniAberta != null) fecharUnidade(); });
+  // página da unidade em tela cheia: o cartão da unidade sai do ranking e ocupa a tela toda
+  const telaUni = document.createElement('div');
+  telaUni.className = 'mem-tela uni-pagina'; telaUni.hidden = true;
+  telaUni.setAttribute('role', 'dialog'); telaUni.setAttribute('aria-modal', 'true'); telaUni.setAttribute('aria-label', 'Unidade');
+  telaUni.innerHTML = '<div class="mem-tela-in"><button type="button" class="mem-voltar uni-voltar">‹ Voltar</button><div class="uni-slot"></div></div>';
+  document.body.appendChild(telaUni);
+  let uniAberta = null, uniVolta = null;
+  const encaixarUnidade = () => {
+    const slot = telaUni.querySelector('.uni-slot'); slot.innerHTML = '';
+    const m = listaUnidades.querySelector('#membros-' + uniAberta);
+    if (m) { m.hidden = false; slot.appendChild(m); }
+  };
+  const abrirUnidade = (i, botao) => {
+    uniAberta = i; uniVolta = botao;
+    encaixarUnidade();
+    telaUni.hidden = false; telaUni.scrollTop = 0;
+    document.documentElement.classList.add('mem-aberto');
+    telaUni.querySelector('.uni-voltar').focus();
+  };
+  const fecharUnidade = () => {
+    if (uniAberta == null) return;
+    const i = uniAberta; uniAberta = null;
+    telaUni.hidden = true; telaUni.querySelector('.uni-slot').innerHTML = '';
+    if (telaMem.hidden) document.documentElement.classList.remove('mem-aberto');
+    desenharPortal(portalAtual);
+    const b = listaUnidades.querySelector(`.unidade-btn[aria-controls="membros-${i}"]`); if (b) b.focus();
+  };
+  telaUni.addEventListener('click', e => { if (e.target.closest('.uni-voltar')) fecharUnidade(); });
+  const enviarUnidade = e => {
+    const f = e.target.closest('.lid-add'); if (!f || !editandoPortal) return;
+    e.preventDefault();
+    const inp = f.querySelector('input'), nome = primeiroNome(inp.value || '');
+    if (!nome) return;
+    portalAtual[+f.dataset.uni].membros.push({ nome, pontos: 0 });
+    redesenhar();
+    const novo = document.querySelector(`.lid-add[data-uni="${f.dataset.uni}"] input`); if (novo) novo.focus();
+  };
+  listaUnidades.addEventListener('submit', enviarUnidade);
+  telaUni.addEventListener('submit', enviarUnidade);
+  const cliqueUnidade = e => {
+    const sf = e.target.closest('[data-semfoto]');
+    if (editandoPortal && sf) { const [a, b] = sf.dataset.semfoto.split('-').map(Number); delete portalAtual[a].membros[b].foto; const y = scrollY; desenharEdicao(); scrollTo(0, y); return; }
+    const mb = e.target.closest('.mem-btn');
+    if (mb) { abrirMembro(document.getElementById(mb.getAttribute('aria-controls')), mb); return; }
+    const ri = e.target.closest('.rel-icone');
+    if (ri) { abrirPontosUnidade(uniDados[ri.dataset.uni], ri); return; }
     const b = e.target.closest('.unidade-btn');
     if (!b) return;
-    const aberto = b.getAttribute('aria-expanded') === 'true';
-    b.setAttribute('aria-expanded', String(!aberto));
-    document.getElementById(b.getAttribute('aria-controls')).hidden = aberto;
-  });
+    abrirUnidade(+b.getAttribute('aria-controls').replace('membros-', ''), b);
+  };
+  listaUnidades.addEventListener('click', cliqueUnidade);
+  telaUni.addEventListener('click', cliqueUnidade);
   // botões do Portal do Membro: Ranking, Agenda, Especialidades
   const ptBtns = [...document.querySelectorAll('.portal-menu [data-pt]')];
   ptBtns.forEach(b => b.addEventListener('click', () => {
@@ -765,6 +1196,8 @@
   const aviso = $('#aviso');
   const abrirPortal = () => {
     if (aviso.classList.contains('ativo')) return;
+    if (!telaMem.hidden) fecharMembro();
+    if (uniAberta != null) fecharUnidade();
     // Portal, mudança 1: toda vez que abre, começa no ranking das unidades (nome e pontos de cada unidade)
     if (!editandoPortal) {
       ptBtns.forEach(x => { const sel = x.dataset.pt === 'pt-ranking'; x.setAttribute('aria-pressed', String(sel)); document.getElementById(x.dataset.pt).hidden = !sel; });
