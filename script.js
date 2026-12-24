@@ -524,9 +524,14 @@
   const classeDe = m => { const a = anoDe(m); if (!a) return null; const idade = +anoAtual() - a; return CLASSES[idade] || (idade > 15 ? 'Agrupadas' : null); };
   const CAPA_PROVISORIA = {}; // capa das Agrupadas: o Victor vai mandar a foto
   // data digitada dd/mm/aaaa -> aaaa-mm-dd (só data real, não futura, de 1990 pra frente)
-  const lerData = t => { const m = String(t || '').match(/^(\d{1,2})\D+(\d{1,2})\D+(\d{4})$/) || String(t || '').replace(/\D/g, '').match(/^(\d{2})(\d{2})(\d{4})$/); if (!m) return null; const d = +m[1], mo = +m[2], y = +m[3], dt = new Date(y, mo - 1, d); if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d || y < 1990 || dt > new Date()) return null; return `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`; };
+  const lerData = t => { const m = String(t || '').match(/^(\d{1,2})\D+(\d{1,2})\D+(\d{4})$/) || String(t || '').replace(/\D/g, '').match(/^(\d{2})(\d{2})(\d{4})$/); if (!m) return null; const d = +m[1], mo = +m[2], y = +m[3], dt = new Date(y, mo - 1, d); if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d || y < 1990 || dt >= new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate())) return null; return `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`; };
   const mostrarData = iso => /^\d{4}-\d{2}-\d{2}$/.test(iso || '') ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : '';
-  const mascaraData = el => { const n = el.value.replace(/\D/g, '').slice(0, 8); el.value = n.length > 4 ? `${n.slice(0, 2)}/${n.slice(2, 4)}/${n.slice(4)}` : n.length > 2 ? `${n.slice(0, 2)}/${n.slice(2)}` : n; };
+  const erroData = t => { const n = String(t || '').replace(/\D/g, ''); if (n.length < 8 || lerData(t)) return ''; const d = +n.slice(0, 2), mo = +n.slice(2, 4), y = +n.slice(4, 8), dt = new Date(y, mo - 1, d); if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return 'Essa data não existe. Confira o dia, o mês e o ano.'; const h = new Date(); h.setHours(0, 0, 0, 0); if (dt.getTime() === h.getTime()) return 'Essa é a data de hoje. Coloque a data de nascimento.'; if (dt > h) return 'Essa data ainda não chegou. Coloque a data de nascimento.'; return 'Confira o ano: tem que ser de 1990 pra cá.'; };
+  const tremer = el => { el.classList.remove('tremer'); void el.offsetWidth; el.classList.add('tremer'); clearTimeout(el._tr); el._tr = setTimeout(() => el.classList.remove('tremer'), 700); };
+  const ehCampoData = el => !!el && el.tagName === 'INPUT' && (el.name === 'nasc' || (el.dataset && el.dataset.lnasc != null));
+  const avisoData = (el, msg) => { const f = el.closest('form'); const a = f && (f.querySelector('.lid-add-cls') || f.querySelector('.cor-data-msg')); if (a) { a.textContent = msg; a.classList && a.classList.toggle('erro', !!msg); } };
+  document.addEventListener('beforeinput', e => { if (!ehCampoData(e.target) || !e.data) return; if (/[^\d\/]/.test(e.data)) { e.preventDefault(); tremer(e.target); avisoData(e.target, 'Digite só números. As barras entram sozinhas.'); } }, true);
+  const mascaraData = el => { if (/[^\d\/]/.test(el.value)) { tremer(el); avisoData(el, 'Digite só números. As barras entram sozinhas.'); } const n = el.value.replace(/\D/g, '').slice(0, 8); el.value = n.length > 4 ? `${n.slice(0, 2)}/${n.slice(2, 4)}/${n.slice(4)}` : n.length > 2 ? `${n.slice(0, 2)}/${n.slice(2)}` : n; };
   const idadeDe = m => {
     const a = anoDe(m); if (!a) return null;
     if (m.nasc && /^\d{4}-\d{2}-\d{2}$/.test(m.nasc)) { const h = new Date(), [y, mo, d] = m.nasc.split('-').map(Number); let i = h.getFullYear() - y; if (h.getMonth() + 1 < mo || (h.getMonth() + 1 === mo && h.getDate() < d)) i--; return i; }
@@ -997,7 +1002,7 @@
   telaMem.addEventListener('submit', e => {
     const f = e.target.closest('[data-cordata]'); if (!f || !editandoPortal) return; e.preventDefault();
     const inp = f.querySelector('[data-lnasc]'), iso = lerData(inp.value);
-    if (!iso) { f.querySelector('.cor-data-msg').textContent = 'Essa data não existe. Confira o dia, o mês e o ano.'; inp.focus(); return; }
+    if (!iso) { f.querySelector('.cor-data-msg').textContent = erroData(inp.value) || 'Digite a data completa: dia, mês e ano.'; tremer(inp); inp.focus(); return; }
     const m = memAtual; m.nasc = iso; m.ano = +iso.slice(0, 4); telaAtual.corrigindo = false; desenharMembro(); avisarMudou();
   });
   // classe e idade logo embaixo do nome, no painel azul
@@ -1277,11 +1282,11 @@
     const cl = f.querySelector('.lid-add-cls');
     const iso = lerData(nasc);
     if (iso) { const t = { nasc: iso }, c = classeDe(t), i = idadeDe(t); cl.classList.remove('erro'); cl.textContent = c ? `Vai entrar na classe ${c} (${i} anos).` : `${i} anos: ainda não tem idade de classe (começa aos 10).`; }
-    else if (nasc.replace(/\D/g, '').length === 8) { cl.classList.add('erro'); cl.textContent = 'Essa data não existe. Confira o dia, o mês e o ano.'; }
+    else if (erroData(nasc)) { cl.classList.add('erro'); cl.textContent = erroData(nasc); const i = f.elements.nasc; if (i && document.activeElement === i) tremer(i); }
     else { cl.classList.remove('erro'); cl.textContent = ''; }
   };
   const digitarUnidade = e => { const f = e.target.closest && e.target.closest('.lid-add'); if (!f || !editandoPortal) return; if (e.type === 'input' && e.target.name === 'nasc') mascaraData(e.target); previaAdd(f); };
-  telaMem.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.lnasc != null) mascaraData(e.target); });
+  telaMem.addEventListener('input', e => { if (!(e.target.dataset && e.target.dataset.lnasc != null)) return; const v0 = e.target.value; mascaraData(e.target); const f = e.target.closest('[data-cordata]'); if (f && !/[^\d\/]/.test(v0)) { const m = erroData(e.target.value); f.querySelector('.cor-data-msg').textContent = m; if (m) tremer(e.target); } });
   listaUnidades.addEventListener('input', digitarUnidade);
   telaUni.addEventListener('input', digitarUnidade);
   telaUni.addEventListener('change', digitarUnidade);
@@ -1294,7 +1299,7 @@
       f.dataset.passo = '2'; f.querySelector('.lid-add-p2').hidden = false; f.querySelector('button[type="submit"]').textContent = 'Adicionar';
       f.elements.nasc.required = true; f.elements.nasc.focus(); previaAdd(f); return;
     }
-    const nasc = lerData(f.elements.nasc.value); if (!nasc) { previaAdd(f); f.elements.nasc.focus(); return; }
+    const nasc = lerData(f.elements.nasc.value); if (!nasc) { previaAdd(f); const cl = f.querySelector('.lid-add-cls'); if (!cl.textContent) { cl.classList.add('erro'); cl.textContent = 'Digite a data completa: dia, mês e ano.'; } tremer(f.elements.nasc); f.elements.nasc.focus(); return; }
     const ui = +f.elements.uni.value;
     portalAtual[ui].membros.push({ nome, pontos: 0, nasc, ano: +nasc.slice(0, 4) });
     redesenhar(); avisarMudou();
