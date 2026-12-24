@@ -72,6 +72,8 @@ async function iniciar() {
 }
 
 async function ligar(user, fs, db, soPortal) {
+  // aberto pelo Portal do Membro do Maranata: só o portal, sem barra, salvando sozinho
+  if (new URLSearchParams(location.search).get('editar') === 'portal') soPortal = true;
   // pega a versão salva mais nova antes de liberar a edição, para não apagar nada
   msg('Carregando os textos salvos...');
   try {
@@ -124,6 +126,31 @@ async function ligar(user, fs, db, soPortal) {
   }));
 
   if (window.centaurusPortalEdicao) window.centaurusPortalEdicao.ligar();
+
+  if (soPortal && window.centaurusPortalEdicao) {
+    const P = window.centaurusPortalEdicao;
+    barra.remove();
+    document.documentElement.classList.add('ed-sem-barra');
+    let t = null, salvando = false, denovo = false;
+    const salvar = async () => {
+      if (salvando) { denovo = true; return; }
+      salvando = true; P.status('salvando');
+      try {
+        await fs.setDoc(fs.doc(db, 'conteudo', 'portal'), { unidades: P.ler(), atualizadoEm: fs.serverTimestamp() });
+        try { localStorage.removeItem('centaurus-conteudo'); } catch (err) {}
+        P.status('ok');
+      } catch (err) {
+        P.status('erro', navigator.onLine === false ? 'Sem internet: não salvou. Mexa de novo quando voltar.' : 'Não salvou. Confira a internet ou se o seu e-mail tem permissão.');
+      }
+      salvando = false;
+      if (denovo) { denovo = false; salvar(); }
+    };
+    addEventListener('centaurus-portal-mudou', () => { clearTimeout(t); t = setTimeout(salvar, 700); });
+    addEventListener('online', () => { if (document.querySelector('.lid-selo[data-st="erro"]')) salvar(); });
+    if (P.aoSair) P.aoSair(async () => { try { const au = await import(SDK + 'firebase-auth.js'); await au.signOut(au.getAuth()); } catch (e) {} location.href = 'maranata/'; });
+    document.getElementById('portal')?.click();
+    return;
+  }
 
   barra.innerHTML = `
     <span class="ed-msg">${soPortal ? 'Editando o Portal do Membro: pontos e desbravadores.' : 'Modo de edição: toque num texto com contorno amarelo para mudar.'} Entrou como <b>${esc(user.email || '')}</b>.</span>

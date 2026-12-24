@@ -724,6 +724,8 @@
     desenharTop10(portalAtual);
   };
   const primeiroNome = t => String(t).trim().split(/\s+/)[0].slice(0, 30);
+  listaUnidades.addEventListener('input', () => avisarMudou());
+  listaUnidades.addEventListener('change', () => avisarMudou());
   listaUnidades.addEventListener('input', e => {
     const el = e.target;
     if (editandoPortal && el.dataset.dia) {
@@ -820,8 +822,25 @@
     });
     desenharPortal(lista);
   };
+  // selo da liderança + aviso de salvamento automático (o editor.js salva sozinho a cada mudança)
+  const selo = document.createElement('div');
+  selo.className = 'lid-selo'; selo.hidden = true; selo.setAttribute('role', 'status'); selo.setAttribute('aria-live', 'polite');
+  selo.innerHTML = '<b>Liderança</b><span class="lid-selo-st"></span><button type="button" class="lid-selo-sair" hidden>Sair</button>';
+  document.body.appendChild(selo);
+  let seloT = null, aoSair = null;
+  selo.querySelector('.lid-selo-sair').addEventListener('click', () => { if (aoSair) aoSair(); });
+  const avisarMudou = () => { if (editandoPortal) window.dispatchEvent(new CustomEvent('centaurus-portal-mudou')); };
   window.centaurusPortalEdicao = {
+    // estado: 'salvando' | 'ok' | 'erro'
+    status(estado, texto) {
+      const st = selo.querySelector('.lid-selo-st'); clearTimeout(seloT);
+      selo.dataset.st = estado || '';
+      st.textContent = texto || (estado === 'salvando' ? 'Salvando...' : estado === 'ok' ? '✓ Salvo' : estado === 'erro' ? 'Não salvou. Confira a internet.' : '');
+      if (estado === 'ok') seloT = setTimeout(() => { st.textContent = ''; selo.dataset.st = ''; }, 2500);
+    },
+    aoSair(fn) { aoSair = fn; selo.querySelector('.lid-selo-sair').hidden = !fn; },
     ligar() {
+      selo.hidden = false;
       editandoPortal = true;
       portalAtual = portalAtual.map(u => ({ ...u, relatorios: limparRel(u.relatorios), membros: u.membros.map(m => ({ ...m })) }));
       document.documentElement.classList.add('modo-lider');
@@ -967,7 +986,7 @@
     telaMem.scrollTop = 0; desenharUnidadePts(); mostrarTela(); telaMem.scrollTop = 0;
     telaMem.querySelector('.mem-voltar').focus();
   };
-  const redesenharTela = () => { sujo = true; if (telaAtual && telaAtual.tipo === 'membro') desenharMembro(); else if (telaAtual) desenharUnidadePts(); desenharTop10(portalAtual); };
+  const redesenharTela = () => { sujo = true; avisarMudou(); if (telaAtual && telaAtual.tipo === 'membro') desenharMembro(); else if (telaAtual) desenharUnidadePts(); desenharTop10(portalAtual); };
   telaMem.addEventListener('click', e => {
     if (e.target.closest('.mem-voltar')) { fecharMembro(); return; }
     const nv = e.target.closest('[data-navm]');
@@ -983,7 +1002,7 @@
       if (e.target.closest('[data-lsemfoto]')) { delete memAtual.foto; redesenharTela(); return; }
       if (e.target.closest('[data-ltirar]')) {
         if (!confirm(`Tirar ${memAtual.nome || 'este desbravador'} da unidade?`)) return;
-        portalAtual[telaAtual.ui].membros.splice(telaAtual.idx, 1); sujo = true; fecharMembro(); return;
+        portalAtual[telaAtual.ui].membros.splice(telaAtual.idx, 1); sujo = true; avisarMudou(); fecharMembro(); return;
       }
       const qd = e.target.closest('.cal-membro [data-dia]');
       if (qd) { diaMarcar = qd.dataset.dia; telaAtual.aviso = ''; desenharMembro(); const mc = telaMem.querySelector('.lid-marcar'); if (mc) mc.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
@@ -1082,7 +1101,7 @@
     const inp = f.querySelector('input'), nome = primeiroNome(inp.value || '');
     if (!nome) return;
     portalAtual[+f.dataset.uni].membros.push({ nome, pontos: 0 });
-    redesenhar();
+    redesenhar(); avisarMudou();
     const novo = document.querySelector(`.lid-add[data-uni="${f.dataset.uni}"] input`); if (novo) novo.focus();
   };
   listaUnidades.addEventListener('submit', enviarUnidade);

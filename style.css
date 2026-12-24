@@ -1736,3 +1736,12 @@ svg.pt-ico{filter:none!important}
 .mem-nav-b{height:34px;line-height:34px;flex:none;display:inline-flex;align-items:center;justify-content:center}
 .mem-nav-b:not(.prox){width:38px;padding:0!important}
 .mem-nav{flex:none}
+.lid-selo{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:3200;display:flex;align-items:center;gap:10px;max-width:calc(100% - 20px);padding:6px 8px 6px 14px;border-radius:999px;background:#0A1A45;color:#fff;font:700 13px system-ui,sans-serif;box-shadow:0 6px 18px rgba(10,26,69,.35);white-space:nowrap}
+.lid-selo[hidden]{display:none}
+.lid-selo b{color:var(--amarelo);text-transform:uppercase;letter-spacing:.06em;font-size:12px}
+.lid-selo-st:empty{display:none}
+.lid-selo[data-st="ok"] .lid-selo-st{color:#7CE3A1}
+.lid-selo[data-st="erro"]{background:#B3141B}
+.lid-selo[data-st="erro"] .lid-selo-st{color:#fff;white-space:normal}
+.lid-selo-sair{border:0;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font:700 12px system-ui,sans-serif;padding:6px 12px;cursor:pointer}
+html.modo-lider .mem-tela-in{padding-bottom:70px!important}

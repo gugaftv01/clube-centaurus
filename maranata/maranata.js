@@ -53,6 +53,8 @@ async function iniciar() {
       estado.querySelector('#entrar').addEventListener('click', entrar);
       return;
     }
+    // no celular o Maranata é só o Portal do Membro, já no modo liderança
+    if (matchMedia('(max-width: 760px)').matches) { location.replace('../?editar=portal#portal'); return; }
     estado.innerHTML = `<div class="adm-quem"><span>Entrou como <b>${esc(user.email || '')}</b></span><button type="button" class="adm-bt sec" id="sair">Sair</button></div>
       <p class="adm-dica" style="margin-top:10px">Se aparecer "sem permissão" ao salvar, esse e-mail ainda não está na lista de quem pode editar.</p>`;
     estado.querySelector('#sair').addEventListener('click', () => au.signOut(auth));
