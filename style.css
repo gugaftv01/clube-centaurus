@@ -1745,3 +1745,9 @@ svg.pt-ico{filter:none!important}
 .lid-selo[data-st="erro"] .lid-selo-st{color:#fff;white-space:normal}
 .lid-selo-sair{border:0;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font:700 12px system-ui,sans-serif;padding:6px 12px;cursor:pointer}
 html.modo-lider .mem-tela-in{padding-bottom:70px!important}
+/* 1º, 2º e 3º: a barrinha inteira destacada */
+.membros li.top1 .mem-btn,.membros li.top2 .mem-btn,.membros li.top3 .mem-btn{border-width:2px!important;border-style:solid!important;border-left-width:8px!important}
+.membros li.top1 .mem-btn{background:linear-gradient(100deg,#FFE58A 0%,#FFF3C4 100%)!important;border-color:#D9A400!important}
+.membros li.top2 .mem-btn{background:linear-gradient(100deg,#DCE2EE 0%,#F4F6FA 100%)!important;border-color:#8E99B3!important}
+.membros li.top3 .mem-btn{background:linear-gradient(100deg,#F3C59B 0%,#FCEBDD 100%)!important;border-color:#B06A2E!important}
+.membros li.top1 .mnome,.membros li.top2 .mnome,.membros li.top3 .mnome{color:#0A1A45!important}
