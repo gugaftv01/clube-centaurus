@@ -1,3 +1,7 @@
+/* Hallmark · checked: 2026-12-24 · scope: app (só o Portal do Membro) · genre: playful (inferido)
+ * floor: tokens no Portal, foco, movimento reduzido, rótulos sem caixa alta, sem setas coladas, sem meta com ponto no meio
+ * built: the project · redesign: restyle (layout mantido) · teste na prévia · v2.0.0 */
+
 :root{color-scheme:dark;--azul:#16307F;--azul-escuro:#0A1A45;--azul-noite:#060F2B;--vermelho:#D21E26;--vivo:#EF2731;--vermelho-escuro:#8E1317;--amarelo:#F4C64B;--creme:#EEF2FF;--titulo:Anton,"Arial Narrow",sans-serif}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
@@ -1769,3 +1773,298 @@ svg.pt-ico{filter:none!important}
 #aviso .portal-barra>img{order:1}
 #aviso .portal-barra>h3{order:2}
 #aviso .portal-barra>.portal-menu{order:3}
+
+/* ===== Hallmark (teste, só na prévia): Portal do Membro em estilo de app, layout mantido ===== */
+:root{
+  --pt-fonte:Barlow,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --pt-numero:"Barlow Condensed",Barlow,"Arial Narrow",system-ui,sans-serif;
+  --pt-noite:#0B1736; --pt-azul:#16306F; --pt-vermelho:#C8161E; --pt-amarelo:#F4C64B; --pt-amarelo-texto:#5A4200;
+  --pt-fundo:#F4F5F8; --pt-superficie:#FFFFFF; --pt-superficie-2:#EEF1F6; --pt-linha:#DDE2EC; --pt-linha-forte:#C5CDDD;
+  --pt-texto:#141B2E; --pt-texto-2:#323C57; --pt-texto-claro:#FFFFFF; --pt-texto-claro-2:#E4E9F5;
+  --pt-ganho:#1E7A3C; --pt-ganho-fundo:#E7F4EC; --pt-perda:#B3141B; --pt-perda-fundo:#FBEAEA;
+  --pt-ouro:#B88700; --pt-ouro-fundo:#FBF1D0; --pt-prata:#6F7A92; --pt-prata-fundo:#EDF0F5; --pt-bronze:#9A5A22; --pt-bronze-fundo:#F7E6D6;
+  --pt-raio:12px; --pt-raio-p:8px; --pt-dur-micro:120ms; --pt-dur-curta:200ms;
+  --pt-t1:28px; --pt-t2:23px; --pt-t3:19px; --pt-t4:16px; --pt-t5:14px; --pt-t6:13px;
+}
+html,body{overflow-x:clip!important}
+
+/* rótulos e títulos: sem caixa alta espaçada, um tom só, letra do sistema */
+#aviso h3,#aviso .ranking-tit,#aviso .unidade-nome,#aviso .unidade-pts small,#aviso .membros-tit,#aviso .top10 .selo,#aviso .rel-nome em,#aviso .rel-tit,#aviso .mpts small,#aviso .mem-uni,
+.mem-tela .mem-sec-tit,.mem-tela .uni-cab-tag,.mem-tela .uni-cab-nome,.mem-tela .uni-cab-pts span,.mem-tela .mem-placar span,.mem-tela .mem-tag-uni,.mem-tela .mem-cab h3,.mem-tela .uni-rel-nome em,
+.mem-tela .lid-faixa,.mem-tela .lid-grupo-tit,.mem-tela .cal-leg2-tit,.mem-tela .perfil-resumo span,.mem-tela .perfil-lugar span,.mem-tela .cal-hj,.mem-tela .cal-leg-nome,.mem-tela .req-sub,
+.uni-pagina .uni-cab-tag,.uni-pagina .uni-cab-nome,.uni-pagina .uni-cab-pts span,.uni-pagina .mpts small,.uni-pagina .membros-tit{
+  text-transform:none!important;letter-spacing:0!important;font-family:var(--pt-fonte)!important}
+#aviso h3{font-weight:800!important;font-size:var(--pt-t2)!important;color:var(--pt-amarelo)!important}
+#aviso .ranking-tit{font-weight:800!important;font-size:var(--pt-t1)!important;color:var(--pt-texto-claro)!important}
+.mem-tela .mem-sec-tit{font-weight:800!important;font-size:var(--pt-t2)!important;line-height:1.2!important;color:var(--pt-texto)!important}
+.mem-tela .mem-sec-tit span{color:inherit!important}
+.mem-tela .uni-cab-nome,.uni-pagina .uni-cab-nome{font-weight:800!important;font-size:var(--pt-t1)!important;color:var(--pt-texto)!important;line-height:1.15!important}
+.mem-tela .uni-cab-tag{font-weight:600!important;font-size:var(--pt-t6)!important;color:var(--pt-texto-2)!important;background:none!important;padding:0!important}
+.mem-tela .uni-cab-pts span,.mem-tela .mem-placar span,.uni-pagina .uni-cab-pts span{font-size:var(--pt-t6)!important;font-weight:600!important}
+.mem-tela .lid-faixa{display:inline-block;margin:10px 14px 0!important;padding:4px 10px!important;border-radius:var(--pt-raio-p)!important;background:var(--pt-perda-fundo)!important;color:var(--pt-perda)!important;font:700 var(--pt-t6)/1.3 var(--pt-fonte)!important}
+.mem-tela .lid-grupo-tit{font:700 var(--pt-t5)/1.3 var(--pt-fonte)!important;border-radius:var(--pt-raio-p)!important}
+
+/* fundo do Portal liso, sem degradê */
+#aviso{background:var(--pt-noite)!important}
+.portal-barra{background:var(--pt-noite)!important;border-bottom:2px solid var(--pt-vermelho)!important}
+#aviso .portal-menu button,#aviso .portal-menu .lid-aba-b{font-family:var(--pt-fonte)!important;font-size:var(--pt-t5)!important;min-height:40px!important;transition:background-color var(--pt-dur-micro),color var(--pt-dur-micro)}
+#aviso .unidades li .unidade-btn{background:rgba(255,255,255,.06)!important;box-shadow:none!important;border:1px solid rgba(255,255,255,.14)!important}
+
+/* páginas cheias: superfícies planas, uma borda, uma sombra leve no máximo */
+.mem-tela{background:var(--pt-fundo)!important;color:var(--pt-texto)!important;font-family:var(--pt-fonte)}
+.mem-tela .mem-cartao,.mem-tela .agenda,.mem-tela .lid-box,.mem-tela .uni-rel-lista,.mem-tela .uni-cab{background:var(--pt-superficie)!important;border:1px solid var(--pt-linha)!important;box-shadow:none!important}
+.mem-tela .mem-cartao{border-top:3px solid var(--pt-vermelho)!important}
+.mem-tela .mem-cab,.mem-tela .perfil{background-image:none!important}
+.mem-tela .perfil-ini,.mem-tela .uni-cab-ico,.mem-tela .mini,.uni-pagina .mini{background:var(--pt-azul)!important;color:var(--pt-texto-claro)!important;box-shadow:none!important}
+.mem-tela .mem-placar,.mem-tela .uni-cab-pts,.uni-pagina .uni-cab-pts{background:var(--pt-amarelo)!important;color:var(--pt-amarelo-texto)!important;box-shadow:none!important;font-variant-numeric:tabular-nums}
+.mem-tela .mem-placar b,.mem-tela .uni-cab-pts b{color:var(--pt-texto)!important}
+.mem-tela .perfil-lugar{background:var(--pt-superficie-2)!important;border:1px solid var(--pt-linha)!important;color:var(--pt-azul)!important}
+.mem-tela .perfil-resumo p{background:var(--pt-superficie)!important;border:1px solid var(--pt-linha)!important;box-shadow:none!important}
+.mem-tela .perfil-resumo .g b{color:var(--pt-ganho)!important}
+.mem-tela .perfil-resumo .p b{color:var(--pt-perda)!important}
+.mem-tela .perfil-resumo span{color:var(--pt-texto-2)!important;font-size:var(--pt-t6)!important}
+
+/* barra de cima: Voltar e Anterior/Próximo como botões comuns */
+.uni-pagina .mem-tela-in>.mem-voltar{width:max-content!important;max-width:max-content!important;display:inline-flex!important;background:var(--pt-amarelo)!important;color:var(--pt-texto)!important;font:700 var(--pt-t5)/1 var(--pt-fonte)!important}
+.mem-tela .mem-barra{background:var(--pt-fundo)!important;border-bottom:1px solid var(--pt-linha)!important}
+.mem-tela .mem-voltar{background:var(--pt-amarelo)!important;color:var(--pt-texto)!important;box-shadow:none!important;font:700 var(--pt-t5)/1 var(--pt-fonte)!important;min-height:36px}
+.mem-nav-b{background:var(--pt-superficie)!important;color:var(--pt-texto)!important;border:1px solid var(--pt-linha-forte)!important;font:700 var(--pt-t6)/1 var(--pt-fonte)!important;width:auto!important;padding:0 12px!important}
+.mem-nav-b.prox{background:var(--pt-azul)!important;color:var(--pt-texto-claro)!important;border-color:var(--pt-azul)!important}
+.mem-nav-n{color:var(--pt-texto-2)!important;font-variant-numeric:tabular-nums}
+
+/* ranking da unidade: linhas de tabela, pódio em tons lisos */
+.uni-pagina .uni-slot>.membros .mem-btn{background:var(--pt-superficie)!important;border:1px solid var(--pt-linha)!important;box-shadow:none!important;min-height:56px!important}
+.uni-pagina .uni-slot>.membros .mpos{background:var(--pt-superficie-2)!important;color:var(--pt-texto)!important;border:0!important;box-shadow:none!important;font-variant-numeric:tabular-nums}
+.uni-pagina .uni-slot>.membros .mnome{color:var(--pt-texto)!important;font-family:var(--pt-fonte)!important}
+.uni-pagina .uni-slot>.membros .mpts{background:var(--pt-superficie-2)!important;color:var(--pt-texto)!important;font-variant-numeric:tabular-nums;box-shadow:none!important}
+.uni-pagina .uni-slot>.membros li.top1 .mem-btn,.membros li.top1 .mem-btn{background:var(--pt-ouro-fundo)!important;border-color:var(--pt-ouro)!important;border-left:6px solid var(--pt-ouro)!important}
+.uni-pagina .uni-slot>.membros li.top2 .mem-btn,.membros li.top2 .mem-btn{background:var(--pt-prata-fundo)!important;border-color:var(--pt-prata)!important;border-left:6px solid var(--pt-prata)!important}
+.uni-pagina .uni-slot>.membros li.top3 .mem-btn,.membros li.top3 .mem-btn{background:var(--pt-bronze-fundo)!important;border-color:var(--pt-bronze)!important;border-left:6px solid var(--pt-bronze)!important}
+.uni-pagina .uni-slot>.membros li.top1 .mpos,.membros li.top1 .mpos{background:var(--pt-ouro)!important;color:var(--pt-texto-claro)!important}
+.uni-pagina .uni-slot>.membros li.top2 .mpos,.membros li.top2 .mpos{background:var(--pt-prata)!important;color:var(--pt-texto-claro)!important}
+.uni-pagina .uni-slot>.membros li.top3 .mpos,.membros li.top3 .mpos{background:var(--pt-bronze)!important;color:var(--pt-texto-claro)!important}
+.membros li.top1 .mini,.membros li.top2 .mini,.membros li.top3 .mini{border-color:transparent!important}
+
+/* botões da liderança: tamanho de app, cor só no estado marcado */
+.mem-tela .lid-chip{background:var(--pt-superficie)!important;border:1px solid var(--pt-linha-forte)!important;box-shadow:none!important;color:var(--pt-texto)!important;transition:background-color var(--pt-dur-micro),border-color var(--pt-dur-micro)}
+.mem-tela .lid-chip span{font:600 var(--pt-t5)/1.25 var(--pt-fonte)!important;color:var(--pt-texto)!important}
+.mem-tela .lid-chip.g:has(input:checked){background:var(--pt-ganho-fundo)!important;border-color:var(--pt-ganho)!important}
+.mem-tela .lid-chip.p:has(input:checked){background:var(--pt-perda-fundo)!important;border-color:var(--pt-perda)!important}
+.mem-tela .lid-col{background:none!important;border:0!important}
+.mem-tela .lid-grupo-tit.g{background:var(--pt-ganho-fundo)!important;color:var(--pt-ganho)!important}
+.mem-tela .lid-grupo-tit.p{background:var(--pt-perda-fundo)!important;color:var(--pt-perda)!important}
+
+/* calendário do membro */
+.mem-tela .cal-membro .ag-mes{font-family:var(--pt-fonte)!important;text-transform:none!important;letter-spacing:0!important;font-weight:800!important;font-size:var(--pt-t2)!important;color:var(--pt-texto)!important}
+.mem-tela .cal-membro .ag-sem{text-transform:none!important;letter-spacing:0!important;color:var(--pt-texto-2)!important}
+.mem-tela .cal-membro .ag-dia{background:var(--pt-superficie)!important;border-color:var(--pt-linha)!important}
+.mem-tela .cal-membro .ag-dia.tem{background:var(--pt-superficie-2)!important}
+.mem-tela .cal-membro .ag-dia.hoje{border-color:var(--pt-vermelho)!important;box-shadow:inset 0 0 0 1px var(--pt-vermelho)!important}
+.mem-tela .cal-membro .ag-dia.sel{background:var(--pt-ouro-fundo)!important;border-color:var(--pt-ouro)!important}
+
+.mem-tela .lid-chip input[data-ldia="notaPts"]:not(:checked)~span::after{content:"pede o boletim"!important;display:block;font:600 var(--pt-t6)/1.2 var(--pt-fonte)!important;color:var(--pt-texto-2)!important}
+/* foco visível na hora, em tudo que se toca */
+#aviso :is(button,a,input,select,textarea,[tabindex]):focus-visible,.mem-tela :is(button,a,input,select,textarea,label,[tabindex]):focus-visible,.lid-aba-menu button:focus-visible{outline:3px solid var(--pt-amarelo)!important;outline-offset:2px!important;transition:none!important}
+.mem-tela .lid-chip:has(input:focus-visible){outline:3px solid var(--pt-azul)!important;outline-offset:2px}
+
+/* movimento só como estado, e nenhum para quem pediu menos movimento */
+@media (prefers-reduced-motion:reduce){
+  .mem-tela,.lid-chip .lid-pop,.placar-delta,.mem-placar.pulsa{animation:none!important}
+  .portal-barra,.mem-tela .lid-chip,#aviso .portal-menu button{transition:none!important}
+}
+
+/* ===== Hallmark, rodada 2: layout da unidade e do perfil ===== */
+/* unidade: cabeçalho em faixa, lista como tabela com linhas */
+.uni-pagina .uni-slot>.membros>.uni-cab{display:grid!important;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:14px;margin:0!important;padding:16px!important;background:var(--pt-superficie)!important;border:0!important;border-bottom:1px solid var(--pt-linha)!important;border-radius:0!important;box-shadow:none!important}
+.uni-pagina .uni-cab-ico{width:52px!important;height:52px!important;border-radius:50%!important;display:grid!important;place-items:center;font:800 24px/1 var(--pt-fonte)!important;border:0!important}
+.uni-pagina .uni-cab-txt{min-width:0}
+.uni-pagina .uni-cab-nome{margin:0!important;font-size:var(--pt-t1)!important;overflow-wrap:break-word}
+.uni-pagina .uni-cab-sub{margin:2px 0 0!important;font:500 var(--pt-t5)/1.3 var(--pt-fonte)!important;color:var(--pt-texto-2)!important}
+.uni-pagina .uni-cab-pts{margin:0!important;padding:8px 14px!important;border-radius:var(--pt-raio)!important;text-align:center;min-width:72px}
+.uni-pagina .uni-cab-pts b{display:block;font:800 var(--pt-t1)/1 var(--pt-fonte)!important}
+.uni-pagina .uni-cab-pts span{display:block;margin-top:2px;color:var(--pt-amarelo-texto)!important}
+.uni-pagina .uni-slot>.membros ol{list-style:none;margin:16px 12px 0!important;padding:0!important;background:var(--pt-superficie);border:1px solid var(--pt-linha);border-radius:var(--pt-raio);overflow:hidden}
+.uni-pagina .uni-slot>.membros ol>li{margin:0!important;border-top:1px solid var(--pt-linha)}
+.uni-pagina .uni-slot>.membros ol>li:first-child{border-top:0}
+.uni-pagina .uni-slot>.membros .mem-btn{display:grid!important;grid-template-columns:30px 36px minmax(0,1fr) auto 10px;align-items:center;gap:10px!important;width:100%!important;min-height:60px!important;margin:0!important;padding:10px 14px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;text-align:left;cursor:pointer;transition:background-color var(--pt-dur-micro)}
+.uni-pagina .uni-slot>.membros .mem-btn:hover{background:var(--pt-superficie-2)!important}
+.uni-pagina .uni-slot>.membros .mpos{width:auto!important;height:auto!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;font:700 var(--pt-t4)/1 var(--pt-fonte)!important;color:var(--pt-texto-2)!important;text-align:left;font-variant-numeric:tabular-nums}
+.uni-pagina .uni-slot>.membros .mini{width:36px!important;height:36px!important;border-radius:50%!important;border:0!important;display:grid!important;place-items:center;font:700 var(--pt-t4)/1 var(--pt-fonte)!important}
+.uni-pagina .uni-slot>.membros .mnome{min-width:0;font:700 var(--pt-t4)/1.25 var(--pt-fonte)!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.uni-pagina .uni-slot>.membros .mnome small{display:block;margin-top:2px;font:500 var(--pt-t6)/1.2 var(--pt-fonte)!important;color:var(--pt-texto-2)!important}
+.uni-pagina .uni-slot>.membros .mpts{background:none!important;padding:0!important;border:0!important;font:800 var(--pt-t3)/1 var(--pt-fonte)!important;color:var(--pt-texto)!important;text-align:right}
+.uni-pagina .uni-slot>.membros .mpts small{margin-left:3px;font:600 var(--pt-t6)/1 var(--pt-fonte)!important;color:var(--pt-texto-2)!important}
+.uni-pagina .uni-slot>.membros .mem-seta{color:var(--pt-texto-2)!important;font-size:18px;line-height:1}
+/* pódio: a linha toda tingida, faixa na esquerda */
+.uni-pagina .uni-slot>.membros li.top1 .mem-btn{background:var(--pt-ouro-fundo)!important;box-shadow:inset 5px 0 0 var(--pt-ouro)!important}
+.uni-pagina .uni-slot>.membros li.top2 .mem-btn{background:var(--pt-prata-fundo)!important;box-shadow:inset 5px 0 0 var(--pt-prata)!important}
+.uni-pagina .uni-slot>.membros li.top3 .mem-btn{background:var(--pt-bronze-fundo)!important;box-shadow:inset 5px 0 0 var(--pt-bronze)!important}
+.uni-pagina .uni-slot>.membros li.top1 .mpos{color:var(--pt-ouro)!important}
+.uni-pagina .uni-slot>.membros li.top2 .mpos{color:var(--pt-prata)!important}
+.uni-pagina .uni-slot>.membros li.top3 .mpos{color:var(--pt-bronze)!important}
+.uni-pagina .uni-slot>.membros li.top1,.uni-pagina .uni-slot>.membros li.top2,.uni-pagina .uni-slot>.membros li.top3{border-top-color:var(--pt-superficie)}
+.uni-pagina .uni-slot>.membros li:is(.top1,.top2,.top3) .mpos{width:26px!important;height:26px!important;border-radius:50%!important;display:grid!important;place-items:center;color:var(--pt-texto-claro)!important;font-size:var(--pt-t6)!important}
+/* Pontos da unidade: uma linha clara no fim */
+.uni-pagina .uni-slot>.membros .rel-icone{display:grid!important;grid-template-columns:36px minmax(0,1fr) 10px;align-items:center;gap:12px;margin:16px 12px 0!important;width:calc(100% - 24px)!important;padding:12px 14px!important;border-radius:var(--pt-raio)!important;border:1px solid var(--pt-linha)!important;background:var(--pt-superficie)!important;box-shadow:none!important;text-align:left}
+.uni-pagina .uni-slot>.membros .rel-icone b{font:700 var(--pt-t4)/1.25 var(--pt-fonte)!important;color:var(--pt-texto)!important}
+.uni-pagina .uni-slot>.membros .rel-icone small{display:block;font:500 var(--pt-t6)/1.3 var(--pt-fonte)!important;color:var(--pt-texto-2)!important}
+.uni-pagina .uni-slot>.membros .lid-add{margin:16px 12px 0!important}
+
+/* perfil do membro: uma faixa só, divisórias no lugar de caixinhas */
+.mem-tela .perfil.mem-cartao{display:block!important;margin:0 0 16px!important;padding:16px!important;border:0!important;border-bottom:1px solid var(--pt-linha)!important;border-top:3px solid var(--pt-vermelho)!important;border-radius:0!important}
+.mem-tela .perfil .perfil-linha{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:12px!important;margin:0!important;padding:0!important;border:0!important;background:none!important}
+.mem-tela .perfil .perfil-ini{flex:none;width:52px!important;height:52px!important;border-radius:50%!important;display:grid!important;place-items:center;font:800 22px/1 var(--pt-fonte)!important;border:0!important}
+.mem-tela .perfil .uni-cab-txt{flex:1 1 auto;min-width:0}
+.mem-tela .perfil .uni-cab-tag{margin:0 0 2px!important;color:var(--pt-vermelho)!important;font:700 var(--pt-t6)/1.2 var(--pt-fonte)!important}
+.mem-tela .perfil .uni-cab-nome{margin:0!important;font:800 var(--pt-t2)/1.15 var(--pt-fonte)!important;color:var(--pt-texto)!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mem-tela .perfil .perfil-lugar{flex:none;margin:0!important;padding:0 12px!important;height:auto!important;background:none!important;border:0!important;border-left:1px solid var(--pt-linha)!important;border-radius:0!important;text-align:center;box-shadow:none!important}
+.mem-tela .perfil .perfil-lugar b{display:block;font:800 var(--pt-t3)/1 var(--pt-fonte)!important;color:var(--pt-azul)!important}
+.mem-tela .perfil .perfil-lugar span{display:block;margin-top:3px;font:600 var(--pt-t6)/1.1 var(--pt-fonte)!important;color:var(--pt-texto-2)!important}
+.mem-tela .perfil .mem-placar{flex:none;margin:0!important;padding:8px 12px!important;height:auto!important;border-radius:var(--pt-raio)!important;text-align:center;min-width:64px}
+.mem-tela .perfil .mem-placar b{display:block;font:800 var(--pt-t2)/1 var(--pt-fonte)!important}
+.mem-tela .perfil .mem-placar span{display:block;margin-top:2px;color:var(--pt-amarelo-texto)!important}
+.mem-tela .perfil .perfil-resumo{display:grid!important;grid-template-columns:1fr 1fr;gap:0!important;margin:14px 0 0!important;padding:12px 0 0!important;border-top:1px solid var(--pt-linha)}
+.mem-tela .perfil .perfil-resumo p{margin:0!important;padding:0 8px!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;text-align:center}
+.mem-tela .perfil .perfil-resumo p+p{border-left:1px solid var(--pt-linha)!important}
+.mem-tela .perfil .perfil-resumo b{display:block;font:800 var(--pt-t2)/1.1 var(--pt-fonte)!important;font-variant-numeric:tabular-nums}
+.mem-tela .perfil .perfil-resumo span{display:block;margin-top:2px}
+@media (max-width:420px){
+  .mem-tela .perfil .perfil-linha{gap:10px!important}
+  .mem-tela .perfil .perfil-ini{width:44px!important;height:44px!important;font-size:18px!important}
+  .mem-tela .perfil .uni-cab-nome{font-size:var(--pt-t3)!important}
+  .mem-tela .perfil .perfil-lugar{padding:0 8px!important}
+  .mem-tela .perfil .perfil-lugar b{font-size:var(--pt-t4)!important}
+  .mem-tela .perfil .mem-placar{padding:6px 8px!important;min-width:56px}
+  .mem-tela .perfil .mem-placar b{font-size:var(--pt-t3)!important}
+}
+
+/* ===== Hallmark, rodada 3: 1º, 2º e 3º bem destacados nos rankings de membros ===== */
+:root{--pt-ouro-escuro:rgba(244,198,75,.22);--pt-prata-escuro:rgba(214,221,236,.18);--pt-bronze-escuro:rgba(217,146,82,.22);--pt-ouro-claro:#F4C64B;--pt-prata-claro:#D6DDEC;--pt-bronze-claro:#E3A06A}
+/* Ranking dos membros (tela Clube, fundo escuro) */
+#aviso .top10 li{font-family:var(--pt-fonte);background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.12)!important;box-shadow:none!important}
+#aviso .top10 .pos{background:rgba(255,255,255,.1)!important;color:var(--pt-texto-claro)!important;box-shadow:none!important;font-variant-numeric:tabular-nums}
+#aviso .top10 li.podio{padding:16px 18px!important;border-width:1px!important;box-shadow:none!important}
+#aviso .top10 li.podio .pos{width:44px!important;height:44px!important;font:800 var(--pt-t3)/1 var(--pt-fonte)!important;box-shadow:none!important}
+#aviso .top10 li.podio .nome{font-size:var(--pt-t3)!important;font-weight:800!important}
+#aviso .top10 li.podio .pts{font:800 var(--pt-t1)/1 var(--pt-fonte)!important}
+#aviso .top10 li.ouro{background:var(--pt-ouro-escuro)!important;border-color:var(--pt-ouro-claro)!important;box-shadow:inset 6px 0 0 var(--pt-ouro-claro)!important}
+#aviso .top10 li.prata{background:var(--pt-prata-escuro)!important;border-color:var(--pt-prata-claro)!important;box-shadow:inset 6px 0 0 var(--pt-prata-claro)!important}
+#aviso .top10 li.bronze{background:var(--pt-bronze-escuro)!important;border-color:var(--pt-bronze-claro)!important;box-shadow:inset 6px 0 0 var(--pt-bronze-claro)!important}
+#aviso .top10 li.ouro .pos{background:var(--pt-ouro-claro)!important;color:var(--pt-amarelo-texto)!important}
+#aviso .top10 li.prata .pos{background:var(--pt-prata-claro)!important;color:var(--pt-texto)!important}
+#aviso .top10 li.bronze .pos{background:var(--pt-bronze-claro)!important;color:var(--pt-texto)!important}
+#aviso .top10 li.ouro .pts{color:var(--pt-ouro-claro)!important}
+#aviso .top10 li.podio+li:not(.podio){margin-top:10px!important}
+/* Ranking da unidade: as três primeiras linhas maiores que o resto */
+.uni-pagina .uni-slot>.membros li:is(.top1,.top2,.top3) .mem-btn{min-height:76px!important;padding:14px 14px!important;grid-template-columns:34px 44px minmax(0,1fr) auto 10px!important}
+.uni-pagina .uni-slot>.membros li:is(.top1,.top2,.top3) .mpos{width:32px!important;height:32px!important;font-size:var(--pt-t5)!important}
+.uni-pagina .uni-slot>.membros li:is(.top1,.top2,.top3) .mini{width:44px!important;height:44px!important;font-size:var(--pt-t3)!important}
+.uni-pagina .uni-slot>.membros li:is(.top1,.top2,.top3) .mnome{font-size:var(--pt-t3)!important;font-weight:800!important}
+.uni-pagina .uni-slot>.membros li:is(.top1,.top2,.top3) .mpts{font-size:var(--pt-t2)!important}
+.uni-pagina .uni-slot>.membros li.top1 .mem-btn{box-shadow:inset 6px 0 0 var(--pt-ouro)!important}
+.uni-pagina .uni-slot>.membros li.top2 .mem-btn{box-shadow:inset 6px 0 0 var(--pt-prata)!important}
+.uni-pagina .uni-slot>.membros li.top3 .mem-btn{box-shadow:inset 6px 0 0 var(--pt-bronze)!important}
+.uni-pagina .uni-slot>.membros li.top1 .mini{background:var(--pt-ouro)!important}
+.uni-pagina .uni-slot>.membros li.top2 .mini{background:var(--pt-prata)!important}
+.uni-pagina .uni-slot>.membros li.top3 .mini{background:var(--pt-bronze)!important}
+.uni-pagina .uni-slot>.membros li.top3+li{border-top:2px solid var(--pt-linha-forte)!important}
+/* Voltar do Portal (volta pro site): azul com letra branca; a aba ativa segue amarela */
+:root{--pt-azul-botao:#2A57DA}
+#aviso .portal-barra>#fechar{background:var(--pt-azul-botao)!important;color:var(--pt-texto-claro)!important;border:1px solid rgba(255,255,255,.35)!important}
+#aviso .portal-barra>#fechar:hover{background:var(--pt-azul)!important}
+/* escudo do Centaurus à direita da palavra Clube */
+#aviso .rk-tit-escudo{display:flex;align-items:center;gap:12px}
+.rk-escudo{flex:none;width:64px;height:auto}
+@media (max-width:420px){.rk-escudo{width:54px}}
+
+/* ===== Hallmark, rodada 4: a unidade como ficha de placar do clube ===== */
+:root{--pt-placar:#0B1736;--pt-placar-2:#14244F;--pt-digito:#F4C64B}
+.uni-pagina .uni-slot>.membros{padding-bottom:28px!important}
+/* topo: o placar da unidade, faixa escura de ponta a ponta */
+.uni-pagina .uni-slot>.membros>.uni-cab{grid-template-columns:auto minmax(0,1fr) auto!important;gap:16px!important;padding:22px 18px 20px!important;background:var(--pt-placar)!important;border:0!important;border-bottom:4px solid var(--pt-vermelho)!important;color:var(--pt-texto-claro)!important}
+.uni-pagina .uni-slot>.membros>.uni-cab .uni-cab-ico{width:64px!important;height:72px!important;border-radius:0!important;background:var(--pt-vermelho)!important;color:var(--pt-texto-claro)!important;clip-path:polygon(0 0,100% 0,100% 78%,50% 100%,0 78%);font:800 34px/1 var(--pt-fonte)!important;padding-bottom:8px;box-sizing:border-box}
+.uni-pagina .uni-slot>.membros>.uni-cab .uni-cab-nome{color:var(--pt-texto-claro)!important;font-size:30px!important}
+.uni-pagina .uni-slot>.membros>.uni-cab .uni-cab-sub{color:var(--pt-texto-claro-2)!important}
+.uni-pagina .uni-slot>.membros>.uni-cab .uni-cab-pts{background:var(--pt-placar-2)!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:var(--pt-raio-p)!important;padding:10px 14px!important;min-width:96px}
+.uni-pagina .uni-slot>.membros>.uni-cab .uni-cab-pts b{color:var(--pt-digito)!important;font:800 40px/1 var(--pt-numero)!important;font-variant-numeric:tabular-nums;letter-spacing:0}
+.uni-pagina .uni-slot>.membros>.uni-cab .uni-cab-pts span{color:var(--pt-texto-claro-2)!important}
+/* ranking como quadro: cabeçalho de colunas, linhas finas */
+.uni-pagina .fic-thead{display:grid;grid-template-columns:44px minmax(0,1fr) auto 18px;gap:10px;margin:20px 12px 0;padding:0 14px 8px;font:600 var(--pt-t6)/1 var(--pt-fonte);color:var(--pt-texto-2);border-bottom:2px solid var(--pt-texto)}
+.uni-pagina .fic-thead span:last-child{grid-column:3;text-align:right}
+.uni-pagina .uni-slot>.membros ol.fic-ranking{margin:0 12px!important;border:0!important;border-radius:0!important;background:none!important}
+.uni-pagina .uni-slot>.membros ol.fic-ranking>li{border-top:1px solid var(--pt-linha)!important;background:var(--pt-superficie)}
+.uni-pagina .uni-slot>.membros ol.fic-ranking>li:first-child{border-top:0!important}
+.uni-pagina .uni-slot>.membros ol.fic-ranking .mem-btn{grid-template-columns:44px minmax(0,1fr) auto 18px!important;min-height:54px!important;padding:8px 14px!important;border-radius:0!important}
+.uni-pagina .uni-slot>.membros ol.fic-ranking .mini{display:none!important}
+.uni-pagina .uni-slot>.membros ol.fic-ranking .mnome small{display:none!important}
+.uni-pagina .uni-slot>.membros ol.fic-ranking .mnome{font:600 var(--pt-t4)/1.2 var(--pt-fonte)!important}
+.uni-pagina .uni-slot>.membros ol.fic-ranking .mpos{font:700 var(--pt-t4)/1 var(--pt-numero)!important;color:var(--pt-texto-2)!important}
+.uni-pagina .uni-slot>.membros ol.fic-ranking .mpts{font:800 var(--pt-t3)/1 var(--pt-numero)!important}
+.uni-pagina .uni-slot>.membros ol.fic-ranking .mpts small{display:none!important}
+/* pódio: três linhas grandes, número da medalha em bloco de cor */
+.uni-pagina .uni-slot>.membros ol.fic-ranking li:is(.top1,.top2,.top3) .mem-btn{grid-template-columns:44px minmax(0,1fr) auto 18px!important;min-height:72px!important;padding:12px 14px!important;box-shadow:none!important}
+.uni-pagina .uni-slot>.membros ol.fic-ranking li:is(.top1,.top2,.top3) .mpos{width:36px!important;height:36px!important;border-radius:var(--pt-raio-p)!important;font-size:var(--pt-t4)!important}
+.uni-pagina .uni-slot>.membros ol.fic-ranking li:is(.top1,.top2,.top3) .mnome{font:800 var(--pt-t3)/1.2 var(--pt-fonte)!important}
+.uni-pagina .uni-slot>.membros ol.fic-ranking li:is(.top1,.top2,.top3) .mpts{font-size:var(--pt-t1)!important}
+.uni-pagina .uni-slot>.membros ol.fic-ranking li.top1 .mpts{color:var(--pt-ouro)!important}
+.uni-pagina .uni-slot>.membros ol.fic-ranking li.top3+li{border-top:2px solid var(--pt-texto)!important}
+/* pontos da unidade: os quatro bimestres à vista */
+.uni-pagina .fic-bims{display:flex;gap:6px;margin-top:8px}
+.uni-pagina .fic-bims i{font:700 var(--pt-t6)/1 var(--pt-fonte);font-style:normal;padding:6px 8px;border-radius:6px;border:1px dashed var(--pt-linha-forte);color:var(--pt-texto-2);background:var(--pt-fundo)}
+.uni-pagina .fic-bims i.ok{border:1px solid var(--pt-ganho);background:var(--pt-ganho-fundo);color:var(--pt-ganho)}
+.uni-pagina .uni-slot>.membros .rel-icone{margin-top:20px!important;border-color:var(--pt-linha-forte)!important}
+
+/* Ranking dos membros: cada linha é um botão que abre o perfil */
+#aviso .top10-btn{display:flex;align-items:center;gap:14px;width:100%;min-height:44px;margin:0;padding:0;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+#aviso .top10-btn .nome{flex:1;min-width:0}
+#aviso .top10-btn::after{content:"›";flex:none;margin-left:4px;font-size:20px;line-height:1;color:var(--pt-texto-claro-2)}
+
+/* ===== Hallmark, rodada 5: perfil do membro como placar, fácil de ler de relance ===== */
+.mem-tela .perfil.mem-cartao{background:var(--pt-placar)!important;color:var(--pt-texto-claro)!important;border:0!important;border-bottom:4px solid var(--pt-vermelho)!important;padding:18px 16px!important}
+.mem-tela .perfil .perfil-linha{gap:14px!important}
+.mem-tela .perfil .perfil-ini{width:56px!important;height:56px!important;font-size:24px!important;background:var(--pt-vermelho)!important;color:var(--pt-texto-claro)!important}
+.mem-tela .perfil .uni-cab-tag{color:var(--pt-amarelo)!important;font-size:var(--pt-t5)!important}
+.mem-tela .perfil .uni-cab-nome{color:var(--pt-texto-claro)!important;font-size:28px!important}
+.mem-tela .perfil .perfil-lugar{border-left:1px solid rgba(255,255,255,.18)!important;padding:0 14px!important}
+.mem-tela .perfil .perfil-lugar b{color:var(--pt-texto-claro)!important;font:800 30px/1 var(--pt-numero)!important}
+.mem-tela .perfil .perfil-lugar span{color:var(--pt-texto-claro-2)!important;font-size:var(--pt-t6)!important}
+.mem-tela .perfil .mem-placar{background:var(--pt-placar-2)!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:var(--pt-raio-p)!important;padding:8px 12px!important;min-width:84px}
+.mem-tela .perfil .mem-placar b{color:var(--pt-digito)!important;font:800 34px/1 var(--pt-numero)!important;font-variant-numeric:tabular-nums}
+.mem-tela .perfil .mem-placar span{color:var(--pt-texto-claro-2)!important}
+.mem-tela .perfil .perfil-resumo{border-top:1px solid rgba(255,255,255,.18)!important;margin-top:16px!important;padding-top:14px!important}
+.mem-tela .perfil .perfil-resumo p+p{border-left:1px solid rgba(255,255,255,.18)!important}
+.mem-tela .perfil .perfil-resumo .g b{color:#7CE3A1!important;font-family:var(--pt-numero)!important}
+.mem-tela .perfil .perfil-resumo .p b{color:#FF9C9C!important;font-family:var(--pt-numero)!important}
+.mem-tela .perfil .perfil-resumo span{color:var(--pt-texto-claro-2)!important}
+@media (max-width:420px){
+  .mem-tela .perfil .perfil-linha{gap:10px!important}
+  .mem-tela .perfil .perfil-ini{width:46px!important;height:46px!important;font-size:20px!important}
+  .mem-tela .perfil .uni-cab-nome{font-size:22px!important}
+  .mem-tela .perfil .perfil-lugar{padding:0 8px!important}
+  .mem-tela .perfil .perfil-lugar b{font-size:24px!important}
+  .mem-tela .perfil .mem-placar{min-width:64px;padding:6px 8px!important}
+  .mem-tela .perfil .mem-placar b{font-size:26px!important}
+}
+.mem-tela .perfil .perfil-lugar span{white-space:normal!important;max-width:76px;margin-left:auto;margin-right:auto;line-height:1.15!important}
+.mem-tela .perfil .uni-cab-txt{flex:1 1 0!important;min-width:72px}
+@media (max-width:420px){.mem-tela .perfil .perfil-lugar span{max-width:60px}}
+
+/* ===== Hallmark, rodada 6: fontes Barlow e Barlow Condensed, números mais firmes, nada apagado ===== */
+/* títulos e nomes em Barlow Condensed, cara de placar */
+#aviso h3,#aviso .ranking-tit,.mem-tela .mem-sec-tit,.mem-tela .uni-cab-nome,.uni-pagina .uni-cab-nome,.mem-tela .cal-membro .ag-mes{font-family:var(--pt-numero)!important;font-weight:800!important;letter-spacing:.005em!important}
+.mem-tela .perfil .uni-cab-nome{font-family:var(--pt-numero)!important;font-weight:800!important}
+/* todos os números em Barlow Condensed, com algarismos do mesmo tamanho */
+#aviso .top10 .pts,#aviso .top10 .pos,#aviso .unidade-pts,#aviso .unidade-pts b,.mem-tela .mpts,.mem-tela .mpos,.mem-tela .mem-placar b,.mem-tela .uni-cab-pts b,.mem-tela .perfil-lugar b,.mem-tela .perfil-resumo b,.mem-tela .lid-dia-pts b,.mem-nav-n,.mem-tela .cal-membro .ag-num{font-family:var(--pt-numero)!important;font-variant-numeric:tabular-nums lining-nums!important;font-weight:800!important}
+/* texto do Portal em Barlow, com peso que não some */
+#aviso,#aviso button,.mem-tela,.mem-tela button,.mem-tela input,.lid-aba-menu button,.lid-toast{font-family:var(--pt-fonte)}
+#aviso .portal-sub,#aviso .top10 .uni,#aviso .unidade-sub,#aviso .unidade-nome small{color:var(--pt-texto-claro-2)!important;opacity:1!important;font-weight:600!important}
+#aviso .top10 .nome{font-weight:700!important}
+.mem-tela p,.mem-tela small,.mem-tela .lid-dica,.mem-tela .uni-cab-sub,.mem-tela .perfil-resumo span,.mem-tela .perfil-lugar span,.mem-tela .mem-placar span,.mem-tela .uni-cab-pts span,.mem-tela .lid-trava,.mem-tela .cal-membro .ag-sem,.mem-tela .cal-membro .ag-dia,.mem-nav-n{opacity:1!important}
+.mem-tela .uni-cab-sub,.mem-tela .lid-trava,.mem-tela .cal-membro .ag-sem,.mem-nav-n,.uni-pagina .fic-thead{font-weight:700!important;color:var(--pt-texto-2)!important}
+.mem-tela .perfil .perfil-resumo span,.mem-tela .perfil .perfil-lugar span,.mem-tela .perfil .mem-placar span,.uni-pagina .uni-slot>.membros>.uni-cab .uni-cab-sub,.uni-pagina .uni-slot>.membros>.uni-cab .uni-cab-pts span{color:var(--pt-texto-claro-2)!important;font-weight:700!important}
+.mem-tela .lid-chip span{font-weight:700!important}
+.mem-tela .lid-chip.trava{opacity:.55!important}
+.mem-tela .cal-membro .ag-dia:not(.tem){color:var(--pt-texto)!important}
+.uni-pagina .uni-slot>.membros ol.fic-ranking .mpos{color:var(--pt-texto)!important}
+.uni-pagina .uni-slot>.membros ol.fic-ranking .mnome{font-weight:700!important}
+.uni-pagina .fic-bims i{color:var(--pt-texto)!important;border-color:var(--pt-texto-2)!important}

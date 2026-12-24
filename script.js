@@ -631,19 +631,20 @@
   const CURTO_LEG = { presenca: 'Presença', comCaderno: 'Caderno', comLenco: 'Lenço', atividades: 'Atividades', especialidades: 'Especialidade', notaPts: 'Nota escolar', faltas: 'Falta sem justificativa', semLenco: 'Sem lenço', semCamisa: 'Sem camisa', semCaderno: 'Sem caderno' , comCamisa: 'Camisa' };
   const detDia = (m, chave) => {
     const v = (m.dias || {})[chave] || [], [a, me, d] = chave.split('-').map(Number), p = ptsDia(v), dt = new Date(a, me - 1, d);
-    return `<p class="ag-det-tit">${SEM_LONGA[dt.getDay()]}, ${d} de ${MESES[me - 1]}${v.length ? ` · <b class="${p >= 0 ? 'g' : 'p'}">${p >= 0 ? '+' : '−'}${Math.abs(p)} pontos</b>` : ''}</p>${v.length ? `<ul class="ag-lista">${v.map(c => `<li>${icoDia(c, 'ag-ico ag-ico-g')}<span><b>${nomeCampo(c)}</b></span><b class="${ehGanho(c) ? 'g' : 'p'}">${ehGanho(c) ? '+' : '−'}${VALORES[c]}</b></li>`).join('')}</ul>` : '<p class="ag-nada">Nada marcado neste dia.</p>'}`;
+    return `<p class="ag-det-tit">${SEM_LONGA[dt.getDay()]}, ${d} de ${MESES[me - 1]}${v.length ? `, <b class="${p >= 0 ? 'g' : 'p'}">${p >= 0 ? '+' : '−'}${Math.abs(p)} pontos</b>` : ''}</p>${v.length ? `<ul class="ag-lista">${v.map(c => `<li>${icoDia(c, 'ag-ico ag-ico-g')}<span><b>${nomeCampo(c)}</b></span><b class="${ehGanho(c) ? 'g' : 'p'}">${ehGanho(c) ? '+' : '−'}${VALORES[c]}</b></li>`).join('')}</ul>` : '<p class="ag-nada">Nada marcado neste dia.</p>'}`;
   };
   const blocoRequisitos = m => `<div class="req-box"><p class="req-sub ganha">Ganha pontos</p><ul class="req-grade">${cartoes(m, GANHOS, '+', 'ganha')}</ul><p class="req-sub perde">Perde pontos</p><ul class="req-grade">${cartoes(m, DESCONTOS, '−', 'perde')}</ul><p class="req-total">${Number(m.pontos) ? `${pts(m.pontos)} + ` : ''}${soma(m, GANHOS)} − ${nDesc(m)} = <b>${pts(ptsMembro(m))} pontos</b></p><p class="req-dica">A nota escolar fica só no painel da liderança; aqui aparecem só os pontos que ela deu.</p></div>`;
   const blocoRelatorios = u => {
     const rel = relDoAno(u), agora = bimAtual();
     const ferias = agora < 0 ? '<p class="rel-ferias">Agora é férias. O próximo relatório é do 1º bimestre.</p>' : '';
-    return `<div class="rel-box"><p class="rel-tit">Relatórios de ${anoAtual()}</p><p class="rel-dica">A unidade entrega 1 relatório por bimestre. Cada relatório entregue vale ${PONTOS_RELATORIO} pontos.</p>${ferias}<ol class="rel-lista">${BIMESTRES.map((b, k) => `<li class="${rel[k] ? 'ok' : 'pend'}${k === agora ? ' agora' : ''}"><span class="rel-nome">${b.nome}${k === agora ? '<em>agora</em>' : ''}</span><span class="rel-meses">${b.meses}</span><span class="rel-st">${rel[k] ? `Entregue · +${PONTOS_RELATORIO}` : 'Pendente'}</span></li>`).join('')}</ol></div>`;
+    return `<div class="rel-box"><p class="rel-tit">Relatórios de ${anoAtual()}</p><p class="rel-dica">A unidade entrega 1 relatório por bimestre. Cada relatório entregue vale ${PONTOS_RELATORIO} pontos.</p>${ferias}<ol class="rel-lista">${BIMESTRES.map((b, k) => `<li class="${rel[k] ? 'ok' : 'pend'}${k === agora ? ' agora' : ''}"><span class="rel-nome">${b.nome}${k === agora ? '<em>agora</em>' : ''}</span><span class="rel-meses">${b.meses}</span><span class="rel-st">${rel[k] ? `Entregue, +${PONTOS_RELATORIO} pontos` : 'Pendente'}</span></li>`).join('')}</ol></div>`;
   };
   // relatórios viram um ícone da unidade: tocar abre os 4 bimestres
   const ICO_REL = '<svg class="pt-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#D21E26"/><path d="M7.6 4.8h6.4l3.2 3.2v10.4a.8.8 0 0 1-.8.8H7.6a.8.8 0 0 1-.8-.8V5.6a.8.8 0 0 1 .8-.8z" fill="#fff"/><path d="M14 4.8V8h3.2" fill="none" stroke="#D21E26" stroke-width="1.1" stroke-linejoin="round"/><path d="M9.2 11.2h5.6M9.2 13.6h5.6M9.2 16h3.4" stroke="#D21E26" stroke-width="1.3" stroke-linecap="round"/></svg>';
   const iconeRelatorios = u => {
-    const n = relDoAno(u).filter(Boolean).length;
-    return `<div class="rel-icone-linha"><button type="button" class="rel-icone" data-uni="${u.i}" aria-haspopup="dialog">${ICO_REL}<span><b>Pontos da unidade ${esc(u.nome)}</b><small>Relatórios de ${anoAtual()}: ${n} de 4 entregues · +${n * PONTOS_RELATORIO} pontos</small></span><span class="rel-seta" aria-hidden="true">›</span></button></div>`;
+    const rel = relDoAno(u), n = rel.filter(Boolean).length;
+    const quad = `<span class="fic-bims" aria-hidden="true">${rel.map((ok, k) => `<i class="${ok ? 'ok' : ''}">${k + 1}º</i>`).join('')}</span>`;
+    return `<div class="rel-icone-linha"><button type="button" class="rel-icone" data-uni="${u.i}" aria-haspopup="dialog">${ICO_REL}<span><b>Pontos da unidade ${esc(u.nome)}</b><small>Relatórios de ${anoAtual()}: ${n} de 4 entregues, +${n * PONTOS_RELATORIO} pontos</small>${quad}</span><span class="rel-seta" aria-hidden="true">›</span></button></div>`;
   };
   // ranking das unidades, da maior pontuação para a menor (empate mantém a ordem da lista)
   const listaUnidades = $('#unidades');
@@ -651,12 +652,12 @@
   let editandoPortal = false;
   const desenharTop10 = lista => {
     // ranking dos membros: só os 10 primeiros de todas as unidades
-    const todos = lista.flatMap(u => u.membros.map(m => ({ ...m, pontos: ptsMembro(m), unidade: u.nome }))).sort(porPontos).slice(0, 10);
+    const todos = lista.flatMap((u, ui) => u.membros.map((m, idx) => ({ ...m, pontos: ptsMembro(m), unidade: u.nome, ui, idx }))).sort(porPontos).slice(0, 10);
     $('#top10').innerHTML = Array.from({ length: 10 }, (_, k) => {
       const m = todos[k];
-      const cls = m ? '' : 'vago', selo = '';
+      const cls = m ? (k < 3 ? 'podio ' + ['ouro', 'prata', 'bronze'][k] : '') : 'vago', selo = '';
       return m
-        ? `<li class="${cls}"><span class="pos">${k + 1}</span><span class="nome">${selo}${esc(m.nome)}<span class="uni">${esc(m.unidade)}</span></span><span class="pts">${pts(m.pontos)}</span></li>`
+        ? `<li class="${cls}"><button type="button" class="top10-btn" data-ui="${m.ui}" data-idx="${m.idx}"><span class="pos">${k + 1}</span><span class="nome">${selo}${esc(m.nome)}<span class="uni">${esc(m.unidade)}</span></span><span class="pts">${pts(m.pontos)}</span></button></li>`
         : `<li class="${cls}"><span class="pos">${k + 1}</span><span class="nome">${selo}Em breve</span><span class="pts">–</span></li>`;
     }).join('');
   };
@@ -678,7 +679,7 @@
       <div class="membros" id="membros-${u.i}" hidden>
         <div class="uni-cab"><span class="uni-cab-ico" aria-hidden="true">${u.icone ? `<img src="${esc(u.icone)}" alt="" width="58" height="58" loading="lazy">` : u.simbolo}</span><div class="uni-cab-txt"><p class="uni-cab-nome">${esc(u.nome)}</p><p class="uni-cab-sub">${u.membros.length} ${u.membros.length === 1 ? 'desbravador' : 'desbravadores'}</p></div><p class="uni-cab-pts"><b>${pts(u.pontos)}</b><span>pontos</span></p></div>
         ${u.membros.length
-          ? `<ol>${u.membros.map((m, idx) => ({ ...m, final: ptsMembro(m), idx })).sort((a, b) => b.final - a.final).map((m, j) => (memDados[`${u.i}-${j}`] = m, `<li class="mem${j < 3 ? ' top' + (j + 1) : ''}"><button type="button" class="mem-btn" aria-expanded="false" aria-controls="req-${u.i}-${j}"><span class="mpos">${j + 1}º</span><span class="mini" aria-hidden="true">${esc(m.nome.charAt(0))}</span><span class="mnome">${esc(m.nome)}<small>Ver calendário</small></span><b class="mpts">${pts(m.final)}<small>pts</small></b><span class="mem-seta" aria-hidden="true">›</span></button><div class="mem-req" id="req-${u.i}-${j}" data-ref="${u.i}-${m.idx}" data-nome="${esc(m.nome)}" data-uni="${esc(u.nome)}" data-pos="${j + 1}" data-pts="${m.final}" hidden>${blocoRequisitos(m)}</div></li>`)).join('')}</ol>`
+          ? `<div class="fic-thead" aria-hidden="true"><span>Pos.</span><span>Desbravador</span><span>Pontos</span></div><ol class="fic-ranking">${u.membros.map((m, idx) => ({ ...m, final: ptsMembro(m), idx })).sort((a, b) => b.final - a.final).map((m, j) => (memDados[`${u.i}-${j}`] = m, `<li class="mem${j < 3 ? ' top' + (j + 1) : ''}"><button type="button" class="mem-btn" aria-expanded="false" aria-controls="req-${u.i}-${j}"><span class="mpos">${j + 1}º</span><span class="mini" aria-hidden="true">${esc(m.nome.charAt(0))}</span><span class="mnome">${esc(m.nome)}<small>Ver calendário</small></span><b class="mpts">${pts(m.final)}<small>pts</small></b><span class="mem-seta" aria-hidden="true">›</span></button><div class="mem-req" id="req-${u.i}-${j}" data-ref="${u.i}-${m.idx}" data-nome="${esc(m.nome)}" data-uni="${esc(u.nome)}" data-pos="${j + 1}" data-pts="${m.final}" hidden>${blocoRequisitos(m)}</div></li>`)).join('')}</ol>`
           : (editandoPortal ? '<p class="vazio">Adicione os desbravadores da unidade logo abaixo.</p>' : '<p class="vazio">Em breve, os desbravadores da unidade ' + esc(u.nome) + ' e os pontos de cada um vão aparecer aqui.</p>')}
         ${editandoPortal ? `<form class="lid-add" data-uni="${u.i}"><label>Novo desbravador<input type="text" maxlength="30" placeholder="Primeiro nome" required></label><button type="submit">+ Adicionar</button></form>` : ''}
         ${iconeRelatorios(u)}
@@ -924,7 +925,7 @@
     const o = telaAtual.ordem || [], k = o.indexOf(telaAtual.idx);
     if (o.length < 2 || k < 0) return '';
     const u = portalAtual[telaAtual.ui], nm = i => esc(primeiroNome((u.membros[o[i]] || {}).nome || ''));
-    return `<div class="mem-nav"><button type="button" class="mem-nav-b" data-navm="-1" ${k === 0 ? 'disabled' : ''} aria-label="Desbravador anterior${k > 0 ? ': ' + nm(k - 1) : ''}">‹</button><span class="mem-nav-n">${k + 1} de ${o.length}</span><button type="button" class="mem-nav-b prox" data-navm="1" ${k === o.length - 1 ? 'disabled' : ''} aria-label="Próximo desbravador${k < o.length - 1 ? ': ' + nm(k + 1) : ''}">Próximo ›</button></div>`;
+    return `<div class="mem-nav"><button type="button" class="mem-nav-b" data-navm="-1" ${k === 0 ? 'disabled' : ''} aria-label="Desbravador anterior${k > 0 ? ': ' + nm(k - 1) : ''}">Anterior</button><span class="mem-nav-n">${k + 1} de ${o.length}</span><button type="button" class="mem-nav-b prox" data-navm="1" ${k === o.length - 1 ? 'disabled' : ''} aria-label="Próximo desbravador${k < o.length - 1 ? ': ' + nm(k + 1) : ''}">Próximo</button></div>`;
   };
   const desenharMembro = () => {
     const u = portalAtual[telaAtual.ui], m = u && u.membros[telaAtual.idx];
@@ -945,12 +946,12 @@
     const dados = '';
     const cal = telaAtual.cal || [new Date().getFullYear(), new Date().getMonth()];
     const y = telaMem.scrollTop;
-    telaMem.innerHTML = `<div class="mem-tela-in"><div class="mem-barra"><button type="button" class="mem-voltar">‹ Voltar</button>${navMembro()}</div>${lider ? '<p class="lid-faixa">Modo liderança</p>' : ''}
+    telaMem.innerHTML = `<div class="mem-tela-in"><div class="mem-barra"><button type="button" class="mem-voltar">Voltar</button>${navMembro()}</div>${lider ? '<p class="lid-faixa">Modo liderança</p>' : ''}
       <header class="perfil mem-cartao">
         <div class="uni-cab perfil-linha">
           <span class="uni-cab-ico perfil-ini" aria-hidden="true">${foto ? `<img src="${foto}" alt="" width="58" height="58">` : esc(nome.charAt(0))}</span>
           <div class="uni-cab-txt"><p class="uni-cab-tag">Unidade ${esc(u.nome)}</p><h3 class="uni-cab-nome" id="mem-tela-nome">${esc(nome)}</h3></div>
-          <p class="perfil-lugar"><b>${posNaUnidade(u, m)}º lugar</b><span>no ranking</span></p>
+          <p class="perfil-lugar"><b>${posNaUnidade(u, m)}º</b><span>lugar no ranking</span></p>
           <p class="uni-cab-pts mem-placar"><b>${pts(total)}</b><span>pontos</span></p>
         </div>
         <div class="perfil-resumo"><p class="g"><b>+${g}</b><span>pontos</span></p><p class="p"><b>−${pd}</b><span>perdeu</span></p></div>
@@ -973,7 +974,7 @@
   const desenharUnidadePts = () => {
     const u = portalAtual[telaAtual.ui]; if (!u) { fecharMembro(); return; }
     const lider = editandoPortal, rel = relDoAno(u), agora = bimAtual(), n = rel.filter(Boolean).length, y = telaMem.scrollTop;
-    telaMem.innerHTML = `<div class="mem-tela-in"><button type="button" class="mem-voltar">‹ Voltar</button>${lider ? '<p class="lid-faixa">Modo liderança</p>' : ''}
+    telaMem.innerHTML = `<div class="mem-tela-in"><button type="button" class="mem-voltar">Voltar</button>${lider ? '<p class="lid-faixa">Modo liderança</p>' : ''}
       <header class="mem-cab mem-cartao uni-tela-cab">
         <div class="mem-foto">${u.icone ? `<img src="${esc(u.icone)}" alt="" width="128" height="128">` : `<span aria-hidden="true">${u.simbolo || esc(u.nome.charAt(0))}</span>`}</div>
         <div class="mem-id"><p class="mem-tag-uni">Pontos da unidade</p><h3 id="mem-tela-nome">${esc(u.nome)}</h3><p class="mem-pos">${u.membros.length} ${u.membros.length === 1 ? 'desbravador' : 'desbravadores'}</p></div>
@@ -1085,7 +1086,7 @@
   const telaUni = document.createElement('div');
   telaUni.className = 'mem-tela uni-pagina'; telaUni.hidden = true;
   telaUni.setAttribute('role', 'dialog'); telaUni.setAttribute('aria-modal', 'true'); telaUni.setAttribute('aria-label', 'Unidade');
-  telaUni.innerHTML = '<div class="mem-tela-in"><button type="button" class="mem-voltar uni-voltar">‹ Voltar</button><div class="uni-slot"></div></div>';
+  telaUni.innerHTML = '<div class="mem-tela-in"><button type="button" class="mem-voltar uni-voltar">Voltar</button><div class="uni-slot"></div></div>';
   document.body.appendChild(telaUni);
   let uniAberta = null, uniVolta = null;
   const encaixarUnidade = () => {
@@ -1109,6 +1110,15 @@
     const b = listaUnidades.querySelector(`.unidade-btn[aria-controls="membros-${i}"]`); if (b) b.focus();
   };
   telaUni.addEventListener('click', e => { if (e.target.closest('.uni-voltar')) fecharUnidade(); });
+  // Ranking dos membros: tocar num membro abre a unidade dele e já entra no perfil (o Voltar do perfil cai na unidade)
+  document.getElementById('top10')?.addEventListener('click', e => {
+    const b = e.target.closest('.top10-btn'); if (!b) return;
+    const ui = +b.dataset.ui, idx = +b.dataset.idx;
+    abrirUnidade(ui, b);
+    const fonte = telaUni.querySelector(`.mem-req[data-ref="${ui}-${idx}"]`);
+    const mb = fonte && telaUni.querySelector(`.mem-btn[aria-controls="${fonte.id}"]`);
+    if (fonte && mb) abrirMembro(fonte, mb);
+  });
   const enviarUnidade = e => {
     const f = e.target.closest('.lid-add'); if (!f || !editandoPortal) return;
     e.preventDefault();
