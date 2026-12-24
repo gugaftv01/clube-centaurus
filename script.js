@@ -830,7 +830,11 @@
   if (menuPt) menuPt.prepend(abaLid);
   const lidMenu = abaLid.querySelector('.lid-aba-menu'), lidB = abaLid.querySelector('.lid-aba-b');
   const fecharLid = () => { lidMenu.hidden = true; lidB.setAttribute('aria-expanded', 'false'); };
-  lidB.addEventListener('click', () => { const abrir = lidMenu.hidden; lidMenu.hidden = !abrir; lidB.setAttribute('aria-expanded', String(abrir)); });
+  lidB.addEventListener('click', () => {
+    const abrir = lidMenu.hidden;
+    if (abrir) { const r = lidB.getBoundingClientRect(); lidMenu.style.left = Math.max(8, r.left) + 'px'; lidMenu.style.top = (r.bottom + 6) + 'px'; }
+    lidMenu.hidden = !abrir; lidB.setAttribute('aria-expanded', String(abrir));
+  });
   lidMenu.addEventListener('click', e => { const b = e.target.closest('[data-lid]'); if (!b) return; fecharLid(); if (b.dataset.lid === 'sair') { if (aoSair) aoSair(); else location.href = 'maranata/'; } else lidB.focus(); });
   document.addEventListener('click', e => { if (!lidMenu.hidden && !abaLid.contains(e.target)) fecharLid(); });
   const aviso2 = document.createElement('div');
@@ -1129,6 +1133,18 @@
   };
   listaUnidades.addEventListener('click', cliqueUnidade);
   telaUni.addEventListener('click', cliqueUnidade);
+  // cabeçalho do Portal some ao rolar pra baixo (depois do Clube) e volta ao puxar pra cima
+  {
+    const av = document.getElementById('aviso'), bar = av && av.querySelector('.portal-barra');
+    let ultimo = 0;
+    if (av && bar) av.addEventListener('scroll', () => {
+      const y = av.scrollTop, tit = document.getElementById('rk-tit');
+      const limite = tit ? tit.offsetTop + tit.offsetHeight : bar.offsetHeight + 60;
+      if (y > ultimo + 4 && y > limite) { bar.classList.add('esconde'); fecharLid(); }
+      else if (y < ultimo - 4 || y <= limite) bar.classList.remove('esconde');
+      ultimo = y;
+    }, { passive: true });
+  }
   // botões do Portal do Membro: Ranking, Agenda, Especialidades
   const ptBtns = [...document.querySelectorAll('.portal-menu [data-pt]')];
   ptBtns.forEach(b => b.addEventListener('click', () => {
