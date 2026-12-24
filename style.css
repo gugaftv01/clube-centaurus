@@ -2312,3 +2312,44 @@ img.pt-ico[data-bordado]{object-fit:contain!important;background:none!important;
 input.tremer{border-color:#FF5A5A!important;box-shadow:0 0 0 3px rgba(255,90,90,.35)!important;animation:tremer .42s ease-in-out}
 @keyframes tremer{0%,100%{transform:translateX(0)}15%{transform:translateX(-7px)}30%{transform:translateX(7px)}45%{transform:translateX(-5px)}60%{transform:translateX(5px)}75%{transform:translateX(-2px)}}
 @media (prefers-reduced-motion:reduce){input.tremer{animation:none}}
+
+/* abas da unidade: Membros, Momentos, Relatório */
+.uni-abas{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 12px 14px!important;padding:5px;border-radius:16px;background:var(--pt-placar,#0B1736)}
+.uni-abas button{min-height:46px;border:0;border-radius:12px;background:transparent;color:#E4E9F5;font:800 16px/1 "Barlow Condensed",var(--pt-fonte);letter-spacing:.02em;text-transform:uppercase;cursor:pointer;padding:6px}
+.uni-abas button[aria-selected="true"]{background:var(--amarelo,#F6C343);color:#0B1736}
+.uni-abas button:focus-visible{outline:3px solid #F6C343;outline-offset:2px}
+.uni-painel[hidden]{display:none!important}
+.uni-painel>.mem-cartao{margin:0 12px!important}
+.uni-mom-vazio{display:grid;justify-items:center;gap:6px;padding:26px 16px;text-align:center}
+.uni-mom-ico{width:72px;height:72px}
+.uni-mom-t{margin:4px 0 0;font:800 20px/1.2 "Barlow Condensed",var(--pt-fonte);color:var(--pt-texto,#141B2E)}
+.uni-mom-s{margin:0;font:600 15px/1.35 var(--pt-fonte);color:var(--pt-texto-2,#323C57)}
+.uni-mom-lider{margin:8px 0 0;padding:10px 12px;border-radius:12px;background:#FFF6DA;border:1px solid #F1D98A;font:600 14px/1.35 var(--pt-fonte);color:#5A4300}
+.uni-rel-res{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.uni-rel-res p{margin:0;padding:10px 8px;border-radius:14px;background:var(--pt-superficie,#F6F8FD);border:1px solid var(--pt-linha,#DCE2F0);text-align:center}
+.uni-rel-res b{display:block;font:800 28px/1 "Barlow Condensed",var(--pt-fonte);color:var(--pt-texto,#141B2E)}
+.uni-rel-res .g b{color:var(--pt-ganho,#1E7A3C)}
+.uni-rel-res span{font:700 12px/1.2 var(--pt-fonte);color:var(--pt-texto-2,#323C57);text-transform:uppercase;letter-spacing:.04em}
+
+/* aba Membros: placar em cartões, posição > nome > escudo, total amarelo à direita */
+.uni-pagina .uni-slot>.membros .uni-painel[data-painel="membros"] .fic-thead{display:flex!important;margin:0 12px 6px!important;padding:0 12px!important;font:800 12px/1 var(--pt-fonte);text-transform:uppercase;letter-spacing:.08em;color:var(--pt-texto-2,#323C57)}
+.uni-pagina .uni-slot>.membros .uni-painel[data-painel="membros"] .fic-thead span:first-child{width:48px;flex:none}
+.uni-pagina .uni-slot>.membros .uni-painel[data-painel="membros"] .fic-thead span:nth-child(2){flex:1}
+.uni-pagina .uni-slot>.membros .uni-painel[data-painel="membros"] .fic-thead span:last-child{width:78px;text-align:center;padding:0!important;margin-right:22px}
+.uni-pagina .uni-slot>.membros .uni-painel[data-painel="membros"] ol.fic-ranking{display:grid!important;gap:8px!important;margin:0 12px!important;padding:0!important}
+.uni-pagina .uni-slot>.membros .uni-painel[data-painel="membros"] ol.fic-ranking>li,.uni-pagina .uni-slot>.membros .uni-painel[data-painel="membros"] ol.fic-ranking>li:first-child,.uni-pagina .uni-slot>.membros .uni-painel[data-painel="membros"] ol.fic-ranking li.top3+li{border:0!important;background:none!important;margin:0!important}
+.uni-pagina .uni-slot>.membros .uni-painel[data-painel="membros"] ol.fic-ranking .mem-btn,.uni-pagina .uni-slot>.membros .uni-painel[data-painel="membros"] ol.fic-ranking li:is(.top1,.top2,.top3) .mem-btn{display:flex!important;align-items:center!important;width:100%!important;min-height:60px!important;padding:8px 8px 8px 10px!important;border-radius:14px!important;background:#fff!important;border:1px solid var(--pt-linha,#DCE2F0)!important;border-left:6px solid #C3CCE0!important;box-shadow:0 1px 2px rgba(11,23,54,.08)!important}
+.uni-pagina .uni-slot>.membros .uni-painel[data-painel="membros"] ol.fic-ranking li:is(.top1,.top2,.top3) .mem-btn{min-height:70px!important}
+.uni-pagina .uni-slot>.membros .uni-painel[data-painel="membros"] ol.fic-ranking li.top1 .mem-btn{background:#FFF7DC!important;border-color:#F0D37A!important;border-left-color:#D4A017!important}
+.uni-pagina .uni-slot>.membros .uni-painel[data-painel="membros"] ol.fic-ranking li.top2 .mem-btn{background:#F2F4F8!important;border-color:#D3D9E4!important;border-left-color:#8A96A8!important}
+.uni-pagina .uni-slot>.membros .uni-painel[data-painel="membros"] ol.fic-ranking li.top3 .mem-btn{background:#FBEFE6!important;border-color:#E9C6AE!important;border-left-color:#B0683A!important}
+.uni-pagina .uni-slot>.membros .uni-painel[data-painel="membros"] ol.fic-ranking .mpos{flex:none!important;width:38px!important;height:38px!important;margin:0 10px 0 0!important;border-radius:50%!important;display:inline-flex!important;align-items:center;justify-content:center;background:#E9EEFA!important;color:#0B1736!important;font:800 17px/1 "Barlow Condensed",var(--pt-fonte)!important}
+.uni-pagina .uni-slot>.membros .uni-painel[data-painel="membros"] ol.fic-ranking li.top1 .mpos{background:#D4A017!important;color:#2A1E00!important}
+.uni-pagina .uni-slot>.membros .uni-painel[data-painel="membros"] ol.fic-ranking li.top2 .mpos{background:#8A96A8!important;color:#fff!important}
+.uni-pagina .uni-slot>.membros .uni-painel[data-painel="membros"] ol.fic-ranking li.top3 .mpos{background:#B0683A!important;color:#fff!important}
+.uni-pagina .uni-slot>.membros .uni-painel[data-painel="membros"] ol.fic-ranking .mnome{flex:1 1 auto!important;min-width:0!important;display:flex!important;align-items:center!important;gap:8px!important;font:700 19px/1.15 "Barlow Condensed",var(--pt-fonte)!important;color:#0B1736!important}
+.uni-pagina .uni-slot>.membros .uni-painel[data-painel="membros"] ol.fic-ranking li:is(.top1,.top2,.top3) .mnome{font-size:22px!important;font-weight:800!important}
+.uni-pagina .uni-slot>.membros .uni-painel[data-painel="membros"] ol.fic-ranking .mpts,.uni-pagina .uni-slot>.membros .uni-painel[data-painel="membros"] ol.fic-ranking li:is(.top1,.top2,.top3) .mpts{flex:none!important;min-width:64px!important;margin-left:8px!important;padding:8px 10px!important;border-radius:12px!important;background:var(--pt-placar,#0B1736)!important;color:#F6C343!important;text-align:center!important;font:800 22px/1 "Barlow Condensed",var(--pt-fonte)!important;font-variant-numeric:tabular-nums}
+.uni-pagina .uni-slot>.membros .uni-painel[data-painel="membros"] ol.fic-ranking li:is(.top1,.top2,.top3) .mpts{font-size:26px!important}
+.uni-pagina .uni-slot>.membros .uni-painel[data-painel="membros"] ol.fic-ranking .mseta,.uni-pagina .uni-slot>.membros .uni-painel[data-painel="membros"] ol.fic-ranking .mem-btn>span:last-child:not(.mpts){color:#7A86A8!important}
+@media (max-width:420px){.uni-pagina .uni-slot>.membros .uni-painel[data-painel="membros"] ol.fic-ranking .mnome{font-size:17px!important}.uni-pagina .uni-slot>.membros .uni-painel[data-painel="membros"] ol.fic-ranking li:is(.top1,.top2,.top3) .mnome{font-size:19px!important}.uni-pagina .uni-slot>.membros .uni-painel[data-painel="membros"] ol.fic-ranking .mpts{min-width:54px!important;font-size:19px!important}.uni-pagina .uni-slot>.membros .uni-painel[data-painel="membros"] .fic-thead span:last-child{width:58px;margin-right:18px}}

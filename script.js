@@ -698,6 +698,21 @@
   const listaUnidades = $('#unidades');
   let portalAtual = UNIDADES;
   let editandoPortal = false;
+  let abaUni = 'membros';
+  const ICO_FOTOS = '<svg class="uni-mom-ico" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="12" width="36" height="26" rx="5" fill="#E9EEFA" stroke="#2F6FDE" stroke-width="2.5"/><path d="M17 12l3-4h8l3 4" fill="none" stroke="#2F6FDE" stroke-width="2.5" stroke-linejoin="round"/><circle cx="24" cy="25" r="7" fill="#fff" stroke="#D21E26" stroke-width="2.5"/><circle cx="24" cy="25" r="2.6" fill="#D21E26"/><circle cx="36" cy="17.5" r="1.6" fill="#F6C343"/></svg>';
+  const momentosUni = u => `<div class="mem-cartao uni-mom"><div class="uni-mom-vazio">${ICO_FOTOS}<p class="uni-mom-t">Ainda não tem fotos da unidade ${esc(u.nome)}.</p><p class="uni-mom-s">Os momentos da unidade vão aparecer aqui.</p>${editandoPortal ? '<p class="uni-mom-lider">Pra liderança colocar fotos aqui, falta ligar o armazenamento de fotos no Firebase, o mesmo que o boletim precisa.</p>' : ''}</div></div>`;
+  const relatorioUni = u => {
+    const rel = relDoAno(u), agora = bimAtual(), n = rel.filter(Boolean).length, lider = editandoPortal;
+    return `<div class="mem-cartao uni-rel uni-rel-aba">
+      <div class="uni-rel-res"><p><b>${n} de 4</b><span>relatórios de ${anoAtual()}</span></p><p class="g"><b>+${pts(n * PONTOS_RELATORIO)}</b><span>pontos pra unidade</span></p></div>
+      <p class="uni-rel-dica">A unidade entrega 1 relatório por bimestre. Cada relatório entregue vale ${PONTOS_RELATORIO} pontos.${lider ? ' Toque no bimestre para marcar a entrega.' : ''}</p>
+      ${agora < 0 ? '<p class="uni-rel-ferias">Agora é férias. O próximo relatório é do 1º bimestre.</p>' : ''}
+      <ol class="uni-rel-lista">${BIMESTRES.map((b, k) => {
+        const corpo = `${ICO_REL}<div><p class="uni-rel-nome">${b.nome}${k === agora ? '<em>agora</em>' : ''}</p><p class="uni-rel-meses">${b.meses}</p></div><p class="uni-rel-st">${rel[k] ? `Entregue<b>+${PONTOS_RELATORIO}</b>` : 'Pendente'}</p>`;
+        return `<li class="${rel[k] ? 'ok' : 'pend'}${k === agora ? ' agora' : ''}">${lider ? `<label class="uni-rel-marcar"><input type="checkbox" data-urel="${k}" data-u="${u.i}" ${rel[k] ? 'checked' : ''}>${corpo}</label>` : corpo}</li>`;
+      }).join('')}</ol>
+    </div>`;
+  };
   const desenharTop10 = lista => {
     // ranking dos membros: só os 10 primeiros de todas as unidades
     const todos = lista.flatMap((u, ui) => u.membros.map((m, idx) => ({ ...m, pontos: ptsMembro(m), unidade: u.nome, ui, idx }))).sort(porPontos).slice(0, 10);
@@ -726,11 +741,15 @@
       </button>
       <div class="membros" id="membros-${u.i}" hidden>
         <div class="uni-cab"><span class="uni-cab-ico" aria-hidden="true">${u.icone ? `<img src="${esc(u.icone)}" alt="" width="58" height="58" loading="lazy">` : u.simbolo}</span><div class="uni-cab-txt"><p class="uni-cab-nome">${esc(u.nome)}</p><p class="uni-cab-sub">${u.membros.length} ${u.membros.length === 1 ? 'desbravador' : 'desbravadores'}</p></div><p class="uni-cab-pts"><b>${pts(u.pontos)}</b><span>pontos</span></p></div>
+        <div class="uni-abas" role="tablist" aria-label="Partes da unidade ${esc(u.nome)}"><button type="button" role="tab" data-uaba="membros" aria-selected="true">Membros</button><button type="button" role="tab" data-uaba="momentos" aria-selected="false" tabindex="-1">Momentos</button><button type="button" role="tab" data-uaba="relatorio" aria-selected="false" tabindex="-1">Relatório</button></div>
+        <div class="uni-painel" data-painel="membros" role="tabpanel">
         ${u.membros.length
           ? `<div class="fic-thead" aria-hidden="true"><span>Pos.</span><span>Desbravador</span><span>Pontos</span></div><ol class="fic-ranking">${u.membros.map((m, idx) => ({ ...m, final: ptsMembro(m), idx })).sort((a, b) => b.final - a.final).map((m, j) => (memDados[`${u.i}-${j}`] = m, `<li class="mem${j < 3 ? ' top' + (j + 1) : ''}"><button type="button" class="mem-btn" aria-expanded="false" aria-controls="req-${u.i}-${j}"><span class="mpos">${j + 1}º</span><span class="mini" aria-hidden="true">${esc(m.nome.charAt(0))}</span><span class="mnome"><span class="mnome-t">${esc(m.nome)}</span>${escClasse(m)}<small>Ver calendário</small></span><b class="mpts">${pts(m.final)}<small>pts</small></b><span class="mem-seta" aria-hidden="true">›</span></button><div class="mem-req" id="req-${u.i}-${j}" data-ref="${u.i}-${m.idx}" data-nome="${esc(m.nome)}" data-uni="${esc(u.nome)}" data-pos="${j + 1}" data-pts="${m.final}" hidden>${blocoRequisitos(m)}</div></li>`)).join('')}</ol>`
           : (editandoPortal ? '<p class="vazio">Adicione os desbravadores da unidade logo abaixo.</p>' : '<p class="vazio">Em breve, os desbravadores da unidade ' + esc(u.nome) + ' e os pontos de cada um vão aparecer aqui.</p>')}
         ${editandoPortal ? `<form class="lid-add" data-uni="${u.i}" data-passo="1"><label class="lid-add-nome">Novo desbravador<input type="text" name="nome" maxlength="30" placeholder="Primeiro nome" required autocomplete="off"></label><p class="lid-add-achou" aria-live="polite"></p><div class="lid-add-p2" hidden><label>Data de nascimento<input type="text" name="nasc" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="dd/mm/aaaa"></label><label>Unidade<select name="uni">${portalAtual.map((x, k) => `<option value="${k}"${k === u.i ? ' selected' : ''}>${esc(x.nome)}</option>`).join('')}</select></label><p class="lid-add-cls" aria-live="polite"></p></div><button type="submit">Próximo</button></form>` : ''}
-        ${iconeRelatorios(u)}
+        </div>
+        <div class="uni-painel" data-painel="momentos" role="tabpanel" hidden>${momentosUni(u)}</div>
+        <div class="uni-painel" data-painel="relatorio" role="tabpanel" hidden>${relatorioUni(u)}</div>
       </div>
     </li>`).join('');
     desenharTop10(lista);
@@ -1103,7 +1122,6 @@
           <p class="perfil-lugar"><b>${posNaUnidade(u, m)}º</b><span>lugar no ranking</span></p>
           <p class="uni-cab-pts mem-placar"><b>${pts(total)}</b><span>pontos</span></p>
         </div>
-        <div class="perfil-resumo"><p class="g"><b>+${g}</b><span>pontos</span></p><p class="p"><b>−${pd}</b><span>perdeu</span></p></div>
       </header>
       ${ehAniversario(m) ? `<section class="niver-msg" aria-label="Aniversário"><span class="niver-bolo" aria-hidden="true">${ICO_BOLO}</span><p class="niver-tit">Parabéns, ${esc(nome)}!</p><p class="niver-txt">O Clube Centaurus deseja parabéns pelo seu aniversário.</p></section>` : ''}
       ${lider ? corrigirData(m) : ''}
@@ -1246,9 +1264,14 @@
     const slot = telaUni.querySelector('.uni-slot'); slot.innerHTML = '';
     const m = listaUnidades.querySelector('#membros-' + uniAberta);
     if (m) { m.hidden = false; slot.appendChild(m); }
+    aplicarAbaUni();
+  };
+  const aplicarAbaUni = () => {
+    telaUni.querySelectorAll('[data-uaba]').forEach(b => { const on = b.dataset.uaba === abaUni; b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; });
+    telaUni.querySelectorAll('.uni-painel').forEach(p => { p.hidden = p.dataset.painel !== abaUni; });
   };
   const abrirUnidade = (i, botao) => {
-    uniAberta = i; uniVolta = botao;
+    uniAberta = i; uniVolta = botao; abaUni = 'membros';
     encaixarUnidade();
     telaUni.hidden = false; telaUni.scrollTop = 0;
     document.documentElement.classList.add('mem-aberto');
@@ -1263,7 +1286,22 @@
     desenharPortal(portalAtual);
     const b = listaUnidades.querySelector(`.unidade-btn[aria-controls="membros-${i}"]`); if (b) b.focus();
   };
-  telaUni.addEventListener('click', e => { if (e.target.closest('.uni-voltar')) voltarTela(fecharUnidade); });
+  telaUni.addEventListener('click', e => {
+    if (e.target.closest('.uni-voltar')) { voltarTela(fecharUnidade); return; }
+    const ab = e.target.closest('[data-uaba]'); if (ab) { abaUni = ab.dataset.uaba; aplicarAbaUni(); }
+  });
+  telaUni.addEventListener('keydown', e => {
+    const ab = e.target.closest && e.target.closest('[data-uaba]'); if (!ab || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
+    const bs = [...telaUni.querySelectorAll('[data-uaba]')], k = (bs.indexOf(ab) + (e.key === 'ArrowRight' ? 1 : bs.length - 1)) % bs.length;
+    abaUni = bs[k].dataset.uaba; aplicarAbaUni(); bs[k].focus(); e.preventDefault();
+  });
+  telaUni.addEventListener('change', e => {
+    const el = e.target; if (!editandoPortal || !el.dataset || el.dataset.urel == null) return;
+    const u = portalAtual[+el.dataset.u]; if (!u) return;
+    const a = anoAtual(); u.relatorios = limparRel(u.relatorios); if (!u.relatorios[a]) u.relatorios[a] = [false, false, false, false];
+    u.relatorios[a][+el.dataset.urel] = el.checked; sujo = true; avisarMudou(); redesenhar();
+    const f = telaUni.querySelector(`[data-urel="${el.dataset.urel}"]`); if (f) f.focus();
+  });
   // Ranking dos membros: tocar num membro abre a unidade dele e já entra no perfil (o Voltar do perfil cai na unidade)
   document.getElementById('top10')?.addEventListener('click', e => {
     const b = e.target.closest('.top10-btn'); if (!b) return;
