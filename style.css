@@ -2353,3 +2353,9 @@ input.tremer{border-color:#FF5A5A!important;box-shadow:0 0 0 3px rgba(255,90,90,
 .uni-pagina .uni-slot>.membros .uni-painel[data-painel="membros"] ol.fic-ranking li:is(.top1,.top2,.top3) .mpts{font-size:26px!important}
 .uni-pagina .uni-slot>.membros .uni-painel[data-painel="membros"] ol.fic-ranking .mseta,.uni-pagina .uni-slot>.membros .uni-painel[data-painel="membros"] ol.fic-ranking .mem-btn>span:last-child:not(.mpts){color:#7A86A8!important}
 @media (max-width:420px){.uni-pagina .uni-slot>.membros .uni-painel[data-painel="membros"] ol.fic-ranking .mnome{font-size:17px!important}.uni-pagina .uni-slot>.membros .uni-painel[data-painel="membros"] ol.fic-ranking li:is(.top1,.top2,.top3) .mnome{font-size:19px!important}.uni-pagina .uni-slot>.membros .uni-painel[data-painel="membros"] ol.fic-ranking .mpts{min-width:54px!important;font-size:19px!important}.uni-pagina .uni-slot>.membros .uni-painel[data-painel="membros"] .fic-thead span:last-child{width:58px;margin-right:18px}}
+
+/* ajuste: abas e cartões da unidade sem vazar pro lado */
+.uni-pagina .uni-slot>.membros>.uni-abas{margin:12px 12px 14px!important}
+.uni-pagina .uni-slot>.membros>.uni-painel>.mem-cartao{display:block;width:auto!important;max-width:none!important;box-sizing:border-box!important;margin:0 12px!important}
+.uni-pagina .uni-slot>.membros .uni-rel-aba ol.uni-rel-lista{padding:0!important;margin:0!important;border:0!important;background:none!important}
+.uni-pagina .uni-slot>.membros .uni-rel-aba .uni-rel-lista li{box-sizing:border-box;min-width:0}
