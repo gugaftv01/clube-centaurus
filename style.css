@@ -2362,3 +2362,14 @@ input.tremer{border-color:#FF5A5A!important;box-shadow:0 0 0 3px rgba(255,90,90,
 
 /* Campori: fotos sempre à mostra, história logo embaixo */
 #painel-historia{margin-top:clamp(22px,4vw,40px)}
+
+/* Momentos por mês */
+.uni-mom{padding:12px!important}
+.uni-mom-meses{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:12px}
+.uni-mom-meses button{min-height:42px;border-radius:12px;border:1px solid var(--pt-linha,#DCE2F0);background:var(--pt-superficie,#F6F8FD);color:#0B1736;font:800 15px/1 "Barlow Condensed",var(--pt-fonte);text-transform:uppercase;letter-spacing:.03em;cursor:pointer}
+.uni-mom-meses button[aria-pressed="true"]{background:var(--pt-placar,#0B1736);border-color:var(--pt-placar,#0B1736);color:#F6C343}
+.uni-mom-meses button:focus-visible,.uni-mom-add:focus-visible{outline:3px solid #F6C343;outline-offset:2px}
+.uni-mom-mes-t{margin:4px 0 0;text-align:center;font:800 22px/1.1 "Barlow Condensed",var(--pt-fonte);color:#0B1736}
+.uni-mom-vazio{padding:16px 10px 10px!important}
+.uni-mom-add{display:block;width:100%;min-height:48px;margin-top:6px;border:0;border-radius:12px;background:#D21E26;color:#fff;font:800 18px/1 "Barlow Condensed",var(--pt-fonte);letter-spacing:.03em;text-transform:uppercase;cursor:pointer}
+.uni-mom-add+.uni-mom-lider{margin-top:10px}

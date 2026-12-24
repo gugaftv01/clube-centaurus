@@ -700,7 +700,20 @@
   let editandoPortal = false;
   let abaUni = 'membros';
   const ICO_FOTOS = '<svg class="uni-mom-ico" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="12" width="36" height="26" rx="5" fill="#E9EEFA" stroke="#2F6FDE" stroke-width="2.5"/><path d="M17 12l3-4h8l3 4" fill="none" stroke="#2F6FDE" stroke-width="2.5" stroke-linejoin="round"/><circle cx="24" cy="25" r="7" fill="#fff" stroke="#D21E26" stroke-width="2.5"/><circle cx="24" cy="25" r="2.6" fill="#D21E26"/><circle cx="36" cy="17.5" r="1.6" fill="#F6C343"/></svg>';
-  const momentosUni = u => `<div class="mem-cartao uni-mom"><div class="uni-mom-vazio">${ICO_FOTOS}<p class="uni-mom-t">Ainda não tem fotos da unidade ${esc(u.nome)}.</p><p class="uni-mom-s">Os momentos da unidade vão aparecer aqui.</p>${editandoPortal ? '<p class="uni-mom-lider">Pra liderança colocar fotos aqui, falta ligar o armazenamento de fotos no Firebase, o mesmo que o boletim precisa.</p>' : ''}</div></div>`;
+  // Momentos: fotos da unidade por mês (julho e dezembro são férias)
+  const MESES_MOM = [[0, 'Janeiro'], [1, 'Fevereiro'], [2, 'Março'], [3, 'Abril'], [4, 'Maio'], [5, 'Junho'], [7, 'Agosto'], [8, 'Setembro'], [9, 'Outubro'], [10, 'Novembro']];
+  const mesMomPadrao = () => { const m = new Date().getMonth(); return m === 6 ? 5 : m === 11 ? 10 : m; };
+  let momMes = mesMomPadrao();
+  const momentosUni = u => {
+    const nome = (MESES_MOM.find(x => x[0] === momMes) || MESES_MOM[0])[1];
+    return `<div class="mem-cartao uni-mom" data-momuni="${u.i}">
+      <div class="uni-mom-meses" role="group" aria-label="Mês dos momentos">${MESES_MOM.map(([k, n]) => `<button type="button" data-mommes="${k}" aria-pressed="${k === momMes}">${n.slice(0, 3)}</button>`).join('')}</div>
+      <div class="uni-mom-mes"><h4 class="uni-mom-mes-t">${nome} de ${anoAtual()}</h4>
+        <div class="uni-mom-vazio">${ICO_FOTOS}<p class="uni-mom-t">Ainda não tem fotos de ${nome.toLowerCase()} da unidade ${esc(u.nome)}.</p></div>
+        <button type="button" class="uni-mom-add" data-momadd="${momMes}">+ Colocar foto</button>
+        <p class="uni-mom-lider" data-momaviso hidden>Pra guardar as fotos, falta ligar o armazenamento de fotos no Firebase. Assim que ele estiver ligado, este botão passa a funcionar.</p>
+      </div></div>`;
+  };
   const relatorioUni = u => {
     const rel = relDoAno(u), agora = bimAtual(), n = rel.filter(Boolean).length, lider = editandoPortal;
     return `<div class="mem-cartao uni-rel uni-rel-aba">
@@ -1271,7 +1284,7 @@
     telaUni.querySelectorAll('.uni-painel').forEach(p => { p.hidden = p.dataset.painel !== abaUni; });
   };
   const abrirUnidade = (i, botao) => {
-    uniAberta = i; uniVolta = botao; abaUni = 'membros';
+    uniAberta = i; uniVolta = botao; abaUni = 'membros'; momMes = mesMomPadrao();
     encaixarUnidade();
     telaUni.hidden = false; telaUni.scrollTop = 0;
     document.documentElement.classList.add('mem-aberto');
@@ -1288,7 +1301,10 @@
   };
   telaUni.addEventListener('click', e => {
     if (e.target.closest('.uni-voltar')) { voltarTela(fecharUnidade); return; }
-    const ab = e.target.closest('[data-uaba]'); if (ab) { abaUni = ab.dataset.uaba; aplicarAbaUni(); }
+    const ab = e.target.closest('[data-uaba]'); if (ab) { abaUni = ab.dataset.uaba; aplicarAbaUni(); return; }
+    const mm = e.target.closest('[data-mommes]');
+    if (mm) { momMes = +mm.dataset.mommes; const box = mm.closest('[data-momuni]'), u = portalAtual[+box.dataset.momuni]; if (u) { box.outerHTML = momentosUni(u); const f = telaUni.querySelector(`[data-mommes="${momMes}"]`); if (f) f.focus(); } return; }
+    const ma = e.target.closest('[data-momadd]'); if (ma) { const a = ma.parentElement.querySelector('[data-momaviso]'); if (a) a.hidden = false; }
   });
   telaUni.addEventListener('keydown', e => {
     const ab = e.target.closest && e.target.closest('[data-uaba]'); if (!ab || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
