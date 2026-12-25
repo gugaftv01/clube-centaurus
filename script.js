@@ -1566,7 +1566,7 @@
       const tela = document.createElement('div');
       tela.id = 'entrada'; tela.setAttribute('role', 'button'); tela.tabIndex = 0; tela.setAttribute('aria-label', 'Toque pra entrar no Clube Centaurus');
       tela.innerHTML = '<img src="escudo-novo-480.webp" alt="" width="480" height="287"><p>Toque pra entrar</p>';
-      document.body.appendChild(tela); raiz.classList.remove('app-ent'); try { tela.focus({ preventScroll: true }); } catch (e) {}
+      document.body.appendChild(tela); raiz.classList.remove('app-ent');
       let saiu = false;
       const entrar = ev => {
         if (saiu) return; saiu = true; ultimo = Date.now();
