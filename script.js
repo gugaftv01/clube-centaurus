@@ -1535,3 +1535,43 @@
     b.addEventListener('click', e => { e.preventDefault(); scrollTo({ top: 0, behavior: calmo ? 'auto' : 'smooth' }); });
   })();
 }
+
+  // Som do app instalado: um som de entrada próprio do clube (dois toques graves e um brilho) no primeiro toque depois de abrir, e um clique leve nos botões
+  (() => {
+    const instalado = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!instalado || !AC) return;
+    let ac = null, tocouEntrada = false;
+    const pronto = () => { if (!ac) ac = new AC(); if (ac.state === 'suspended') ac.resume(); return ac; };
+    const bumbo = (t, f, dur, vol) => {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(f * 1.9, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.09);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + 0.05);
+    };
+    const brilho = (t, f, dur, vol) => {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'triangle'; o.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.25); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + 0.05);
+    };
+    const entrada = () => {
+      const t = pronto().currentTime + 0.03;
+      bumbo(t, 82, 0.45, 0.7);            // primeiro toque grave
+      bumbo(t + 0.24, 61, 1.1, 0.9);      // segundo, mais fundo e longo
+      [196, 293.7, 392].forEach((f, i) => brilho(t + 0.26, f, 1.6, 0.06 - i * 0.012)); // brilho por cima
+    };
+    const clique = () => {
+      const c = pronto(), t = c.currentTime, n = Math.round(c.sampleRate * 0.025), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 4);
+      const fonte = c.createBufferSource(), filtro = c.createBiquadFilter(), g = c.createGain();
+      filtro.type = 'highpass'; filtro.frequency.value = 1800; g.gain.value = 0.35;
+      fonte.buffer = b; fonte.connect(filtro).connect(g).connect(c.destination); fonte.start(t);
+    };
+    document.addEventListener('pointerdown', e => {
+      try {
+        if (!tocouEntrada) { tocouEntrada = true; entrada(); return; }
+        if (e.target.closest('button, a, [role=tab], [role=button], label')) clique();
+      } catch (er) {}
+    }, { capture: true, passive: true });
+  })();
