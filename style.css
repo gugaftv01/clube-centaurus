@@ -2584,3 +2584,10 @@ input.tremer{border-color:#FF5A5A!important;box-shadow:0 0 0 3px rgba(255,90,90,
 /* v65: caixinha da Zeta de volta pro dourado claro */
 #aviso .unidades li .unidade-btn.uni-banner.tema-zeta .unidade-pts{background:#eeae16!important}
 #aviso .unidades li .unidade-btn.uni-banner.tema-zeta .unidade-pts b,#aviso .unidades li .unidade-btn.uni-banner.tema-zeta .unidade-pts small{color:#fff!important;text-shadow:0 1px 3px rgba(60,35,0,.75)!important}
+
+/* v66: sem setinha e bolinha nos banners (o banner inteiro continua abrindo a unidade) */
+#aviso .unidades li .unidade-btn.uni-banner .unidade-seta,#aviso .unidades li .unidade-btn .unidade-seta{display:none!important}
+#aviso .unidades li .unidade-btn.uni-banner{grid-template-columns:auto auto minmax(0,1fr)!important;grid-template-areas:"pos ico nome" "pos ico pts"!important}
+/* v66: ranking dos membros sem o título e sem o banner do topo */
+#aviso #rk-mem .portal-sub{display:none!important}
+#aviso #rk-mem .top10::before{inset:0!important;background-position:center 60px!important}
