@@ -2672,3 +2672,6 @@ html,body,#aviso,.mem-tela{overflow-x:clip}
 /* v78: TV e telas grandes: o Portal do Membro fica maior, em vez de pequeno no meio */
 @media(min-width:1600px){#aviso,.mem-tela{zoom:1.25}}
 @media(min-width:2400px){#aviso,.mem-tela{zoom:1.6}}
+
+/* v79: no site, nada fica subindo e descendo sozinho sem parar (ícones dos ideais, peças flutuando e a setinha do "Role para baixo") */
+.ideal-ico,.flutua,.flutua.rev.on,.role svg{animation:none!important}
