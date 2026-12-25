@@ -1536,42 +1536,45 @@
   })();
 }
 
-  // Som do app instalado: um som de entrada próprio do clube (dois toques graves e um brilho) no primeiro toque depois de abrir, e um clique leve nos botões
+  // Som do app instalado: um som de entrada próprio do clube (dois toques graves e um brilho) no primeiro toque depois de abrir, e um clique leve nos botões.
+  // No iPhone o som é montado como um arquivo WAV na hora e tocado num <audio>, que toca no toque da tela e não fica mudo como o Web Audio.
   (() => {
     const instalado = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!instalado || !AC) return;
-    let ac = null, tocouEntrada = false;
-    const pronto = () => { if (!ac) ac = new AC(); if (ac.state === 'suspended') ac.resume(); return ac; };
-    const bumbo = (t, f, dur, vol) => {
-      const o = ac.createOscillator(), g = ac.createGain();
-      o.type = 'sine'; o.frequency.setValueAtTime(f * 1.9, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.09);
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + 0.05);
+    if (!instalado || typeof Audio === 'undefined') return;
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    const SR = 22050;
+    const wav = (seg, gera) => {
+      const n = Math.round(SR * seg), buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+      const txt = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+      txt(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); txt(8, 'WAVE'); txt(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+      v.setUint32(24, SR, true); v.setUint32(28, SR * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); txt(36, 'data'); v.setUint32(40, n * 2, true);
+      for (let i = 0; i < n; i++) { const x = Math.max(-1, Math.min(1, gera(i / SR))); v.setInt16(44 + i * 2, x * 32767, true); }
+      return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
     };
-    const brilho = (t, f, dur, vol) => {
-      const o = ac.createOscillator(), g = ac.createGain();
-      o.type = 'triangle'; o.frequency.setValueAtTime(f, t);
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.25); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + 0.05);
+    // toque grave: começa um pouco mais agudo e cai, com subida rápida e queda suave
+    const bumbo = (t, t0, f, dur, vol) => {
+      const x = t - t0; if (x < 0 || x > dur) return 0;
+      const fase = 2 * Math.PI * (f * x + f * 0.9 * 0.09 * (1 - Math.exp(-x / 0.09)));
+      const env = Math.min(1, x / 0.012) * Math.exp(-x * 5 / dur);
+      return Math.sin(fase) * env * vol;
     };
-    const entrada = () => {
-      const t = pronto().currentTime + 0.03;
-      bumbo(t, 82, 0.45, 0.7);            // primeiro toque grave
-      bumbo(t + 0.24, 61, 1.1, 0.9);      // segundo, mais fundo e longo
-      [196, 293.7, 392].forEach((f, i) => brilho(t + 0.26, f, 1.6, 0.06 - i * 0.012)); // brilho por cima
+    const brilho = (t, t0, f, dur, vol) => {
+      const x = t - t0; if (x < 0 || x > dur) return 0;
+      const tri = 2 / Math.PI * Math.asin(Math.sin(2 * Math.PI * f * x));
+      return tri * Math.min(1, x / 0.25) * Math.exp(-Math.max(0, x - 0.25) * 3) * vol;
     };
-    const clique = () => {
-      const c = pronto(), t = c.currentTime, n = Math.round(c.sampleRate * 0.025), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
-      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 4);
-      const fonte = c.createBufferSource(), filtro = c.createBiquadFilter(), g = c.createGain();
-      filtro.type = 'highpass'; filtro.frequency.value = 1800; g.gain.value = 0.35;
-      fonte.buffer = b; fonte.connect(filtro).connect(g).connect(c.destination); fonte.start(t);
+    const srcEntrada = wav(1.9, t => bumbo(t, 0.02, 82, 0.45, 0.7) + bumbo(t, 0.26, 61, 1.1, 0.9) + brilho(t, 0.28, 196, 1.6, 0.06) + brilho(t, 0.28, 293.7, 1.6, 0.048) + brilho(t, 0.28, 392, 1.6, 0.036));
+    let sem = 12345; const ruido = () => { sem = (sem * 1103515245 + 12345) & 0x7fffffff; return sem / 0x3fffffff - 1; };
+    let ant = 0; const srcClique = wav(0.03, t => { const r = ruido(), y = r - ant; ant = r; return y * 0.5 * Math.pow(Math.max(0, 1 - t / 0.025), 4); });
+    const somEntrada = new Audio(srcEntrada); somEntrada.preload = 'auto';
+    const cliques = [0, 1, 2].map(() => { const a = new Audio(srcClique); a.preload = 'auto'; a.volume = 0.6; return a; });
+    let k = 0, tocouEntrada = false, ultimo = 0;
+    const tocar = a => { try { a.currentTime = 0; const p = a.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} };
+    const noToque = e => {
+      const agora = Date.now(); if (agora - ultimo < 350) return; ultimo = agora; // touchend e click do mesmo toque contam uma vez
+      if (!tocouEntrada) { tocouEntrada = true; tocar(somEntrada); return; }
+      if (e.target && e.target.closest && e.target.closest('button, a, [role=tab], [role=button], label')) tocar(cliques[k++ % cliques.length]);
     };
-    document.addEventListener('pointerdown', e => {
-      try {
-        if (!tocouEntrada) { tocouEntrada = true; entrada(); return; }
-        if (e.target.closest('button, a, [role=tab], [role=button], label')) clique();
-      } catch (er) {}
-    }, { capture: true, passive: true });
+    document.addEventListener('touchend', noToque, { capture: true, passive: true });
+    document.addEventListener('click', noToque, { capture: true, passive: true });
   })();

@@ -1,6 +1,6 @@
 // Clube Centaurus: guarda o site no aparelho para abrir rápido, até com internet fraca.
 // Troque o número da versão quando quiser forçar todo mundo a baixar tudo de novo.
-const VERSAO = 'centaurus-v23';
+const VERSAO = 'centaurus-v24';
 const BASE = ['./', 'index.html', 'style.css', 'script.js', 'escudo-novo-480.webp', 'icon-192.png', 'manifest.webmanifest'];
 
 self.addEventListener('install', e => {
