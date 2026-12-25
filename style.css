@@ -2402,3 +2402,22 @@ input.tremer{border-color:#FF5A5A!important;box-shadow:0 0 0 3px rgba(255,90,90,
 @media(max-width:420px){#aviso .unidades li .unidade-btn.uni-banner .unidade-ico{width:64px!important;height:64px!important}.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner{grid-template-columns:72px minmax(0,1fr) auto!important}.uni-pagina .uni-cab.uni-banner .uni-cab-ico{width:72px!important;height:72px!important}}
 #aviso .unidades li .unidade-btn.tema-delta .unidade-pts{background:#14275a!important}#aviso .unidades li .unidade-btn.tema-delta .unidade-pts small{color:#fff!important}
 #aviso .unidades li .unidade-btn.uni-banner .unidade-pts small{color:#fff!important;opacity:.9}
+
+/* topo da unidade aberta como banner (regras fortes, vencem o estilo antigo da bandeirola) */
+.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner{grid-template-columns:96px minmax(0,1fr) auto!important;min-height:120px;padding:14px 16px!important}
+.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner .uni-cab-ico{width:96px!important;height:96px!important;clip-path:none!important;border-radius:16px!important;padding:5px!important;color:inherit!important}
+.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner .uni-cab-ico img{width:100%!important;height:100%!important;object-fit:contain!important;border-radius:12px!important}
+.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner.tema-beta .uni-cab-ico,.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner.tema-gama .uni-cab-ico,.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner.tema-zeta .uni-cab-ico{background:#000!important}
+.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner.tema-delta .uni-cab-ico{background:#fff!important}
+.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner.tema-beta .uni-cab-ico{box-shadow:0 0 0 2px #f8c81c,0 6px 14px rgba(0,0,0,.4)!important}
+.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner.tema-gama .uni-cab-ico{box-shadow:0 0 0 2px #36d4ff,0 0 14px rgba(54,212,255,.55)!important}
+.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner.tema-zeta .uni-cab-ico{box-shadow:0 0 0 2px #f2b51c,0 6px 14px rgba(0,0,0,.45)!important}
+.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner.tema-delta .uni-cab-ico{box-shadow:0 0 0 2px #14275a,0 6px 14px rgba(0,0,0,.25)!important}
+.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner .uni-cab-nome{color:#fff!important;text-shadow:0 2px 6px rgba(0,0,0,.5)}
+.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner .uni-cab-sub{color:#e6ecff!important}
+.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner.tema-delta .uni-cab-nome{color:#14275a!important;text-shadow:none}
+.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner.tema-delta .uni-cab-sub{color:#33416a!important}
+.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner .uni-cab-pts{background:rgba(0,0,0,.5)!important}
+.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner.tema-delta .uni-cab-pts{background:#14275a!important}
+@media(max-width:420px){.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner{grid-template-columns:76px minmax(0,1fr) auto!important}.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner .uni-cab-ico{width:76px!important;height:76px!important}}
+#aviso .unidades li .unidade-btn.tema-delta .unidade-seta{color:#fff!important}
