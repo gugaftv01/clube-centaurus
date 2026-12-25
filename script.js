@@ -506,7 +506,7 @@
     { nome: 'Alfa',  simbolo: 'Α', icone: '', pontos: 0, membros: [] }
   ];
   // Logos das unidades (WebP do próprio site) e o tema do banner de cada uma no Portal
-  const LOGO_UNI = { Beta: 'uni-beta.webp', Gama: 'uni-gama.webp', Zeta: 'uni-zeta.webp', Delta: 'uni-delta.webp' };
+  const LOGO_UNI = { Beta: 'uni-beta.webp', Gama: 'uni-gama.webp', Zeta: 'uni-zeta.webp', Delta: 'uni-delta.webp', Sigma: 'uni-sigma.webp', Alfa: 'uni-alfa.webp' };
   const logoUni = u => LOGO_UNI[u.nome] || u.icone || '';
   const bannerUni = u => LOGO_UNI[u.nome] ? ` uni-banner tema-${u.nome.toLowerCase()}` : '';
   const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
