@@ -1413,6 +1413,50 @@
     x.tabIndex = sel ? 0 : -1;
     document.getElementById(x.getAttribute('aria-controls')).hidden = !sel;
   });
+
+  // interruptor: o escudo desliza entre "Ranking das unidades" e "Ranking dos membros"
+  (() => {
+    const caixa = rkAbas[0] && rkAbas[0].parentElement;
+    if (!caixa) return;
+    caixa.classList.add('rk-switch');
+    const trilho = document.createElement('span'); trilho.className = 'rk-trilho'; trilho.setAttribute('aria-hidden', 'true');
+    const bola = document.createElement('span'); bola.className = 'rk-escudo-bola'; bola.setAttribute('aria-hidden', 'true');
+    caixa.append(trilho, bola);
+    const fim = () => caixa.clientWidth - bola.offsetWidth - 12;
+    const meio = () => caixa.clientWidth / 2 - 6;
+    const pos = () => {
+      const direita = rkAbas[1].getAttribute('aria-selected') === 'true';
+      bola.style.transform = `translateX(${direita ? fim() : 0}px)`;
+      trilho.style.transform = `translateX(${direita ? meio() : 0}px)`;
+    };
+    rkAbas.forEach(b => b.addEventListener('click', () => requestAnimationFrame(pos)));
+    window.addEventListener('resize', pos);
+    if (window.ResizeObserver) new ResizeObserver(pos).observe(caixa);
+    new MutationObserver(pos).observe(rkAbas[1], { attributes: true, attributeFilter: ['aria-selected'] });
+    let x0 = null, base = 0, mexeu = false;
+    bola.addEventListener('pointerdown', e => {
+      x0 = e.clientX; mexeu = false;
+      base = rkAbas[1].getAttribute('aria-selected') === 'true' ? fim() : 0;
+      caixa.classList.add('arrastando'); bola.setPointerCapture(e.pointerId); e.preventDefault();
+    });
+    bola.addEventListener('pointermove', e => {
+      if (x0 === null) return;
+      const dx = e.clientX - x0; if (Math.abs(dx) > 4) mexeu = true;
+      const x = Math.max(0, Math.min(fim(), base + dx));
+      bola.style.transform = `translateX(${x}px)`;
+      trilho.style.transform = `translateX(${x / Math.max(1, fim()) * meio()}px)`;
+    });
+    const soltar = e => {
+      if (x0 === null) return;
+      const dx = e.clientX - x0; x0 = null; caixa.classList.remove('arrastando');
+      const x = Math.max(0, Math.min(fim(), base + dx));
+      const alvo = mexeu ? (x > fim() / 2 ? rkAbas[1] : rkAbas[0]) : (base > 0 ? rkAbas[0] : rkAbas[1]);
+      alvo.click(); requestAnimationFrame(pos);
+    };
+    bola.addEventListener('pointerup', soltar);
+    bola.addEventListener('pointercancel', soltar);
+    requestAnimationFrame(pos);
+  })();
   rkAbas.forEach((a, i) => {
     a.addEventListener('click', () => abrirRk(a));
     a.addEventListener('keydown', e => {
