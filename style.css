@@ -2714,3 +2714,7 @@ body.portal-aberto .sobe-topo{display:none!important}
 
 /* v85: Beta de volta como na versão 76 (só a Beta) */
 #aviso #rk-uni .unidades li .unidade-btn.uni-banner.tema-beta .unidade-nome{color:#fff!important;text-shadow:0 2px 4px rgba(0,10,60,.8)!important}
+
+/* v86: no ranking dos membros, a palavra "pontos" embaixo do número */
+#aviso #rk-mem .top10 .pts{display:inline-flex!important;flex-direction:column;align-items:center;line-height:1!important}
+#aviso #rk-mem .top10 .pts::after{content:"pontos";display:block;margin-top:3px;font:800 12px/1 "Barlow Condensed",var(--pt-fonte);letter-spacing:.04em;text-transform:uppercase;color:#f6e188;text-shadow:0 1px 2px rgba(0,0,0,.6)}
