@@ -487,7 +487,7 @@ a:focus-visible{outline:3px solid var(--amarelo);outline-offset:2px}
 .diretoria span{font:700 11px system-ui,sans-serif;letter-spacing:2px;text-transform:uppercase;color:var(--vermelho)}
 .diretoria b{font-size:17px;color:#17224a}
 #historia-texto p.hist-fim{position:relative;isolation:isolate;padding:46px 18px;margin-top:28px}
-#historia-texto p.hist-fim::before{content:"";position:absolute;inset:0;z-index:-1;background:url(emblema-desbravadores.svg) center/contain no-repeat;opacity:.16}
+#historia-texto p.hist-fim::before{content:"";position:absolute;inset:0;z-index:-1;background:url(emblema-desbravadores.webp) center/contain no-repeat;opacity:.16}
 
 /* ===== Nossa história: linha do tempo profissional ===== */
 .linha-tempo{max-width:980px;margin:56px auto 0;color:#17224a}
@@ -513,7 +513,7 @@ a:focus-visible{outline:3px solid var(--amarelo);outline-offset:2px}
 .ano-nav button:focus-visible{outline:3px solid var(--amarelo);outline-offset:2px}
 .ano-cont{font:700 13px system-ui,sans-serif;letter-spacing:1px;color:#5a6688}
 .linha-tempo .hist-fim{position:relative;isolation:isolate;margin:34px auto 0;max-width:760px;padding:52px 18px;text-align:center;font-family:Georgia,"Noto Serif",serif;font-style:italic;font-weight:700;font-size:clamp(19px,2.2vw,24px);line-height:1.5;color:var(--vermelho)}
-.linha-tempo .hist-fim::before{content:"";position:absolute;inset:0;z-index:-1;background:url(emblema-desbravadores.svg) center/contain no-repeat;opacity:.16}
+.linha-tempo .hist-fim::before{content:"";position:absolute;inset:0;z-index:-1;background:url(emblema-desbravadores.webp) center/contain no-repeat;opacity:.16}
 @media(max-width:700px){
   .linha-tempo{margin-top:40px}
   .linha-tempo .anos button{font-size:11px;gap:6px}
@@ -2721,3 +2721,18 @@ body.portal-aberto .sobe-topo{display:none!important}
 
 /* v87: a página não pula ao trocar de ano */
 .linha-tempo{overflow-anchor:none}
+
+/* v88: logos do Centaurus e dos Desbravadores mais visíveis e nítidos */
+#historia-texto p.hist-fim::before,.linha-tempo .hist-fim::before{opacity:.26!important}
+.linha-tempo .ficha::after{opacity:.24!important}
+#aviso #rk-mem .top10::before{opacity:.16!important}
+.mem-tela .cal-mem::before{opacity:.12!important}
+.marca img,.brasao,.junta-escudo,.esc-final,.ag-escudo,.portal-barra img{image-rendering:auto;-webkit-backface-visibility:hidden}
+/* v88: espaço dos momentos dos anos novos */
+.linha-tempo .ano-momentos{grid-column:2;margin:6px 0 0}
+.linha-tempo .ano-momentos .mom-carregando{display:flex;align-items:center;justify-content:center;gap:12px;min-height:150px;border:3px dashed #b9c6ea;border-radius:18px;background:#f1f4fc;font:700 16px system-ui,sans-serif;color:#2b3a6b}
+.linha-tempo .ano-momentos .mom-roda{width:22px;height:22px;border-radius:50%;border:3px solid #c9d3f0;border-top-color:#d7262c;animation:mom-gira 1s linear infinite}
+@keyframes mom-gira{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.linha-tempo .ano-momentos .mom-roda{animation:none}}
+.linha-tempo .ano-momentos figcaption{margin-top:8px;font:600 13px system-ui,sans-serif;color:#5A6688;text-align:center}
+@media(max-width:700px){.linha-tempo .ano-momentos{grid-column:1;margin-top:16px}}
