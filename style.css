@@ -2779,3 +2779,9 @@ img,svg,video{max-width:100%}
   .mem-tela{font-size:14px}
   .mem-tela [role=grid] [role=gridcell],.cal-membro .cal-dia{font-size:11px!important}
 }
+
+/* v92: no celular e no tablet o fim da página não balança nem pula (sem o "elástico" do aparelho) */
+@media (hover:none),(pointer:coarse){html,body{overscroll-behavior-y:none!important}}
+/* v92: número da versão visível no rodapé e no fim do Portal */
+.copy{color:rgba(238,242,255,.8)!important;font-size:13px!important;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+#aviso .portal-versao{margin:18px auto 0;padding:12px 16px calc(18px + env(safe-area-inset-bottom));text-align:center;font:600 13px system-ui,sans-serif;color:rgba(238,242,255,.75)}

@@ -1647,3 +1647,11 @@
   window.addEventListener('wheel', e => { if (e.deltaY > 0 && noFim()) esticar(Math.min(e.deltaY, 60) * 0.35); }, { passive: true });
 })();
 
+// v92: o número da versão também aparece no fim do Portal do Membro (no app instalado o rodapé do site fica escondido atrás do Portal)
+(() => {
+  const c = document.querySelector('.copy'), av = document.getElementById('aviso');
+  const m = c && c.textContent.match(/versão\s*(\d+)/);
+  if (!m || !av || av.querySelector('.portal-versao')) return;
+  const p = document.createElement('p'); p.className = 'portal-versao'; p.textContent = 'Clube Centaurus · versão ' + m[1];
+  av.appendChild(p);
+})();
