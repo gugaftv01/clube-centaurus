@@ -204,8 +204,15 @@
     medirContorno(); desenharContorno();
     if (anosVistos) mostrarLinhas(document.querySelector('#' + b.getAttribute('aria-controls') + ' p[data-edit]'));
   };
-  $('.ano-ant') && $('.ano-ant').addEventListener('click', () => { const i = anoBtns.findIndex(x => x.getAttribute('aria-selected') === 'true'); if (i > 0) abrirAno(anoBtns[i - 1]); });
-  $('.ano-prox') && $('.ano-prox').addEventListener('click', () => { const i = anoBtns.findIndex(x => x.getAttribute('aria-selected') === 'true'); if (i < anoBtns.length - 1) abrirAno(anoBtns[i + 1]); });
+  // v87: ao trocar de ano pelas setinhas, a setinha fica parada embaixo do dedo e só o conteúdo de cima muda
+  const trocarParado = (btn, alvo) => {
+    const antes = btn.getBoundingClientRect().top;
+    abrirAno(alvo);
+    const depois = btn.getBoundingClientRect().top;
+    if (Math.abs(depois - antes) > 1) window.scrollTo({ top: window.scrollY + (depois - antes), behavior: 'instant' });
+  };
+  $('.ano-ant') && $('.ano-ant').addEventListener('click', e => { const i = anoBtns.findIndex(x => x.getAttribute('aria-selected') === 'true'); if (i > 0) trocarParado(e.currentTarget, anoBtns[i - 1]); });
+  $('.ano-prox') && $('.ano-prox').addEventListener('click', e => { const i = anoBtns.findIndex(x => x.getAttribute('aria-selected') === 'true'); if (i < anoBtns.length - 1) trocarParado(e.currentTarget, anoBtns[i + 1]); });
   // os textos dos anos e a Lei aparecem linha por linha quando a pessoa chega neles
   (() => {
     const lt = document.getElementById('linha-tempo');
