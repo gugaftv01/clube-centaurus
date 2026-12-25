@@ -2814,3 +2814,30 @@ img,svg,video{max-width:100%}
   .linha-tempo .ano-montagem .m13 .m-c img{aspect-ratio:1/1!important}
   .linha-tempo .ano-montagem .m13 .n11 img,.linha-tempo .ano-montagem .m13 .n12 img{aspect-ratio:4/3!important}
 }
+
+/* v95: as 16 fotos de 2021, a primeira no meio */
+.montagem.m16{grid-template-columns:repeat(12,minmax(0,1fr))!important;grid-template-areas:"s1 s1 s1 c c c c c c s2 s2 s2" "s3 s3 s3 c c c c c c s4 s4 s4" "s5 s5 s5 c c c c c c s6 s6 s6" "b1 b1 b1 b1 b2 b2 b2 b2 b3 b3 b3 b3" "b4 b4 b4 b4 b5 b5 b5 b5 b6 b6 b6 b6" "b7 b7 b7 b7 b8 b8 b8 b8 b9 b9 b9 b9"!important}
+.montagem.m16 .m-c{grid-area:c}
+.montagem.m16 .n1{grid-area:s1}
+.montagem.m16 .n2{grid-area:s2}
+.montagem.m16 .n3{grid-area:s3}
+.montagem.m16 .n4{grid-area:s4}
+.montagem.m16 .n5{grid-area:s5}
+.montagem.m16 .n6{grid-area:s6}
+.montagem.m16 .n7{grid-area:b1}
+.montagem.m16 .n8{grid-area:b2}
+.montagem.m16 .n9{grid-area:b3}
+.montagem.m16 .n10{grid-area:b4}
+.montagem.m16 .n11{grid-area:b5}
+.montagem.m16 .n12{grid-area:b6}
+.montagem.m16 .n13{grid-area:b7}
+.montagem.m16 .n14{grid-area:b8}
+.montagem.m16 .n15{grid-area:b9}
+.linha-tempo .ano-montagem .m16 .m-c img{aspect-ratio:auto!important;height:100%}
+.linha-tempo .ano-montagem .m16 .dfoto img{aspect-ratio:4/3!important}
+.linha-tempo .ano-montagem .m16 .m-c img{aspect-ratio:auto!important}
+@media(max-width:700px){
+  .montagem.m16{grid-template-columns:1fr 1fr!important;grid-template-areas:"c c" "s1 s2" "s3 s4" "s5 s6" "b1 b2" "b3 b4" "b5 b6" "b7 b8" "b9 b9"!important}
+  .linha-tempo .ano-montagem .m16 .m-c img{aspect-ratio:1/1!important}
+  .linha-tempo .ano-montagem .m16 .n15 img{aspect-ratio:2/1!important}
+}
