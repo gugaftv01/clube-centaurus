@@ -1537,7 +1537,7 @@
 }
 
   // Som do app instalado: som de entrada próprio do clube no primeiro toque depois de abrir, e um clique leve nos botões.
-  // Os sons são arquivos MP3 do próprio site (som-entrada.mp3 e som-clique-mouse.mp3, o clique de mouse dos botões), tocados num <audio>, o jeito que o iPhone aceita.
+  // Os sons são arquivos MP3 do próprio site (som-entrada.mp3 e som-clique-mouse.mp3, o clique de mouse; no Portal do Membro, som-toque-portal.mp3 dos botões), tocados num <audio>, o jeito que o iPhone aceita.
   (() => {
     const instalado = (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches)) || navigator.standalone === true;
     if (!instalado || typeof Audio === 'undefined') return;
@@ -1545,6 +1545,7 @@
     const novo = (arq, vol) => { const a = new Audio(arq); a.preload = 'auto'; a.volume = vol; try { a.load(); } catch (e) {} return a; };
     const somEntrada = novo('som-entrada.mp3', 1);
     const cliques = [0, 1, 2].map(() => novo('som-clique-mouse.mp3', 0.4));
+    const cliquesPortal = [0, 1, 2].map(() => novo('som-toque-portal.mp3', 0.45));
     let k = 0, tocouEntrada = false, tentando = false, ultimo = 0;
     const tocar = a => { try { a.currentTime = 0; } catch (e) {} try { return a.play(); } catch (e) { return Promise.reject(e); } };
     const noToque = e => {
@@ -1556,7 +1557,7 @@
         Promise.resolve(p).then(() => { tocouEntrada = true; }, () => {}).finally(() => { tentando = false; });
         return;
       }
-      if (e.target && e.target.closest && e.target.closest('button, a, [role=tab], [role=button], label')) { const c = tocar(cliques[k++ % cliques.length]); if (c && c.catch) c.catch(() => {}); }
+      if (e.target && e.target.closest && e.target.closest('button, a, [role=tab], [role=button], label')) { const lista = document.body.classList.contains('portal-aberto') ? cliquesPortal : cliques; const c = tocar(lista[k++ % lista.length]); if (c && c.catch) c.catch(() => {}); }
     };
     document.addEventListener('touchend', noToque, { capture: true, passive: true });
     document.addEventListener('click', noToque, { capture: true, passive: true });
