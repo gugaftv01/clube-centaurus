@@ -1536,44 +1536,27 @@
   })();
 }
 
-  // Som do app instalado: um som de entrada próprio do clube (dois toques graves e um brilho) no primeiro toque depois de abrir, e um clique leve nos botões.
-  // No iPhone o som é montado como um arquivo WAV na hora e tocado num <audio>, que toca no toque da tela e não fica mudo como o Web Audio.
+  // Som do app instalado: som de entrada próprio do clube no primeiro toque depois de abrir, e um clique leve nos botões.
+  // Os sons são arquivos MP3 do próprio site (som-entrada.mp3 e som-clique.mp3), tocados num <audio>, o jeito que o iPhone aceita.
   (() => {
-    const instalado = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    const instalado = (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches)) || navigator.standalone === true;
     if (!instalado || typeof Audio === 'undefined') return;
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
-    const SR = 22050;
-    const wav = (seg, gera) => {
-      const n = Math.round(SR * seg), buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
-      const txt = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
-      txt(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); txt(8, 'WAVE'); txt(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
-      v.setUint32(24, SR, true); v.setUint32(28, SR * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); txt(36, 'data'); v.setUint32(40, n * 2, true);
-      for (let i = 0; i < n; i++) { const x = Math.max(-1, Math.min(1, gera(i / SR))); v.setInt16(44 + i * 2, x * 32767, true); }
-      return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
-    };
-    // toque grave: começa um pouco mais agudo e cai, com subida rápida e queda suave
-    const bumbo = (t, t0, f, dur, vol) => {
-      const x = t - t0; if (x < 0 || x > dur) return 0;
-      const fase = 2 * Math.PI * (f * x + f * 0.9 * 0.09 * (1 - Math.exp(-x / 0.09)));
-      const env = Math.min(1, x / 0.012) * Math.exp(-x * 5 / dur);
-      return Math.sin(fase) * env * vol;
-    };
-    const brilho = (t, t0, f, dur, vol) => {
-      const x = t - t0; if (x < 0 || x > dur) return 0;
-      const tri = 2 / Math.PI * Math.asin(Math.sin(2 * Math.PI * f * x));
-      return tri * Math.min(1, x / 0.25) * Math.exp(-Math.max(0, x - 0.25) * 3) * vol;
-    };
-    const srcEntrada = wav(1.9, t => bumbo(t, 0.02, 82, 0.45, 0.7) + bumbo(t, 0.26, 61, 1.1, 0.9) + brilho(t, 0.28, 196, 1.6, 0.06) + brilho(t, 0.28, 293.7, 1.6, 0.048) + brilho(t, 0.28, 392, 1.6, 0.036));
-    let sem = 12345; const ruido = () => { sem = (sem * 1103515245 + 12345) & 0x7fffffff; return sem / 0x3fffffff - 1; };
-    let ant = 0; const srcClique = wav(0.03, t => { const r = ruido(), y = r - ant; ant = r; return y * 0.5 * Math.pow(Math.max(0, 1 - t / 0.025), 4); });
-    const somEntrada = new Audio(srcEntrada); somEntrada.preload = 'auto';
-    const cliques = [0, 1, 2].map(() => { const a = new Audio(srcClique); a.preload = 'auto'; a.volume = 0.6; return a; });
-    let k = 0, tocouEntrada = false, ultimo = 0;
-    const tocar = a => { try { a.currentTime = 0; const p = a.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} };
+    const novo = (arq, vol) => { const a = new Audio(arq); a.preload = 'auto'; a.volume = vol; try { a.load(); } catch (e) {} return a; };
+    const somEntrada = novo('som-entrada.mp3', 1);
+    const cliques = [0, 1, 2].map(() => novo('som-clique.mp3', 0.7));
+    let k = 0, tocouEntrada = false, tentando = false, ultimo = 0;
+    const tocar = a => { try { a.currentTime = 0; } catch (e) {} try { return a.play(); } catch (e) { return Promise.reject(e); } };
     const noToque = e => {
       const agora = Date.now(); if (agora - ultimo < 350) return; ultimo = agora; // touchend e click do mesmo toque contam uma vez
-      if (!tocouEntrada) { tocouEntrada = true; tocar(somEntrada); return; }
-      if (e.target && e.target.closest && e.target.closest('button, a, [role=tab], [role=button], label')) tocar(cliques[k++ % cliques.length]);
+      if (!tocouEntrada) {
+        if (tentando) return; tentando = true;
+        const p = tocar(somEntrada);
+        // só conta como tocado quando o celular deixou tocar; se não deixou (ex.: o toque foi uma rolagem), tenta no próximo toque
+        Promise.resolve(p).then(() => { tocouEntrada = true; }, () => {}).finally(() => { tentando = false; });
+        return;
+      }
+      if (e.target && e.target.closest && e.target.closest('button, a, [role=tab], [role=button], label')) { const c = tocar(cliques[k++ % cliques.length]); if (c && c.catch) c.catch(() => {}); }
     };
     document.addEventListener('touchend', noToque, { capture: true, passive: true });
     document.addEventListener('click', noToque, { capture: true, passive: true });
