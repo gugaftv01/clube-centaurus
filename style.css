@@ -2675,3 +2675,11 @@ html,body,#aviso,.mem-tela{overflow-x:clip}
 
 /* v79: no site, nada fica subindo e descendo sozinho sem parar (ícones dos ideais, peças flutuando e a setinha do "Role para baixo") */
 .ideal-ico,.flutua,.flutua.rev.on,.role svg{animation:none!important}
+
+/* v80: a setinha amarela de voltar ao topo não aparece no Portal do Membro */
+body.portal-aberto .sobe-topo{display:none!important}
+
+/* v80: o seletor dos rankings some ao descer a tela e volta, preso embaixo do cabeçalho, quando puxa pra cima */
+#aviso .ranking-abas.rk-switch{position:sticky!important;top:calc(var(--barra-h,110px) + 6px);z-index:3;transition:transform .25s ease,opacity .25s ease}
+#aviso .ranking-abas.rk-switch.esconde{transform:translateY(calc(-100% - var(--barra-h,110px) - 20px));opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){#aviso .ranking-abas.rk-switch{transition:none}}

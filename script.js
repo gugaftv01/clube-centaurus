@@ -1390,8 +1390,10 @@
     if (av && bar) av.addEventListener('scroll', () => {
       const y = av.scrollTop, tit = document.getElementById('rk-tit');
       const limite = tit ? tit.offsetTop + tit.offsetHeight : bar.offsetHeight + 60;
-      if (y > ultimo + 4 && y > limite) { bar.classList.add('esconde'); fecharLid(); }
-      else if (y < ultimo - 4 || y <= limite) bar.classList.remove('esconde');
+      const abas = av.querySelector('.ranking-abas');
+      av.style.setProperty('--barra-h', bar.offsetHeight + 'px');
+      if (y > ultimo + 4 && y > limite) { bar.classList.add('esconde'); if (abas) abas.classList.add('esconde'); fecharLid(); }
+      else if (y < ultimo - 4 || y <= limite) { bar.classList.remove('esconde'); if (abas) abas.classList.remove('esconde'); }
       ultimo = y;
     }, { passive: true });
   }
@@ -1585,7 +1587,7 @@
 }
 
   // Som do app instalado: som de entrada próprio do clube no primeiro toque depois de abrir, e um clique leve nos botões.
-  // Som de entrada (som-entrada.mp3) toca uma vez, no primeiro toque depois de abrir. O tique de madeira (som-toque-portal.mp3) só toca na liderança, ao dar ou tirar pontos. Tocados num <audio>, o jeito que o iPhone aceita.
+  // Som de entrada (som-entrada.mp3) toca uma vez, no primeiro toque depois de abrir. No Portal do Membro, todo toque em botão faz o tique de madeira (som-toque-portal.mp3), uma vez por toque, pra todo mundo. No site, os anos da Nossa história, o menu, os ícones do rodapé e a setinha de subir fazem o clique de mouse (som-clique-mouse.mp3). Tocados num <audio>, o jeito que o iPhone aceita.
   (() => {
     const instalado = (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches)) || navigator.standalone === true;
     if (!instalado || typeof Audio === 'undefined') return;
@@ -1593,10 +1595,12 @@
     const novo = (arq, vol) => { const a = new Audio(arq); a.preload = 'auto'; a.volume = vol; try { a.load(); } catch (e) {} return a; };
     const somEntrada = novo('som-entrada.mp3', 1);
     const cliques = [0, 1, 2].map(() => novo('som-toque-portal.mp3', 0.45));
-    let k = 0, tocouEntrada = false, tentando = false, ultimo = 0;
+    const mouses = [0, 1, 2].map(() => novo('som-clique-mouse.mp3', 0.5));
+    let k = 0, km = 0, tocouEntrada = false, tentando = false, ultimo = 0;
     const tocar = a => { try { a.currentTime = 0; } catch (e) {} try { return a.play(); } catch (e) { return Promise.reject(e); } };
     const noToque = e => {
-      const agora = Date.now(); if (agora - ultimo < 350) return; ultimo = agora; // touchend e click do mesmo toque contam uma vez
+      const agora = Date.now(); if (agora - ultimo < 350) return; // touchend e click do mesmo toque contam uma vez
+      if (e.type === 'click' || !tocouEntrada) ultimo = agora;
       if (!tocouEntrada) {
         if (tentando) return; tentando = true;
         const p = tocar(somEntrada);
@@ -1604,7 +1608,14 @@
         Promise.resolve(p).then(() => { tocouEntrada = true; }, () => {}).finally(() => { tentando = false; });
         return;
       }
-      if (e.target && e.target.closest && e.target.closest('.lid-chip')) { const c = tocar(cliques[k++ % cliques.length]); if (c && c.catch) c.catch(() => {}); }
+      // o toque de botão vem só do click (não toca ao rolar a tela), uma vez por toque
+      if (e.type !== 'click' || !e.target || !e.target.closest) return;
+      const alvo = e.target.closest('button, a, [role="tab"], [role="button"], label, summary, select, input[type="checkbox"], input[type="radio"]');
+      if (!alvo) return;
+      let c = null;
+      if (alvo.closest('#aviso, .mem-tela')) c = tocar(cliques[k++ % cliques.length]);
+      else if (alvo.closest('.anos, #menu, .rod-redes, .rodape, footer, .sobe-topo')) c = tocar(mouses[km++ % mouses.length]);
+      if (c && c.catch) c.catch(() => {});
     };
     document.addEventListener('touchend', noToque, { capture: true, passive: true });
     document.addEventListener('click', noToque, { capture: true, passive: true });
