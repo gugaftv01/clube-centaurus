@@ -2525,3 +2525,11 @@ input.tremer{border-color:#FF5A5A!important;box-shadow:0 0 0 3px rgba(255,90,90,
 #aviso .unidades li .unidade-btn.uni-banner.tema-beta .unidade-seta{background:#1f4fe0!important;color:#fff!important;text-shadow:none!important}
 #aviso .unidades li .unidade-btn.uni-banner.tema-sigma .unidade-seta{background:#c8407a!important;color:#fff!important;text-shadow:none!important}
 #aviso .unidades li .unidade-btn.uni-banner.tema-alfa .unidade-seta{background:#7a1426!important;color:#fff!important;text-shadow:none!important}
+
+/* v56: topo da Delta aberta com a estrela à esquerda e a constelação mais alta, longe do logo */
+.uni-pagina .uni-slot>.membros.pg-tema>.uni-cab.uni-banner.tema-delta{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 120' preserveAspectRatio='xMaxYMid slice'%3E%3Cpath d='M140 120C200 90 250 60 300 18V48C258 80 214 104 170 120Z' fill='%2314275a'/%3E%3Cpath d='M176 120C226 98 266 76 300 54V68C270 90 236 108 206 120Z' fill='%23f2b51c'/%3E%3Cg fill='%2314275a'%3E%3Ccircle cx='242' cy='9' r='3'/%3E%3Ccircle cx='258' cy='4' r='2.5'/%3E%3Ccircle cx='270' cy='15' r='3'/%3E%3Ccircle cx='284' cy='7' r='2.5'/%3E%3Ccircle cx='296' cy='19' r='2'/%3E%3C/g%3E%3Cpath d='M242 9 258 4 270 15 284 7 296 19' stroke='%2314275a' stroke-width='1.2' fill='none' opacity='.6'/%3E%3Cpath d='M124 34l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z' fill='%23f2b51c'/%3E%3C/svg%3E") right center/auto 100% no-repeat,linear-gradient(115deg,#ffffff 0%,#f4f6fb 70%,#e8edf7 100%)!important}
+/* nome de cada unidade no ranking na cor dela, legível sobre o banner */
+#aviso .unidades li .unidade-btn.uni-banner.tema-zeta .unidade-nome{color:#f2b51c!important;text-shadow:0 2px 4px rgba(0,0,0,.6)!important}
+#aviso .unidades li .unidade-btn.uni-banner.tema-gama .unidade-nome{color:#3fd0ff!important;text-shadow:0 2px 4px rgba(0,0,0,.65)!important}
+#aviso .unidades li .unidade-btn.uni-banner.tema-beta .unidade-nome{color:#7aa8ff!important;text-shadow:0 2px 4px rgba(0,0,0,.7)!important}
+#aviso .unidades li .unidade-btn.uni-banner.tema-sigma .unidade-nome{color:#ffc2dc!important;text-shadow:0 2px 4px rgba(60,0,30,.7)!important}
