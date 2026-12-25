@@ -1633,3 +1633,19 @@
     document.addEventListener('touchend', noToque, { capture: true, passive: true });
     document.addEventListener('click', noToque, { capture: true, passive: true });
   })();
+
+// v88: efeito de esticar no fim da página, em todas as telas (rodinha do mouse, trackpad e dedo)
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const alvos = () => [document.querySelector('main'), document.querySelector('footer, [role="contentinfo"], .rodape')].filter(Boolean);
+  let puxa = 0, solta = null, y0 = null;
+  const noFim = () => !document.body.classList.contains('portal-aberto') && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+  const aplica = anim => alvos().forEach(el => { el.style.transition = anim ? 'transform .45s cubic-bezier(.2,1.6,.4,1)' : 'none'; el.style.transform = puxa ? `translateY(${-puxa}px)` : ''; });
+  const voltar = () => { puxa = 0; aplica(true); };
+  const esticar = d => { puxa = Math.min(90, puxa + d * (1 - puxa / 100)); aplica(false); clearTimeout(solta); solta = setTimeout(voltar, 140); };
+  window.addEventListener('wheel', e => { if (e.deltaY > 0 && noFim()) esticar(Math.min(e.deltaY, 60) * 0.35); }, { passive: true });
+  window.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; }, { passive: true });
+  window.addEventListener('touchmove', e => { if (y0 == null) return; const y = e.touches[0].clientY, d = y0 - y; y0 = y; if (d > 0 && noFim()) { clearTimeout(solta); puxa = Math.min(90, puxa + d * 0.45 * (1 - puxa / 100)); aplica(false); } }, { passive: true });
+  window.addEventListener('touchend', () => { y0 = null; if (puxa) voltar(); }, { passive: true });
+})();
+
