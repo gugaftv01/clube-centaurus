@@ -2459,31 +2459,3 @@ input.tremer{border-color:#FF5A5A!important;box-shadow:0 0 0 3px rgba(255,90,90,
 .uni-pagina .uni-slot>.membros.pg-tema.pg-alfa .mem-btn{border-color:#7a142633!important}
 .uni-pagina .uni-slot>.membros.pg-tema.pg-sigma{--pg-logo:url("uni-sigma.webp");background:linear-gradient(180deg,#fbeef4 0%,#f1dce8 100%)!important}
 .uni-pagina .uni-slot>.membros.pg-tema.pg-sigma .mem-btn{border-color:#c8407a33!important}
-
-/* Ranking dos membros: nome grande, unidade e classe escritas embaixo, placar à direita */
-#aviso .top10{display:grid;gap:8px}
-#aviso .top10 li{padding:10px 12px!important;border-radius:14px!important}
-#aviso .top10-btn{gap:12px!important}
-#aviso .top10 .pos{flex:none;width:38px!important;height:38px!important;border-radius:50%!important;display:grid!important;place-items:center;font:800 17px/1 var(--pt-fonte)!important}
-#aviso .top10 .nome{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:2px}
-#aviso .top10 .nome .nome-t{font:800 20px/1.15 var(--pt-fonte)!important;color:var(--pt-texto-claro)!important;max-width:100%}
-#aviso .top10 .nome .uni{flex-basis:auto!important;font:600 13px/1.3 var(--pt-fonte)!important;color:var(--pt-texto-claro-2)!important;letter-spacing:.2px}
-#aviso .top10 .pts{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:64px;padding:6px 10px;border-radius:12px;background:rgba(0,0,0,.35);line-height:1}
-#aviso .top10 .pts b{font:800 26px/1 var(--pt-numero,var(--pt-fonte))!important;color:var(--pt-digito,#f4c64b)!important;font-variant-numeric:tabular-nums}
-#aviso .top10 .pts small{margin-top:3px;font:700 10px/1 var(--pt-fonte);letter-spacing:.8px;text-transform:uppercase;color:var(--pt-texto-claro-2)}
-#aviso .top10 li.podio .nome .nome-t{font-size:23px!important}
-#aviso .top10 li.podio .pts b{font-size:30px!important}
-#aviso .top10 li.ouro .pts b{color:var(--pt-ouro-claro)!important}
-#aviso .top10 li.vago{opacity:.6}
-
-/* Pontos com espaço próprio: os enfeites do banner param antes da faixa dos pontos, e nada encosta no número */
-#aviso .unidades li .unidade-btn.uni-banner{background-position:right 120px center!important}
-#aviso .unidades li .unidade-btn.uni-banner .unidade-pts{min-width:74px;padding:8px 10px!important;background:rgba(0,0,0,.55)!important;box-shadow:0 0 0 1px rgba(255,255,255,.18)}
-#aviso .unidades li .unidade-btn.uni-banner .unidade-pts b{white-space:nowrap;font-variant-numeric:tabular-nums}
-#aviso .unidades li .unidade-btn.tema-delta .unidade-pts{background:#14275a!important}
-#aviso .unidades li .unidade-btn.tema-alfa .unidade-pts{background:#7a1426!important}
-#aviso .unidades li .unidade-btn.tema-delta .unidade-seta{color:#14275a!important}
-#aviso .unidades li .unidade-btn.tema-alfa .unidade-seta{color:#7a1426!important}
-.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner{background-size:auto 56%,100% 100%,100% 100%!important;background-position:right top,0 0,0 0!important;background-repeat:no-repeat!important}
-.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner .uni-cab-pts{white-space:nowrap;min-width:84px}
-@media(max-width:420px){#aviso .unidades li .unidade-btn.uni-banner{background-position:right 108px center!important}#aviso .unidades li .unidade-btn.uni-banner .unidade-pts{min-width:66px}}
