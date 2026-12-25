@@ -2513,3 +2513,6 @@ input.tremer{border-color:#FF5A5A!important;box-shadow:0 0 0 3px rgba(255,90,90,
 @media(max-width:420px){.uni-pagina .uni-slot>.membros.pg-tema::before{top:280px!important}}
 .uni-pagina .mem-tela-in>.mem-voltar{display:flex!important;margin:12px 0 -46px 14px!important}
 .uni-pagina .mem-tela-in>.mem-voltar+.uni-slot{margin-top:0!important}
+.uni-pagina .uni-slot>.membros.pg-tema::before{opacity:.2!important}
+.uni-pagina .uni-slot>.membros.pg-tema .mem-btn{background:rgba(255,255,255,.74)!important}
+.uni-pagina .uni-slot>.membros.pg-tema .mem.top1 .mem-btn,.uni-pagina .uni-slot>.membros.pg-tema .mem.top2 .mem-btn,.uni-pagina .uni-slot>.membros.pg-tema .mem.top3 .mem-btn{background-color:rgba(255,255,255,.7)!important}
