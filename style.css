@@ -2374,14 +2374,3 @@ input.tremer{border-color:#FF5A5A!important;box-shadow:0 0 0 3px rgba(255,90,90,
 .uni-mom-add{display:block;width:100%;min-height:48px;margin-top:6px;border:0;border-radius:12px;background:#D21E26;color:#fff;font:800 18px/1 "Barlow Condensed",var(--pt-fonte);letter-spacing:.03em;text-transform:uppercase;cursor:pointer}
 .uni-mom-add+.uni-mom-lider{margin-top:10px}
 
-/* Tela de entrada do app instalado: escudo e "Toque pra entrar"; no toque toca o som e abre o site */
-html.app-ent body{overflow:hidden}
-html.app-ent::after{content:"";position:fixed;inset:0;z-index:9998;background:#060B1F}
-#entrada{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;background:radial-gradient(120% 80% at 50% 35%,#16245a 0%,#0B1736 45%,#060B1F 100%);color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .6s ease,transform .6s ease}
-#entrada img{width:min(70vw,340px);height:auto;filter:drop-shadow(0 10px 30px rgba(0,0,0,.55));animation:ent-pulsa 2.4s ease-in-out infinite}
-#entrada p{margin:0;font:800 clamp(22px,6vw,30px)/1 "Barlow Condensed",system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#F6C343}
-#entrada small{font:600 14px/1.3 system-ui,sans-serif;color:#C9D2EC}
-#entrada:focus{outline:none}#entrada:focus-visible p{text-decoration:underline;text-underline-offset:6px}
-#entrada.saindo{opacity:0;transform:scale(1.08);pointer-events:none}
-@keyframes ent-pulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
-@media (prefers-reduced-motion: reduce){#entrada img{animation:none}#entrada{transition:opacity .2s}#entrada.saindo{transform:none}}
