@@ -2736,3 +2736,6 @@ body.portal-aberto .sobe-topo{display:none!important}
 @media(prefers-reduced-motion:reduce){.linha-tempo .ano-momentos .mom-roda{animation:none}}
 .linha-tempo .ano-momentos figcaption{margin-top:8px;font:600 13px system-ui,sans-serif;color:#5A6688;text-align:center}
 @media(max-width:700px){.linha-tempo .ano-momentos{grid-column:1;margin-top:16px}}
+
+/* v90: o fim da página estica do jeito do próprio aparelho, sem pular */
+html,body{overscroll-behavior-y:auto}
