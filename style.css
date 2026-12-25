@@ -2453,7 +2453,7 @@ input.tremer{border-color:#FF5A5A!important;box-shadow:0 0 0 3px rgba(255,90,90,
 .uni-pagina .uni-slot>.membros>.uni-cab.uni-banner.tema-alfa .uni-cab-nome{color:#5c0f1d!important;text-shadow:none!important}
 .uni-pagina .uni-slot>.membros>.uni-cab.uni-banner.tema-alfa .uni-cab-sub{color:#6b3a40!important}
 .uni-pagina .uni-slot>.membros>.uni-cab.uni-banner.tema-alfa .uni-cab-pts{background:#7a1426!important}
-#aviso .unidades li .unidade-btn.tema-sigma,.uni-pagina .uni-slot>.membros>.uni-cab.tema-sigma{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 120' preserveAspectRatio='xMaxYMid slice'%3E%3Cpath d='M150 120 210 0H300V120Z' fill='%2313284a'/%3E%3Cpath d='M150 120 210 0H222L162 120Z' fill='%23e8b93a'/%3E%3Cg fill='%23f7ead8'%3E%3Ccircle cx='240' cy='24' r='2.4'/%3E%3Ccircle cx='256' cy='28' r='2'/%3E%3Ccircle cx='278' cy='30' r='2.6'/%3E%3Ccircle cx='290' cy='80' r='2'/%3E%3Ccircle cx='298' cy='100' r='2.4'/%3E%3Ccircle cx='236' cy='92' r='1.8'/%3E%3C/g%3E%3Cpath d='M240 24 256 28 278 30M290 80 298 100' stroke='%23f7ead8' stroke-width='1' fill='none' opacity='.7'/%3E%3Cpath d='M226 58l2 6 6 1-5 4 2 6-5-3-5 3 2-6-5-4 6-1z' fill='%23f7ead8'/%3E%3C/svg%3E") right center/auto 100% no-repeat,linear-gradient(115deg,#4a1030 0%,#a3305f 55%,#c8407a 100%)!important}
+#aviso .unidades li .unidade-btn.tema-sigma,.uni-pagina .uni-slot>.membros>.uni-cab.tema-sigma{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 120' preserveAspectRatio='xMaxYMid slice'%3E%3Cpath d='M150 120 210 0H300V120Z' fill='%2313284a'/%3E%3Cpath d='M150 120 210 0H222L162 120Z' fill='%23e8b93a'/%3E%3Cg fill='%23f7ead8'%3E%3Ccircle cx='240' cy='24' r='2.4'/%3E%3Ccircle cx='256' cy='28' r='2'/%3E%3Ccircle cx='278' cy='30' r='2.6'/%3E%3Ccircle cx='288' cy='8' r='2'/%3E%3Ccircle cx='298' cy='16' r='2.4'/%3E%3Ccircle cx='236' cy='92' r='1.8'/%3E%3C/g%3E%3Cpath d='M240 24 256 28 278 30M288 8 298 16' stroke='%23f7ead8' stroke-width='1' fill='none' opacity='.7'/%3E%3Cpath d='M226 58l2 6 6 1-5 4 2 6-5-3-5 3 2-6-5-4 6-1z' fill='%23f7ead8'/%3E%3C/svg%3E") right center/auto 100% no-repeat,linear-gradient(115deg,#4a1030 0%,#a3305f 55%,#c8407a 100%)!important}
 #aviso .unidades li .unidade-btn.tema-sigma .unidade-ico,.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner.tema-sigma .uni-cab-ico{background:#f9eddd!important;box-shadow:0 0 0 2px #e8b93a,0 6px 14px rgba(0,0,0,.4)!important}
 .uni-pagina .uni-slot>.membros.pg-tema.pg-alfa{--pg-logo:url("uni-alfa.webp");background:linear-gradient(180deg,#fbf6ee 0%,#f3e7d6 100%)!important}
 .uni-pagina .uni-slot>.membros.pg-tema.pg-alfa .mem-btn{border-color:#7a142633!important}
@@ -2580,3 +2580,7 @@ input.tremer{border-color:#FF5A5A!important;box-shadow:0 0 0 3px rgba(255,90,90,
 
 /* v64: Victor pediu tirar o "Melhor unidade" */
 #aviso .unidades li .unidade-btn .unidade-nome .melhor{display:none!important}
+
+/* v65: caixinha da Zeta de volta pro dourado claro */
+#aviso .unidades li .unidade-btn.uni-banner.tema-zeta .unidade-pts{background:#eeae16!important}
+#aviso .unidades li .unidade-btn.uni-banner.tema-zeta .unidade-pts b,#aviso .unidades li .unidade-btn.uni-banner.tema-zeta .unidade-pts small{color:#fff!important;text-shadow:0 1px 3px rgba(60,35,0,.75)!important}
