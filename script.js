@@ -731,7 +731,7 @@
       const m = todos[k];
       const cls = m ? (k < 3 ? 'podio ' + ['ouro', 'prata', 'bronze'][k] : '') : 'vago', selo = '';
       return m
-        ? `<li class="${cls}"><button type="button" class="top10-btn" data-ui="${m.ui}" data-idx="${m.idx}"><span class="pos">${k + 1}</span><span class="nome">${selo}<span class="nome-t">${esc(m.nome)}</span>${escClasse(m)}<span class="uni">${esc(m.unidade)}</span></span><span class="pts">${pts(m.pontos)}</span></button></li>`
+        ? `<li class="${cls}"><button type="button" class="top10-btn" data-ui="${m.ui}" data-idx="${m.idx}"><span class="pos">${k + 1}</span><span class="nome">${selo}<span class="nome-t">${esc(m.nome)}</span><span class="uni">Unidade ${esc(m.unidade)}${classeDe(m) ? ` · ${classeDe(m) === 'Agrupadas' ? 'Classes agrupadas' : esc(classeDe(m))}` : ''}</span></span><span class="pts"><b>${pts(m.pontos)}</b><small>pontos</small></span></button></li>`
         : `<li class="${cls}"><span class="pos">${k + 1}</span><span class="nome">${selo}Em breve</span><span class="pts">–</span></li>`;
     }).join('');
   };
