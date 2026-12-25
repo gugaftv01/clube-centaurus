@@ -1537,14 +1537,14 @@
 }
 
   // Som do app instalado: som de entrada próprio do clube no primeiro toque depois de abrir, e um clique leve nos botões.
-  // Os sons são arquivos MP3 do próprio site (som-entrada.mp3 e som-gota.mp3, a gota d'água dos botões), tocados num <audio>, o jeito que o iPhone aceita.
+  // Os sons são arquivos MP3 do próprio site (som-entrada.mp3 e som-gota2.mp3, a gota d'água dos botões), tocados num <audio>, o jeito que o iPhone aceita.
   (() => {
     const instalado = (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches)) || navigator.standalone === true;
     if (!instalado || typeof Audio === 'undefined') return;
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
     const novo = (arq, vol) => { const a = new Audio(arq); a.preload = 'auto'; a.volume = vol; try { a.load(); } catch (e) {} return a; };
     const somEntrada = novo('som-entrada.mp3', 1);
-    const cliques = [0, 1, 2].map(() => novo('som-gota.mp3', 0.5));
+    const cliques = [0, 1, 2].map(() => novo('som-gota2.mp3', 0.5));
     let k = 0, tocouEntrada = false, tentando = false, ultimo = 0;
     const tocar = a => { try { a.currentTime = 0; } catch (e) {} try { return a.play(); } catch (e) { return Promise.reject(e); } };
     const noToque = e => {
