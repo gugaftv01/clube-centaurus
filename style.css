@@ -2567,3 +2567,10 @@ input.tremer{border-color:#FF5A5A!important;box-shadow:0 0 0 3px rgba(255,90,90,
 .uni-pagina .uni-slot>.membros>.uni-cab .uni-cab-pts{padding:10px 16px 12px!important;border:2px solid rgba(255,255,255,.55)!important;box-shadow:0 6px 16px rgba(0,0,0,.4)!important}
 .uni-pagina .uni-slot>.membros>.uni-cab .uni-cab-pts b{font:900 48px/1 "Barlow Condensed",var(--pt-fonte)!important;letter-spacing:.01em;text-shadow:0 2px 4px rgba(0,0,0,.45)}
 .uni-pagina .uni-slot>.membros>.uni-cab .uni-cab-pts span{font:800 15px/1.1 "Barlow Condensed",var(--pt-fonte)!important;letter-spacing:.06em;text-transform:uppercase;color:#fff!important;opacity:1!important;margin-top:4px!important}
+
+/* v62: nomes das unidades com letra mais forte e "Melhor unidade" em destaque */
+#aviso .unidades li .unidade-btn.uni-banner .unidade-nome{font:900 30px/1.02 "Barlow Condensed",var(--pt-fonte)!important;letter-spacing:.03em!important;text-transform:uppercase}
+#aviso .unidades li .unidade-btn.uni-banner.tema-delta .unidade-nome{color:#0d1d4f!important;text-shadow:0 1px 0 rgba(255,255,255,.8)!important}
+#aviso .unidades li .unidade-btn.uni-banner.tema-alfa .unidade-nome{color:#7a1426!important;text-shadow:0 1px 0 rgba(255,255,255,.8)!important}
+#aviso .unidades li .unidade-btn.uni-banner .unidade-nome small{display:inline-block!important;margin-top:4px!important;padding:3px 10px!important;border-radius:999px;background:#d7262c!important;color:#fff!important;font:800 12px/1.2 "Barlow Condensed",var(--pt-fonte)!important;letter-spacing:.08em!important;text-transform:uppercase;text-shadow:none!important;opacity:1!important;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+@media(max-width:420px){#aviso .unidades li .unidade-btn.uni-banner .unidade-nome{font-size:26px!important}}
