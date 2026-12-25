@@ -2487,8 +2487,14 @@ input.tremer{border-color:#FF5A5A!important;box-shadow:0 0 0 3px rgba(255,90,90,
 @media(max-width:420px){#aviso .unidades li .unidade-btn.uni-banner{background-position:right 108px center!important}#aviso .unidades li .unidade-btn.uni-banner .unidade-pts{min-width:66px}}
 
 /* Logo enfeitando a unidade inteira: no topo, no meio dos membros, embaixo e no Relatório; e uma faixa no pé da página */
-.uni-pagina .uni-slot>.membros.pg-tema{padding-bottom:96px!important}
-.uni-pagina .uni-slot>.membros.pg-tema::before{top:0!important;bottom:0!important;left:0!important;right:0!important;width:auto!important;aspect-ratio:auto!important;transform:none!important;background:var(--pg-logo) center 330px/min(84%,440px) auto no-repeat,var(--pg-logo) center calc(100% - 120px)/min(64%,340px) auto no-repeat!important;opacity:.14!important}
+.uni-pagina .uni-slot>.membros.pg-tema{padding-bottom:96px!important;min-height:max(calc(100dvh - 44px),900px)}
+.uni-pagina .uni-slot>.membros.pg-tema.pg-gama{--pg-marca:url("uni-gama-marca.webp")}
+.uni-pagina .uni-slot>.membros.pg-tema.pg-zeta{--pg-marca:url("uni-zeta-marca.webp")}
+.uni-pagina .uni-slot>.membros.pg-tema.pg-beta{--pg-marca:url("uni-beta-marca.webp")}
+.uni-pagina .uni-slot>.membros.pg-tema.pg-delta{--pg-marca:url("uni-delta-marca.webp")}
+.uni-pagina .uni-slot>.membros.pg-tema.pg-sigma{--pg-marca:url("uni-sigma-marca.webp")}
+.uni-pagina .uni-slot>.membros.pg-tema.pg-alfa{--pg-marca:url("uni-alfa-marca.webp")}
+.uni-pagina .uni-slot>.membros.pg-tema::before{top:0!important;bottom:0!important;left:0!important;right:0!important;width:auto!important;aspect-ratio:auto!important;transform:none!important;background:var(--pg-marca) center 330px/min(78%,400px) auto no-repeat,var(--pg-marca) center calc(100% - 110px)/min(58%,300px) auto no-repeat!important;opacity:.17!important}
 .uni-pagina .uni-slot>.membros.pg-tema::after{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:0;height:72px;background:var(--pg-faixa);border-top:3px solid var(--pg-cor)}
 .uni-pagina .uni-slot>.membros.pg-tema .mem-btn{background:rgba(255,255,255,.78)!important}
 .uni-pagina .uni-slot>.membros.pg-tema .uni-rel-lista li,.uni-pagina .uni-slot>.membros.pg-tema .uni-mom-mes,.uni-pagina .uni-slot>.membros.pg-tema .uni-mom-vazio,.uni-pagina .uni-slot>.membros.pg-tema .lid-box{background-color:rgba(255,255,255,.78)!important}
