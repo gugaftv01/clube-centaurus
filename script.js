@@ -750,7 +750,7 @@
         <span class="unidade-pts"><b>${pts(u.pontos)}</b><small>pontos</small></span>
         <span class="unidade-seta" aria-hidden="true">›</span>
       </button>
-      <div class="membros" id="membros-${u.i}" hidden>
+      <div class="membros${LOGO_UNI[u.nome] ? ` pg-tema pg-${u.nome.toLowerCase()}` : ''}" id="membros-${u.i}" hidden>
         <div class="uni-cab${bannerUni(u)}"><span class="uni-cab-ico" aria-hidden="true">${logoUni(u) ? `<img src="${esc(logoUni(u))}" alt="" width="88" height="88" loading="lazy" decoding="async">` : u.simbolo}</span><div class="uni-cab-txt"><p class="uni-cab-nome">${esc(u.nome)}</p><p class="uni-cab-sub">${u.membros.length} ${u.membros.length === 1 ? 'desbravador' : 'desbravadores'}</p></div><p class="uni-cab-pts"><b>${pts(u.pontos)}</b><span>pontos</span></p></div>
         <div class="uni-abas" role="tablist" aria-label="Partes da unidade ${esc(u.nome)}"><button type="button" role="tab" data-uaba="membros" aria-selected="true">Membros</button><button type="button" role="tab" data-uaba="momentos" aria-selected="false" tabindex="-1">Momentos</button><button type="button" role="tab" data-uaba="relatorio" aria-selected="false" tabindex="-1">Relatório</button></div>
         <div class="uni-painel" data-painel="membros" role="tabpanel">
