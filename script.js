@@ -1596,6 +1596,7 @@
     const somEntrada = novo('som-entrada.mp3', 1);
     const cliques = [0, 1, 2].map(() => novo('som-toque-portal.mp3', 0.45));
     const mouses = [0, 1, 2].map(() => novo('som-clique-mouse.mp3', 0.5));
+    const jaTocou = new Set(); // cada botão toca uma vez por visita
     let k = 0, km = 0, tocouEntrada = false, tentando = false, ultimo = 0;
     const tocar = a => { try { a.currentTime = 0; } catch (e) {} try { return a.play(); } catch (e) { return Promise.reject(e); } };
     const noToque = e => {
@@ -1612,6 +1613,11 @@
       if (e.type !== 'click' || !e.target || !e.target.closest) return;
       const alvo = e.target.closest('button, a, [role="tab"], [role="button"], label, summary, select, input[type="checkbox"], input[type="radio"]');
       if (!alvo) return;
+      if (!alvo.closest('.lid-chip')) {
+        const chave = (alvo.closest('[id]') ? alvo.closest('[id]').id : '') + '|' + Object.entries(alvo.dataset || {}).join(',') + '|' + (alvo.getAttribute('aria-label') || alvo.textContent || '').trim().slice(0, 40);
+        if (jaTocou.has(chave)) return;
+        jaTocou.add(chave);
+      }
       let c = null;
       if (alvo.closest('#aviso, .mem-tela')) c = tocar(cliques[k++ % cliques.length]);
       else if (alvo.closest('.anos, #menu, .rod-redes, .rodape, footer, .sobe-topo')) c = tocar(mouses[km++ % mouses.length]);
