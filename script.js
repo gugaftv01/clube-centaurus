@@ -505,6 +505,10 @@
     { nome: 'Sigma', simbolo: 'Σ', icone: '', pontos: 0, membros: [] },
     { nome: 'Alfa',  simbolo: 'Α', icone: '', pontos: 0, membros: [] }
   ];
+  // Logos das unidades (WebP do próprio site) e o tema do banner de cada uma no Portal
+  const LOGO_UNI = { Beta: 'uni-beta.webp', Gama: 'uni-gama.webp', Zeta: 'uni-zeta.webp', Delta: 'uni-delta.webp' };
+  const logoUni = u => LOGO_UNI[u.nome] || u.icone || '';
+  const bannerUni = u => LOGO_UNI[u.nome] ? ` uni-banner tema-${u.nome.toLowerCase()}` : '';
   const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const pts = n => `${Number(n) || 0}`;
   const porPontos = (a, b) => (Number(b.pontos) || 0) - (Number(a.pontos) || 0);
@@ -739,15 +743,15 @@
     ordem.forEach(u => { uniDados[u.i] = u; });
     listaUnidades.innerHTML = ordem.map((u, k) => `
     <li>
-      <button type="button" class="unidade-btn" aria-expanded="false" aria-controls="membros-${u.i}">
+      <button type="button" class="unidade-btn${bannerUni(u)}" aria-expanded="false" aria-controls="membros-${u.i}">
         <span class="unidade-pos" aria-label="${k + 1}º lugar">${k + 1}º</span>
-        <span class="unidade-ico" aria-hidden="true">${u.icone ? `<img src="${esc(u.icone)}" alt="" width="58" height="58" loading="lazy">` : u.simbolo}</span>
+        <span class="unidade-ico" aria-hidden="true">${logoUni(u) ? `<img src="${esc(logoUni(u))}" alt="" width="76" height="76" loading="lazy" decoding="async">` : u.simbolo}</span>
         <span class="unidade-nome">${esc(u.nome)}${k === 0 && Number(u.pontos) > 0 ? '<span class="melhor">Melhor unidade</span>' : ''}</span>
         <span class="unidade-pts"><b>${pts(u.pontos)}</b><small>pontos</small></span>
         <span class="unidade-seta" aria-hidden="true">›</span>
       </button>
       <div class="membros" id="membros-${u.i}" hidden>
-        <div class="uni-cab"><span class="uni-cab-ico" aria-hidden="true">${u.icone ? `<img src="${esc(u.icone)}" alt="" width="58" height="58" loading="lazy">` : u.simbolo}</span><div class="uni-cab-txt"><p class="uni-cab-nome">${esc(u.nome)}</p><p class="uni-cab-sub">${u.membros.length} ${u.membros.length === 1 ? 'desbravador' : 'desbravadores'}</p></div><p class="uni-cab-pts"><b>${pts(u.pontos)}</b><span>pontos</span></p></div>
+        <div class="uni-cab${bannerUni(u)}"><span class="uni-cab-ico" aria-hidden="true">${logoUni(u) ? `<img src="${esc(logoUni(u))}" alt="" width="88" height="88" loading="lazy" decoding="async">` : u.simbolo}</span><div class="uni-cab-txt"><p class="uni-cab-nome">${esc(u.nome)}</p><p class="uni-cab-sub">${u.membros.length} ${u.membros.length === 1 ? 'desbravador' : 'desbravadores'}</p></div><p class="uni-cab-pts"><b>${pts(u.pontos)}</b><span>pontos</span></p></div>
         <div class="uni-abas" role="tablist" aria-label="Partes da unidade ${esc(u.nome)}"><button type="button" role="tab" data-uaba="membros" aria-selected="true">Membros</button><button type="button" role="tab" data-uaba="momentos" aria-selected="false" tabindex="-1">Momentos</button><button type="button" role="tab" data-uaba="relatorio" aria-selected="false" tabindex="-1">Relatório</button></div>
         <div class="uni-painel" data-painel="membros" role="tabpanel">
         ${u.membros.length
@@ -780,7 +784,7 @@
     listaUnidades.innerHTML = portalAtual.map((u, i) => `
     <li class="ed-uni">
       <div class="unidade-btn ed-cab">
-        <span class="unidade-ico" aria-hidden="true">${u.icone ? `<img src="${esc(u.icone)}" alt="" width="58" height="58">` : u.simbolo}</span>
+        <span class="unidade-ico" aria-hidden="true">${logoUni(u) ? `<img src="${esc(logoUni(u))}" alt="" width="58" height="58">` : u.simbolo}</span>
         <span class="unidade-nome">${esc(u.nome)}</span>
         <label class="ed-pts"><small>pontos</small><input type="number" min="0" max="999999" inputmode="numeric" data-u="${i}" data-campo="pontos" value="${Number(u.pontos) || 0}" aria-label="Pontos da unidade ${esc(u.nome)}"></label>
       </div>
@@ -1165,7 +1169,7 @@
     const lider = editandoPortal, rel = relDoAno(u), agora = bimAtual(), n = rel.filter(Boolean).length, y = telaMem.scrollTop;
     telaMem.innerHTML = `<div class="mem-tela-in"><button type="button" class="mem-voltar">Voltar</button>${lider ? '<p class="lid-faixa">Modo liderança</p>' : ''}
       <header class="mem-cab mem-cartao uni-tela-cab">
-        <div class="mem-foto">${u.icone ? `<img src="${esc(u.icone)}" alt="" width="128" height="128">` : `<span aria-hidden="true">${u.simbolo || esc(u.nome.charAt(0))}</span>`}</div>
+        <div class="mem-foto">${logoUni(u) ? `<img src="${esc(logoUni(u))}" alt="" width="128" height="128">` : `<span aria-hidden="true">${u.simbolo || esc(u.nome.charAt(0))}</span>`}</div>
         <div class="mem-id"><p class="mem-tag-uni">Pontos da unidade</p><h3 id="mem-tela-nome">${esc(u.nome)}</h3><p class="mem-pos">${u.membros.length} ${u.membros.length === 1 ? 'desbravador' : 'desbravadores'}</p></div>
         <div class="mem-placar"><b>${pts(total(u))}</b><span>pontos</span></div>
         <div class="mem-resumo"><p class="g"><b>${pts(ptsMembros(u))}</b><span>pontos dos membros</span></p><p class="r"><b>+${pts(ptsRel(u))}</b><span>relatórios (${n} de 4)</span></p><p><b>${pts(total(u))}</b><span>total da unidade</span></p></div>
