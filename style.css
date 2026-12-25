@@ -2533,3 +2533,5 @@ input.tremer{border-color:#FF5A5A!important;box-shadow:0 0 0 3px rgba(255,90,90,
 #aviso .unidades li .unidade-btn.uni-banner.tema-gama .unidade-nome{color:#3fd0ff!important;text-shadow:0 2px 4px rgba(0,0,0,.65)!important}
 #aviso .unidades li .unidade-btn.uni-banner.tema-beta .unidade-nome{color:#7aa8ff!important;text-shadow:0 2px 4px rgba(0,0,0,.7)!important}
 #aviso .unidades li .unidade-btn.uni-banner.tema-sigma .unidade-nome{color:#ffc2dc!important;text-shadow:0 2px 4px rgba(60,0,30,.7)!important}
+.uni-pagina .mem-tela-in>.mem-voltar{height:36px!important;min-height:36px!important;box-sizing:border-box!important;align-items:center!important;margin:12px 0 -48px 14px!important}
+.uni-pagina .mem-tela-in{padding-top:0!important}
