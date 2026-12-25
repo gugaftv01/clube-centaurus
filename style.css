@@ -2739,3 +2739,43 @@ body.portal-aberto .sobe-topo{display:none!important}
 
 /* v90: o fim da página estica do jeito do próprio aparelho, sem pular */
 html,body{overscroll-behavior-y:auto}
+
+/* v91: celulares bem pequenos (até 340px, tipo Galaxy Pocket com 240px) */
+img,svg,video{max-width:100%}
+@media(max-width:340px){
+  body{overflow-wrap:anywhere}
+  .hero,.about,.campori,.desfile,.grito,.painel,.pin{padding-left:12px!important;padding-right:12px!important}
+  .agenda-sec{padding-left:8px!important;padding-right:8px!important}
+  .grito-wrap{padding-left:12px!important;padding-right:12px!important}
+  .diretoria,.ficha .diretoria,.linha-tempo .ficha .diretoria,.rel-lista,.ed-req{grid-template-columns:1fr!important}
+  .ag-legenda,.mem-tela .cal-mem .cal-leg,.mem-tela .cal-membro .cal-leg{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .lid-chips,.lid-col .lid-chips,.mem-tela .lid-extras .lid-chips,.ed-dia-card .ed-chips{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .linha-tempo .ano-painel{grid-template-columns:1fr!important;padding:16px 12px!important;gap:12px!important}
+  .linha-tempo .ano-num{font-size:40px!important}
+  .linha-tempo .ano-num::before{width:72px!important}
+  .hist-tit{font-size:30px!important}
+  .linha-tempo .ano-foto,.linha-tempo .ano-momentos{margin-left:0!important;margin-right:0!important}
+  .anos [role=tab]{font-size:11px!important}
+  .ano-nav button{padding-left:10px!important;padding-right:10px!important;font-size:13px!important}
+  .historia .card-campori{padding-left:12px!important;padding-right:12px!important}
+  #menu nav{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  #menu nav a{font-size:12px!important;padding-left:8px!important;padding-right:8px!important}
+  /* Portal */
+  .portal-barra{gap:6px!important;padding:8px!important}
+  .portal-barra img{width:38px!important}
+  .portal-barra button{font-size:13px!important;padding:6px 10px!important;min-height:40px}
+  #aviso .ranking-abas.rk-switch button{font-size:11px!important;padding:6px 4px!important;letter-spacing:0!important}
+  #aviso .unidades li .unidade-btn.uni-banner{padding-left:8px!important;padding-right:8px!important;gap:6px!important}
+  #aviso .unidades li .unidade-btn.uni-banner .unidade-ico{width:42px!important;height:42px!important}
+  #aviso .unidades li .unidade-btn.uni-banner .unidade-nome{font-size:18px!important}
+  #aviso .unidades li .unidade-btn.uni-banner .unidade-pts b,#aviso .unidades li .unidade-btn.uni-banner .unidade-pts{font-size:14px!important}
+  #aviso .unidades li .unidade-btn.uni-banner .unidade-pos{font-size:13px!important}
+  #aviso #rk-mem .top10 li .top10-btn{padding:8px 6px!important}
+  #aviso #rk-mem .top10 .pts{font-size:16px!important}
+  #aviso #rk-mem .top10 .pts::after{font-size:9px!important}
+  #aviso #rk-mem .top10 .nome,#aviso #rk-mem .top10 b{font-size:15px!important}
+  #aviso .cls-esc,#aviso .cls-esc-ag{max-width:44px!important;height:auto!important}
+  .uni-pagina .uni-slot>.membros.pg-tema>.uni-cab.uni-banner .uni-cab-ico{width:72px!important;height:72px!important}
+  .mem-tela{font-size:14px}
+  .mem-tela [role=grid] [role=gridcell],.cal-membro .cal-dia{font-size:11px!important}
+}
