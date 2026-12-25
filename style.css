@@ -2597,3 +2597,6 @@ input.tremer{border-color:#FF5A5A!important;box-shadow:0 0 0 3px rgba(255,90,90,
 #aviso #rk-mem .top10::before{opacity:.12!important}
 #aviso #rk-mem .top10 li{background-color:transparent!important}
 #aviso #rk-mem .top10 li:not(.podio){background:linear-gradient(115deg,rgba(13,15,69,.86) 0%,rgba(28,29,107,.86) 75%,rgba(60,22,70,.86) 100%)!important}
+
+/* v68: "Melhor unidade" escondido de verdade */
+#aviso #rk-uni .unidades li .unidade-btn.uni-banner .unidade-nome .melhor{display:none!important}
