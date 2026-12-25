@@ -1539,8 +1539,8 @@
   // Som do app instalado: som de entrada próprio do clube no primeiro toque depois de abrir, e um clique leve nos botões.
   // Os sons são arquivos MP3 do próprio site (som-entrada.mp3 e som-clique.mp3), tocados num <audio>, o jeito que o iPhone aceita.
   (() => {
-    const instalado = (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches)) || navigator.standalone === true;
-    if (!instalado || typeof Audio === 'undefined') return;
+    const instalado = (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches)) || navigator.standalone === true || /[?&]entrada\b/.test(location.search); // ?entrada mostra a tela de entrada no navegador, pra conferir
+    if (!instalado || typeof Audio === 'undefined') { document.documentElement.classList.remove('app-ent'); return; }
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
     const novo = (arq, vol) => { const a = new Audio(arq); a.preload = 'auto'; a.volume = vol; try { a.load(); } catch (e) {} return a; };
     const somEntrada = novo('som-entrada.mp3', 1);
@@ -1548,6 +1548,7 @@
     let k = 0, tocouEntrada = false, tentando = false, ultimo = 0;
     const tocar = a => { try { a.currentTime = 0; } catch (e) {} try { return a.play(); } catch (e) { return Promise.reject(e); } };
     const noToque = e => {
+      if (e.target && e.target.closest && e.target.closest('#entrada')) return; // a tela de entrada cuida do próprio toque
       const agora = Date.now(); if (agora - ultimo < 350) return; ultimo = agora; // touchend e click do mesmo toque contam uma vez
       if (!tocouEntrada) {
         if (tentando) return; tentando = true;
@@ -1558,6 +1559,27 @@
       }
       if (e.target && e.target.closest && e.target.closest('button, a, [role=tab], [role=button], label')) { const c = tocar(cliques[k++ % cliques.length]); if (c && c.catch) c.catch(() => {}); }
     };
+    // tela de entrada: aparece ao abrir o app (uma vez por abertura); o toque nela toca o som e abre o site
+    const raiz = document.documentElement;
+    let jaEntrou = false; try { jaEntrou = !!sessionStorage.getItem('entrou'); } catch (e) {}
+    if (!jaEntrou) {
+      const tela = document.createElement('div');
+      tela.id = 'entrada'; tela.setAttribute('role', 'button'); tela.tabIndex = 0; tela.setAttribute('aria-label', 'Toque pra entrar no Clube Centaurus');
+      tela.innerHTML = '<img src="escudo-novo-480.webp" alt="" width="480" height="287"><p>Toque pra entrar</p>';
+      document.body.appendChild(tela); raiz.classList.remove('app-ent'); try { tela.focus({ preventScroll: true }); } catch (e) {}
+      let saiu = false;
+      const entrar = ev => {
+        if (saiu) return; saiu = true; ultimo = Date.now();
+        if (ev && ev.cancelable) ev.preventDefault();
+        if (ev && ev.stopPropagation) ev.stopPropagation();
+        const p = tocar(somEntrada); Promise.resolve(p).then(() => { tocouEntrada = true; }, () => {});
+        try { sessionStorage.setItem('entrou', '1'); } catch (e) {}
+        tela.classList.add('saindo'); setTimeout(() => tela.remove(), 650);
+      };
+      tela.addEventListener('touchend', entrar);
+      tela.addEventListener('click', entrar);
+      tela.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') entrar(e); });
+    } else raiz.classList.remove('app-ent');
     document.addEventListener('touchend', noToque, { capture: true, passive: true });
     document.addEventListener('click', noToque, { capture: true, passive: true });
   })();
