@@ -2785,3 +2785,9 @@ img,svg,video{max-width:100%}
 /* v92: número da versão visível no rodapé e no fim do Portal */
 .copy{color:rgba(238,242,255,.8)!important;font-size:13px!important;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 #aviso .portal-versao{margin:18px auto 0;padding:12px 16px calc(18px + env(safe-area-inset-bottom));text-align:center;font:600 13px system-ui,sans-serif;color:rgba(238,242,255,.75)}
+
+/* v93: as três fotos de 2020 */
+.linha-tempo .ano-tres .tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.linha-tempo .ano-tres .dfoto{display:block;padding:0;border:4px solid #fff;border-radius:16px;overflow:hidden;background:#E9EEF9;cursor:zoom-in;box-shadow:0 12px 26px rgba(22,48,127,.2);aspect-ratio:4/5}
+.linha-tempo .ano-tres img{width:100%;height:100%;object-fit:cover;display:block}
+@media(max-width:520px){.linha-tempo .ano-tres .tres{grid-template-columns:1fr 1fr}.linha-tempo .ano-tres .dfoto:first-child{grid-column:1/-1;aspect-ratio:1/1}}
