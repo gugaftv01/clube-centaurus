@@ -2374,3 +2374,127 @@ input.tremer{border-color:#FF5A5A!important;box-shadow:0 0 0 3px rgba(255,90,90,
 .uni-mom-add{display:block;width:100%;min-height:48px;margin-top:6px;border:0;border-radius:12px;background:#D21E26;color:#fff;font:800 18px/1 "Barlow Condensed",var(--pt-fonte);letter-spacing:.03em;text-transform:uppercase;cursor:pointer}
 .uni-mom-add+.uni-mom-lider{margin-top:10px}
 
+
+/* Banners das unidades no Portal: logo no quadradinho e o resto com as cores e enfeites do logo */
+#aviso .unidades li .unidade-btn.uni-banner{position:relative;overflow:hidden;min-height:96px;padding:10px 16px 10px 10px!important;border:0!important;border-radius:18px!important;box-shadow:0 8px 20px rgba(0,0,0,.35)!important}
+#aviso .unidades li .unidade-btn.uni-banner>*{position:relative;z-index:1}
+#aviso .unidades li .unidade-btn.uni-banner .unidade-ico,.uni-banner .uni-cab-ico{width:76px!important;height:76px!important;border-radius:14px!important;padding:4px;box-shadow:0 0 0 2px rgba(255,255,255,.85),0 6px 14px rgba(0,0,0,.35)!important;border:0!important;overflow:hidden}
+#aviso .unidades li .unidade-btn.uni-banner .unidade-ico img,.uni-banner .uni-cab-ico img{width:100%;height:100%;border-radius:10px!important;object-fit:contain}
+#aviso .unidades li .unidade-btn.uni-banner .unidade-nome{text-shadow:0 2px 6px rgba(0,0,0,.45)}
+#aviso .unidades li .unidade-btn.uni-banner .unidade-pts{padding:6px 10px;border-radius:12px;background:rgba(0,0,0,.42)}
+#aviso .unidades li .unidade-btn.tema-beta,.uni-pagina .uni-slot>.membros>.uni-cab.tema-beta{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 120' preserveAspectRatio='xMaxYMid slice'%3E%3Cg transform='skewX(-24)'%3E%3Crect x='170' y='0' width='26' height='120' fill='%231f4fe0'/%3E%3Crect x='206' y='0' width='14' height='120' fill='%23e11d2a'/%3E%3Crect x='230' y='0' width='8' height='120' fill='%23f8c81c'/%3E%3Crect x='248' y='0' width='60' height='120' fill='%231f4fe0' opacity='.55'/%3E%3C/g%3E%3Cpath d='M262 30c-6 8-6 16 0 24 6-8 6-16 0-24zm-14 22c4 0 8 3 10 8-6 2-12 0-14-5zm28 0c-4 0-8 3-10 8 6 2 12 0 14-5zm-20 12h12v4h-12z' fill='%23ffffff' opacity='.28'/%3E%3C/svg%3E") right center/auto 100% no-repeat,linear-gradient(115deg,#05070f 0%,#0b1a4a 55%,#1f4fe0 100%)!important}
+#aviso .unidades li .unidade-btn.tema-beta .unidade-ico,.tema-beta .uni-cab-ico{background:#000!important;box-shadow:0 0 0 2px #f8c81c,0 6px 14px rgba(0,0,0,.4)!important}
+#aviso .unidades li .unidade-btn.tema-gama,.uni-pagina .uni-slot>.membros>.uni-cab.tema-gama{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 120' preserveAspectRatio='xMaxYMid slice'%3E%3Cg stroke='%2336d4ff' stroke-linecap='round' fill='none' opacity='.55'%3E%3Cpath d='M196 112 250 8' stroke-width='5'/%3E%3Cpath d='M218 116 272 12' stroke-width='4'/%3E%3Cpath d='M240 118 294 16' stroke-width='3'/%3E%3C/g%3E%3Cg stroke='%232a6bff' stroke-width='2' fill='none' opacity='.5'%3E%3Cpath d='M150 120 300 40'/%3E%3Cpath d='M120 120 300 70'/%3E%3C/g%3E%3C/svg%3E") right center/auto 100% no-repeat,radial-gradient(circle at 85% 50%,rgba(54,212,255,.35),transparent 55%),linear-gradient(115deg,#020611 0%,#061a3a 50%,#0b3fae 100%)!important}
+#aviso .unidades li .unidade-btn.tema-gama .unidade-ico,.tema-gama .uni-cab-ico{background:#000!important;box-shadow:0 0 0 2px #36d4ff,0 0 14px rgba(54,212,255,.55)!important}
+#aviso .unidades li .unidade-btn.tema-zeta,.uni-pagina .uni-slot>.membros>.uni-cab.tema-zeta{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 120' preserveAspectRatio='xMaxYMax slice'%3E%3Cpath d='M120 120 175 62 200 84 238 34 268 72 284 56 300 74V120Z' fill='%233a3220'/%3E%3Cpath d='M238 34 248 48 242 50 236 44 230 52 226 46Z' fill='%23e9e4d4' opacity='.85'/%3E%3Cpath d='M175 62 182 70 176 70 172 66Z' fill='%23e9e4d4' opacity='.7'/%3E%3Cpath d='M150 120 205 74 228 94 262 54 300 92V120Z' fill='%23f2b51c' opacity='.9'/%3E%3Ctext x='258' y='60' font-family='Arial Black,Arial,sans-serif' font-weight='900' font-size='70' fill='%23f2b51c' opacity='.16' text-anchor='middle'%3EZ%3C/text%3E%3C/svg%3E") right bottom/auto 100% no-repeat,linear-gradient(115deg,#000 0%,#15110a 60%,#2a2008 100%)!important;outline:2px solid rgba(242,181,28,.75);outline-offset:-2px}
+#aviso .unidades li .unidade-btn.tema-zeta .unidade-ico,.tema-zeta .uni-cab-ico{background:#000!important;box-shadow:0 0 0 2px #f2b51c,0 6px 14px rgba(0,0,0,.45)!important}
+#aviso .unidades li .unidade-btn.tema-delta,.uni-pagina .uni-slot>.membros>.uni-cab.tema-delta{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 120' preserveAspectRatio='xMaxYMid slice'%3E%3Cpath d='M140 120C200 90 250 60 300 18V48C258 80 214 104 170 120Z' fill='%2314275a'/%3E%3Cpath d='M176 120C226 98 266 76 300 54V68C270 90 236 108 206 120Z' fill='%23f2b51c'/%3E%3Cg fill='%2314275a'%3E%3Ccircle cx='214' cy='22' r='3'/%3E%3Ccircle cx='236' cy='14' r='2.5'/%3E%3Ccircle cx='252' cy='30' r='3'/%3E%3Ccircle cx='272' cy='20' r='2.5'/%3E%3Ccircle cx='286' cy='40' r='2'/%3E%3C/g%3E%3Cpath d='M214 22 236 14 252 30 272 20 286 40' stroke='%2314275a' stroke-width='1.2' fill='none' opacity='.6'/%3E%3Cpath d='M196 44l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z' fill='%23f2b51c'/%3E%3C/svg%3E") right center/auto 100% no-repeat,linear-gradient(115deg,#ffffff 0%,#f4f6fb 70%,#e8edf7 100%)!important}
+#aviso .unidades li .unidade-btn.tema-delta .unidade-ico,.tema-delta .uni-cab-ico{background:#fff!important;box-shadow:0 0 0 2px #14275a,0 6px 14px rgba(0,0,0,.25)!important}
+#aviso .unidades li .unidade-btn.tema-delta .unidade-pos,#aviso .unidades li .unidade-btn.tema-delta .unidade-nome,#aviso .unidades li .unidade-btn.tema-delta .unidade-seta{color:#14275a!important;text-shadow:none}
+#aviso .unidades li .unidade-btn.tema-delta .unidade-nome .melhor{color:#b07d00!important}
+/* unidade aberta: o topo vira o mesmo banner */
+.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner{grid-template-columns:88px minmax(0,1fr) auto!important;min-height:112px;border-radius:0!important}
+.uni-pagina .uni-cab.uni-banner .uni-cab-ico{width:88px!important;height:88px!important}
+.uni-pagina .uni-cab.uni-banner .uni-cab-nome{color:#fff!important;text-shadow:0 2px 6px rgba(0,0,0,.45)}
+.uni-pagina .uni-cab.uni-banner .uni-cab-sub{color:#e6ecff!important}
+.uni-pagina .uni-cab.tema-delta .uni-cab-nome{color:#14275a!important;text-shadow:none}
+.uni-pagina .uni-cab.tema-delta .uni-cab-sub{color:#33416a!important}
+@media(max-width:420px){#aviso .unidades li .unidade-btn.uni-banner .unidade-ico{width:64px!important;height:64px!important}.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner{grid-template-columns:72px minmax(0,1fr) auto!important}.uni-pagina .uni-cab.uni-banner .uni-cab-ico{width:72px!important;height:72px!important}}
+#aviso .unidades li .unidade-btn.tema-delta .unidade-pts{background:#14275a!important}#aviso .unidades li .unidade-btn.tema-delta .unidade-pts small{color:#fff!important}
+#aviso .unidades li .unidade-btn.uni-banner .unidade-pts small{color:#fff!important;opacity:.9}
+
+/* topo da unidade aberta como banner (regras fortes, vencem o estilo antigo da bandeirola) */
+.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner{grid-template-columns:96px minmax(0,1fr) auto!important;min-height:120px;padding:14px 16px!important}
+.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner .uni-cab-ico{width:96px!important;height:96px!important;clip-path:none!important;border-radius:16px!important;padding:5px!important;color:inherit!important}
+.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner .uni-cab-ico img{width:100%!important;height:100%!important;object-fit:contain!important;border-radius:12px!important}
+.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner.tema-beta .uni-cab-ico,.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner.tema-gama .uni-cab-ico,.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner.tema-zeta .uni-cab-ico{background:#000!important}
+.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner.tema-delta .uni-cab-ico{background:#fff!important}
+.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner.tema-beta .uni-cab-ico{box-shadow:0 0 0 2px #f8c81c,0 6px 14px rgba(0,0,0,.4)!important}
+.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner.tema-gama .uni-cab-ico{box-shadow:0 0 0 2px #36d4ff,0 0 14px rgba(54,212,255,.55)!important}
+.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner.tema-zeta .uni-cab-ico{box-shadow:0 0 0 2px #f2b51c,0 6px 14px rgba(0,0,0,.45)!important}
+.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner.tema-delta .uni-cab-ico{box-shadow:0 0 0 2px #14275a,0 6px 14px rgba(0,0,0,.25)!important}
+.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner .uni-cab-nome{color:#fff!important;text-shadow:0 2px 6px rgba(0,0,0,.5)}
+.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner .uni-cab-sub{color:#e6ecff!important}
+.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner.tema-delta .uni-cab-nome{color:#14275a!important;text-shadow:none}
+.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner.tema-delta .uni-cab-sub{color:#33416a!important}
+.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner .uni-cab-pts{background:rgba(0,0,0,.5)!important}
+.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner.tema-delta .uni-cab-pts{background:#14275a!important}
+@media(max-width:420px){.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner{grid-template-columns:76px minmax(0,1fr) auto!important}.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner .uni-cab-ico{width:76px!important;height:76px!important}}
+#aviso .unidades li .unidade-btn.tema-delta .unidade-seta{color:#fff!important}
+
+/* Unidade aberta com o tema do logo: topo com o logo grande sozinho, fundo nas cores dele e o logo bem clarinho atrás */
+.uni-pagina .uni-slot>.membros.pg-tema{position:relative;isolation:isolate;overflow:hidden}
+.uni-pagina .uni-slot>.membros.pg-tema::before{content:"";position:absolute;z-index:-1;left:50%;top:300px;width:min(86%,460px);aspect-ratio:1;transform:translateX(-50%);background:var(--pg-logo) center/contain no-repeat;opacity:.13;pointer-events:none}
+.uni-pagina .uni-slot>.membros.pg-tema>.uni-cab.uni-banner{grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"ico ico" "txt pts"!important;row-gap:12px!important;min-height:0!important;padding:18px 16px 16px!important}
+.uni-pagina .uni-slot>.membros.pg-tema>.uni-cab.uni-banner .uni-cab-ico{grid-area:ico;justify-self:center;width:132px!important;height:132px!important;border-radius:20px!important;padding:6px!important}
+.uni-pagina .uni-slot>.membros.pg-tema>.uni-cab.uni-banner .uni-cab-txt{grid-area:txt;align-self:center}
+.uni-pagina .uni-slot>.membros.pg-tema>.uni-cab.uni-banner .uni-cab-pts{grid-area:pts;align-self:center}
+.uni-pagina .uni-slot>.membros.pg-tema .mem-btn{background:rgba(255,255,255,.84)!important;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.uni-pagina .uni-slot>.membros.pg-tema .mem.top1 .mem-btn,.uni-pagina .uni-slot>.membros.pg-tema .mem.top2 .mem-btn,.uni-pagina .uni-slot>.membros.pg-tema .mem.top3 .mem-btn{opacity:1}
+.uni-pagina .uni-slot>.membros.pg-tema .uni-rel-lista li,.uni-pagina .uni-slot>.membros.pg-tema .uni-mom-mes,.uni-pagina .uni-slot>.membros.pg-tema .uni-mom-vazio,.uni-pagina .uni-slot>.membros.pg-tema .lid-box{background-color:rgba(255,255,255,.84)!important}
+.uni-pagina .uni-slot>.membros.pg-tema .fic-thead{background:transparent!important}
+@media(max-width:420px){.uni-pagina .uni-slot>.membros.pg-tema>.uni-cab.uni-banner .uni-cab-ico{width:116px!important;height:116px!important}.uni-pagina .uni-slot>.membros.pg-tema::before{top:280px}}
+.uni-pagina .uni-slot>.membros.pg-tema.pg-beta{--pg-logo:url("uni-beta.webp");background:linear-gradient(180deg,#eaf0ff 0%,#dfe6ff 100%)!important}
+.uni-pagina .uni-slot>.membros.pg-tema.pg-beta .mem-btn{border-color:#1f4fe033!important}
+.uni-pagina .uni-slot>.membros.pg-tema.pg-gama{--pg-logo:url("uni-gama.webp");background:linear-gradient(180deg,#e6f4ff 0%,#d6ecff 100%)!important}
+.uni-pagina .uni-slot>.membros.pg-tema.pg-gama .mem-btn{border-color:#0b3fae33!important}
+.uni-pagina .uni-slot>.membros.pg-tema.pg-zeta{--pg-logo:url("uni-zeta.webp");background:linear-gradient(180deg,#fff6dc 0%,#fdebb8 100%)!important}
+.uni-pagina .uni-slot>.membros.pg-tema.pg-zeta .mem-btn{border-color:#c48a0033!important}
+.uni-pagina .uni-slot>.membros.pg-tema.pg-delta{--pg-logo:url("uni-delta.webp");background:linear-gradient(180deg,#f3f6fc 0%,#e6ecf8 100%)!important}
+.uni-pagina .uni-slot>.membros.pg-tema.pg-delta .mem-btn{border-color:#14275a33!important}
+
+/* Alfa e Sigma */
+#aviso .unidades li .unidade-btn.tema-alfa,.uni-pagina .uni-slot>.membros>.uni-cab.tema-alfa{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 120' preserveAspectRatio='xMaxYMid slice'%3E%3Cpath d='M140 120C200 92 252 62 300 22V50C258 82 214 106 172 120Z' fill='%237a1426'/%3E%3Cpath d='M178 120C228 98 268 76 300 56V70C270 92 236 110 208 120Z' fill='%23c9962b'/%3E%3Cg fill='%23d2263a'%3E%3Ccircle cx='212' cy='26' r='3'/%3E%3Ccircle cx='232' cy='16' r='2.5'/%3E%3Ccircle cx='250' cy='32' r='3'/%3E%3Ccircle cx='270' cy='22' r='2.5'/%3E%3Ccircle cx='284' cy='42' r='2'/%3E%3C/g%3E%3Cpath d='M212 26 232 16 250 32 270 22 284 42' stroke='%23d2263a' stroke-width='1.1' stroke-dasharray='2 2' fill='none' opacity='.8'/%3E%3Cpath d='M196 46l3 8 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z' fill='%23c9962b'/%3E%3C/svg%3E") right center/auto 100% no-repeat,linear-gradient(115deg,#ffffff 0%,#fbf6ee 65%,#f3e7d6 100%)!important}
+#aviso .unidades li .unidade-btn.tema-alfa .unidade-ico,.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner.tema-alfa .uni-cab-ico{background:#fff!important;box-shadow:0 0 0 2px #7a1426,0 6px 14px rgba(0,0,0,.25)!important}
+#aviso .unidades li .unidade-btn.tema-alfa .unidade-pos,#aviso .unidades li .unidade-btn.tema-alfa .unidade-nome{color:#5c0f1d!important;text-shadow:none!important}
+#aviso .unidades li .unidade-btn.tema-alfa .unidade-seta{color:#fff!important}
+#aviso .unidades li .unidade-btn.tema-alfa .unidade-nome .melhor{color:#9a6b10!important}
+#aviso .unidades li .unidade-btn.tema-alfa .unidade-pts{background:#7a1426!important}
+.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner.tema-alfa .uni-cab-nome{color:#5c0f1d!important;text-shadow:none!important}
+.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner.tema-alfa .uni-cab-sub{color:#6b3a40!important}
+.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner.tema-alfa .uni-cab-pts{background:#7a1426!important}
+#aviso .unidades li .unidade-btn.tema-sigma,.uni-pagina .uni-slot>.membros>.uni-cab.tema-sigma{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 120' preserveAspectRatio='xMaxYMid slice'%3E%3Cpath d='M150 120 210 0H300V120Z' fill='%2313284a'/%3E%3Cpath d='M150 120 210 0H222L162 120Z' fill='%23e8b93a'/%3E%3Cg fill='%23f7ead8'%3E%3Ccircle cx='240' cy='24' r='2.4'/%3E%3Ccircle cx='258' cy='40' r='2'/%3E%3Ccircle cx='278' cy='30' r='2.6'/%3E%3Ccircle cx='266' cy='70' r='2'/%3E%3Ccircle cx='286' cy='86' r='2.4'/%3E%3Ccircle cx='236' cy='92' r='1.8'/%3E%3C/g%3E%3Cpath d='M240 24 258 40 278 30M266 70 286 86' stroke='%23f7ead8' stroke-width='1' fill='none' opacity='.7'/%3E%3Cpath d='M226 58l2 6 6 1-5 4 2 6-5-3-5 3 2-6-5-4 6-1z' fill='%23f7ead8'/%3E%3C/svg%3E") right center/auto 100% no-repeat,linear-gradient(115deg,#4a1030 0%,#a3305f 55%,#c8407a 100%)!important}
+#aviso .unidades li .unidade-btn.tema-sigma .unidade-ico,.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner.tema-sigma .uni-cab-ico{background:#f9eddd!important;box-shadow:0 0 0 2px #e8b93a,0 6px 14px rgba(0,0,0,.4)!important}
+.uni-pagina .uni-slot>.membros.pg-tema.pg-alfa{--pg-logo:url("uni-alfa.webp");background:linear-gradient(180deg,#fbf6ee 0%,#f3e7d6 100%)!important}
+.uni-pagina .uni-slot>.membros.pg-tema.pg-alfa .mem-btn{border-color:#7a142633!important}
+.uni-pagina .uni-slot>.membros.pg-tema.pg-sigma{--pg-logo:url("uni-sigma.webp");background:linear-gradient(180deg,#fbeef4 0%,#f1dce8 100%)!important}
+.uni-pagina .uni-slot>.membros.pg-tema.pg-sigma .mem-btn{border-color:#c8407a33!important}
+
+
+
+/* Gama, Beta e Sigma mais parecidos com os logos */
+#aviso .unidades li .unidade-btn.tema-gama,.uni-pagina .uni-slot>.membros>.uni-cab.tema-gama{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 120' preserveAspectRatio='xMaxYMid slice'%3E%3Cdefs%3E%3Cfilter id='g' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='2.2' result='b'/%3E%3CfeMerge%3E%3CfeMergeNode in='b'/%3E%3CfeMergeNode in='SourceGraphic'/%3E%3C/feMerge%3E%3C/filter%3E%3C/defs%3E%3Cg filter='url(%23g)' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M296 120 288 74 298 34 280 46 270 8 254 40 230 48 200 68 180 74 190 86 210 86 218 96 238 100 248 120Z' fill='%23071a3d' stroke='%2336d4ff' stroke-width='3'/%3E%3Cpath d='M270 8 262 40M254 40 246 58 262 66M230 48 238 64 222 72M218 96 230 84 246 88M280 46 270 62 284 76' stroke='%237fe6ff' stroke-width='2' fill='none'/%3E%3Cpath d='M206 72 216 70 220 76 210 78Z' fill='%2336d4ff'/%3E%3Ccircle cx='240' cy='60' r='3.2' fill='%23bff4ff'/%3E%3C/g%3E%3Cg stroke='%2336d4ff' stroke-width='2' opacity='.45' stroke-linecap='round'%3E%3Cpath d='M150 112 176 62M164 116 190 66'/%3E%3C/g%3E%3C/svg%3E") right center/auto 100% no-repeat,radial-gradient(circle at 80% 50%,rgba(54,212,255,.30),transparent 55%),linear-gradient(115deg,#020611 0%,#061a3a 50%,#0b3fae 100%)!important}
+#aviso .unidades li .unidade-btn.tema-beta,.uni-pagina .uni-slot>.membros>.uni-cab.tema-beta{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 120' preserveAspectRatio='xMaxYMid slice'%3E%3Cpath d='M140 0H300V120H190Z' fill='%230d1f6e'/%3E%3Cpath d='M162 0H186L236 120H212Z' fill='%23e11d2a'/%3E%3Cpath d='M190 0H200L250 120H240Z' fill='%23ffffff'/%3E%3Cpath d='M204 0H214L264 120H254Z' fill='%23f8c81c'/%3E%3Cpath d='M222 20H296L259 84Z' fill='%23f8c81c' stroke='%23e11d2a' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M236 28H282L259 68Z' fill='%23ffffff'/%3E%3Cpath d='M244 60 274 30' stroke='%231f4fe0' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M241 63 247 57' stroke='%23c9c9c9' stroke-width='5'/%3E%3Cg fill='%23ffffff' transform='translate(259 102)'%3E%3Cpath d='M0-14C-5-8-5-2 0 4 5-2 5-8 0-14Z'/%3E%3Cpath d='M-2 2C-6-4-13-3-12 3-11 7-6 6-4 4ZM2 2C6-4 13-3 12 3 11 7 6 6 4 4Z'/%3E%3Crect x='-7' y='4' width='14' height='3' rx='1'/%3E%3Cpath d='M-2 7H2L1 13H-1Z'/%3E%3C/g%3E%3C/svg%3E") right center/auto 100% no-repeat,linear-gradient(115deg,#05070f 0%,#0b1a4a 60%,#0d1f6e 100%)!important}
+#aviso .unidades li .unidade-btn.tema-sigma,.uni-pagina .uni-slot>.membros>.uni-cab.tema-sigma{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 120' preserveAspectRatio='xMaxYMid slice'%3E%3Cpath d='M196 2H298V74C298 98 270 112 247 120 224 112 196 98 196 74Z' fill='%23d94a8a' stroke='%23e8b93a' stroke-width='3'/%3E%3Cpath d='M208 20H286V70C286 88 266 99 247 106 228 99 208 88 208 70Z' fill='%2313284a'/%3E%3Cg fill='%23f7ead8'%3E%3Ccircle cx='218' cy='32' r='1.6'/%3E%3Ccircle cx='276' cy='30' r='1.8'/%3E%3Ccircle cx='224' cy='80' r='1.5'/%3E%3Ccircle cx='272' cy='74' r='1.6'/%3E%3Ccircle cx='280' cy='52' r='1.3'/%3E%3C/g%3E%3Cpath d='M272 74 280 52 276 30' stroke='%23f7ead8' stroke-width='.9' fill='none' opacity='.7'/%3E%3Cpath d='M230 34H264V42H243L256 58 243 74H264V82H230V76L246 58 230 40Z' fill='%23f7ead8'/%3E%3Cpath d='M200 92H294L288 104 294 116H200L206 104Z' fill='%23e8b93a'/%3E%3Cg fill='%23ffffff' opacity='.55'%3E%3Cpath d='M160 30l2 5 5 1-4 3 1 5-4-3-4 3 1-5-4-3 5-1z'/%3E%3Cpath d='M176 88l1.5 4 4 .5-3 2.5 1 4-3.5-2-3.5 2 1-4-3-2.5 4-.5z'/%3E%3C/g%3E%3C/svg%3E") right center/auto 100% no-repeat,linear-gradient(115deg,#3e0d29 0%,#8f2a58 55%,#b53a70 100%)!important}
+/* linha "N desbravadores" do topo da unidade na cor de destaque de cada logo */
+.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner.tema-beta .uni-cab-sub{color:#f8c81c!important}
+.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner.tema-gama .uni-cab-sub{color:#36d4ff!important}
+.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner.tema-zeta .uni-cab-sub{color:#f2b51c!important}
+.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner.tema-delta .uni-cab-sub{color:#b07d00!important}
+.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner.tema-sigma .uni-cab-sub{color:#e8b93a!important}
+.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner.tema-alfa .uni-cab-sub{color:#9a6b10!important}
+.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner .uni-cab-sub{font-weight:800!important}
+/* Pontos com espaço próprio: os enfeites do banner param antes da faixa dos pontos, e nada encosta no número */
+#aviso .unidades li .unidade-btn.uni-banner{background-position:right 120px center!important}
+#aviso .unidades li .unidade-btn.uni-banner .unidade-pts{min-width:74px;padding:8px 10px!important;background:rgba(0,0,0,.55)!important;box-shadow:0 0 0 1px rgba(255,255,255,.18)}
+#aviso .unidades li .unidade-btn.uni-banner .unidade-pts b{white-space:nowrap;font-variant-numeric:tabular-nums}
+#aviso .unidades li .unidade-btn.tema-delta .unidade-pts{background:#14275a!important}
+#aviso .unidades li .unidade-btn.tema-alfa .unidade-pts{background:#7a1426!important}
+#aviso .unidades li .unidade-btn.tema-delta .unidade-seta{color:#14275a!important}
+#aviso .unidades li .unidade-btn.tema-alfa .unidade-seta{color:#7a1426!important}
+.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner{background-size:auto 56%,100% 100%,100% 100%!important;background-position:right top,0 0,0 0!important;background-repeat:no-repeat!important}
+.uni-pagina .uni-slot>.membros>.uni-cab.uni-banner .uni-cab-pts{white-space:nowrap;min-width:84px}
+@media(max-width:420px){#aviso .unidades li .unidade-btn.uni-banner{background-position:right 108px center!important}#aviso .unidades li .unidade-btn.uni-banner .unidade-pts{min-width:66px}}
+
+/* Logo enfeitando a unidade inteira: no topo, no meio dos membros, embaixo e no Relatório; e uma faixa no pé da página */
+.uni-pagina .uni-slot>.membros.pg-tema{padding-bottom:96px!important}
+.uni-pagina .uni-slot>.membros.pg-tema::before{top:0!important;bottom:0!important;left:0!important;right:0!important;width:auto!important;aspect-ratio:auto!important;transform:none!important;background:var(--pg-logo) center 330px/min(84%,440px) auto no-repeat,var(--pg-logo) center calc(100% - 120px)/min(64%,340px) auto no-repeat!important;opacity:.14!important}
+.uni-pagina .uni-slot>.membros.pg-tema::after{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:0;height:72px;background:var(--pg-faixa);border-top:3px solid var(--pg-cor)}
+.uni-pagina .uni-slot>.membros.pg-tema .mem-btn{background:rgba(255,255,255,.78)!important}
+.uni-pagina .uni-slot>.membros.pg-tema .uni-rel-lista li,.uni-pagina .uni-slot>.membros.pg-tema .uni-mom-mes,.uni-pagina .uni-slot>.membros.pg-tema .uni-mom-vazio,.uni-pagina .uni-slot>.membros.pg-tema .lid-box{background-color:rgba(255,255,255,.78)!important}
+.uni-pagina .uni-slot>.membros.pg-tema.pg-beta{--pg-cor:#f8c81c;--pg-faixa:linear-gradient(90deg,#05070f 0%,#0d1f6e 45%,#e11d2a 45% 55%,#fff 55% 60%,#f8c81c 60% 66%,#0d1f6e 66%)}
+.uni-pagina .uni-slot>.membros.pg-tema.pg-gama{--pg-cor:#36d4ff;--pg-faixa:linear-gradient(90deg,#020611 0%,#061a3a 50%,#0b3fae 100%)}
+.uni-pagina .uni-slot>.membros.pg-tema.pg-zeta{--pg-cor:#f2b51c;--pg-faixa:linear-gradient(90deg,#000 0%,#15110a 55%,#2a2008 100%)}
+.uni-pagina .uni-slot>.membros.pg-tema.pg-delta{--pg-cor:#14275a;--pg-faixa:linear-gradient(100deg,#fff 0%,#fff 45%,#14275a 45% 75%,#f2b51c 75% 82%,#14275a 82%)}
+.uni-pagina .uni-slot>.membros.pg-tema.pg-sigma{--pg-cor:#e8b93a;--pg-faixa:linear-gradient(90deg,#3e0d29 0%,#b53a70 55%,#13284a 55%)}
+.uni-pagina .uni-slot>.membros.pg-tema.pg-alfa{--pg-cor:#7a1426;--pg-faixa:linear-gradient(100deg,#fbf6ee 0%,#fbf6ee 45%,#7a1426 45% 78%,#c9962b 78% 84%,#7a1426 84%)}
