@@ -726,6 +726,8 @@
   // ranking das unidades, da maior pontuação para a menor (empate mantém a ordem da lista)
   const listaUnidades = $('#unidades');
   let portalAtual = UNIDADES;
+  // v112: lugar de cada membro no ranking do clube todo (o mesmo do ranking dos membros), também pra quem fica fora do top 10
+  const posGeral = m => { const todos = (portalAtual || []).flatMap(u => u.membros.map(x => ({ x, pontos: ptsMembro(x) }))).sort(porPontos); return todos.findIndex(t => t.x === m) + 1; };
   let editandoPortal = false;
   let abaUni = 'membros';
   const ICO_FOTOS = '<svg class="uni-mom-ico" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="12" width="36" height="26" rx="5" fill="#E9EEFA" stroke="#2F6FDE" stroke-width="2.5"/><path d="M17 12l3-4h8l3 4" fill="none" stroke="#2F6FDE" stroke-width="2.5" stroke-linejoin="round"/><circle cx="24" cy="25" r="7" fill="#fff" stroke="#D21E26" stroke-width="2.5"/><circle cx="24" cy="25" r="2.6" fill="#D21E26"/><circle cx="36" cy="17.5" r="1.6" fill="#F6C343"/></svg>';
@@ -780,7 +782,7 @@
         <div class="uni-abas" role="tablist" aria-label="Partes da unidade ${esc(u.nome)}"><button type="button" role="tab" data-uaba="membros" aria-selected="true">Membros</button><button type="button" role="tab" data-uaba="momentos" aria-selected="false" tabindex="-1">Momentos</button><button type="button" role="tab" data-uaba="relatorio" aria-selected="false" tabindex="-1">Relatório</button></div>
         <div class="uni-painel" data-painel="membros" role="tabpanel">
         ${u.membros.length
-          ? `<div class="fic-thead" aria-hidden="true"><span>Pos.</span><span>Desbravador</span><span>Pontos</span></div><ol class="fic-ranking">${u.membros.map((m, idx) => ({ ...m, final: ptsMembro(m), idx })).sort((a, b) => b.final - a.final).map((m, j) => (memDados[`${u.i}-${j}`] = m, `<li class="mem${j < 3 ? ' top' + (j + 1) : ''}"><button type="button" class="mem-btn" aria-expanded="false" aria-controls="req-${u.i}-${j}"><span class="mpos">${j + 1}º</span><span class="mini" aria-hidden="true">${esc(m.nome.charAt(0))}</span><span class="mnome"><span class="mnome-t">${esc(m.nome)}</span>${escClasse(m)}<small>Ver calendário</small></span><b class="mpts">${pts(m.final)}<small>pts</small></b><span class="mem-seta" aria-hidden="true">›</span></button><div class="mem-req" id="req-${u.i}-${j}" data-ref="${u.i}-${m.idx}" data-nome="${esc(m.nome)}" data-uni="${esc(u.nome)}" data-pos="${j + 1}" data-pts="${m.final}" hidden>${blocoRequisitos(m)}</div></li>`)).join('')}</ol>`
+          ? `<div class="fic-thead" aria-hidden="true"><span>Pos.</span><span>Desbravador</span><span>Pontos</span></div><ol class="fic-ranking">${u.membros.map((m, idx) => ({ ...m, final: ptsMembro(m), idx })).sort((a, b) => b.final - a.final).map((m, j) => (memDados[`${u.i}-${j}`] = m, `<li class="mem${j < 3 ? ' top' + (j + 1) : ''}"><button type="button" class="mem-btn" aria-expanded="false" aria-controls="req-${u.i}-${j}"><span class="mpos">${j + 1}º</span><span class="mini" aria-hidden="true">${esc(m.nome.charAt(0))}</span><span class="mnome"><span class="mnome-t">${esc(m.nome)}</span>${escClasse(m)}<small>${posGeral(u.membros[m.idx]) ? posGeral(u.membros[m.idx]) + 'º no ranking do clube · ' : ''}Ver calendário</small></span><b class="mpts">${pts(m.final)}<small>pts</small></b><span class="mem-seta" aria-hidden="true">›</span></button><div class="mem-req" id="req-${u.i}-${j}" data-ref="${u.i}-${m.idx}" data-nome="${esc(m.nome)}" data-uni="${esc(u.nome)}" data-pos="${j + 1}" data-pts="${m.final}" hidden>${blocoRequisitos(m)}</div></li>`)).join('')}</ol>`
           : (editandoPortal ? '<p class="vazio">Adicione os desbravadores da unidade logo abaixo.</p>' : '<p class="vazio">Em breve, os desbravadores da unidade ' + esc(u.nome) + ' e os pontos de cada um vão aparecer aqui.</p>')}
         ${editandoPortal ? `<form class="lid-add" data-uni="${u.i}" data-passo="1"><label class="lid-add-nome">Novo desbravador<input type="text" name="nome" maxlength="30" placeholder="Primeiro nome" required autocomplete="off"></label><p class="lid-add-achou" aria-live="polite"></p><div class="lid-add-p2" hidden><label>Data de nascimento<input type="text" name="nasc" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="dd/mm/aaaa"></label><label>Unidade<select name="uni">${portalAtual.map((x, k) => `<option value="${k}"${k === u.i ? ' selected' : ''}>${esc(x.nome)}</option>`).join('')}</select></label><p class="lid-add-cls" aria-live="polite"></p></div><button type="submit">Próximo</button></form>` : ''}
         </div>
@@ -1168,7 +1170,7 @@
         <div class="uni-cab perfil-linha">
           <span class="uni-cab-ico perfil-ini" aria-hidden="true">${foto ? `<img src="${foto}" alt="" width="58" height="58">` : esc(nome.charAt(0))}</span>
           <div class="uni-cab-txt"><p class="uni-cab-tag">Unidade ${esc(u.nome)}</p><h3 class="uni-cab-nome" id="mem-tela-nome">${esc(nome)}</h3></div>${linhaClasse(m)}
-          <p class="perfil-lugar"><b>${posNaUnidade(u, m)}º</b><span>lugar no ranking</span></p>
+          <p class="perfil-lugar"><b>${posGeral(m) || posNaUnidade(u, m)}º</b><span>lugar no ranking</span></p>
           <p class="uni-cab-pts mem-placar"><b>${pts(total)}</b><span>pontos</span></p>
         </div>
       </header>
