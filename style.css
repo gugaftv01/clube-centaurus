@@ -2927,3 +2927,6 @@ img,svg,video{max-width:100%}
   .linha-tempo .ano-montagem .montagem.mq.m5 .n1,.linha-tempo .ano-montagem .montagem.mq.m5 .n2{grid-row:2!important}
   .linha-tempo .ano-montagem .montagem.mq.m5 .n3,.linha-tempo .ano-montagem .montagem.mq.m5 .n4{grid-row:3!important}
 }
+
+/* v109: o quadrado azul da Nossa história aparece inteiro desde o começo */
+.contorno-hist path{stroke-dashoffset:0!important}

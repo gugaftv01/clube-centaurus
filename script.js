@@ -134,11 +134,13 @@
     ceEsq.setAttribute('d', `M${c} ${m} H${m + R} A${R} ${R} 0 0 0 ${m} ${m + R} V${h - m - R} A${R} ${R} 0 0 0 ${m + R} ${h - m} H${c}`);
     ceDir.setAttribute('d', `M${c} ${m} H${w - m - R} A${R} ${R} 0 0 1 ${w - m} ${m + R} V${h - m - R} A${R} ${R} 0 0 1 ${w - m - R} ${h - m} H${c}`);
   };
-  medirContorno(); addEventListener('resize', medirContorno); addEventListener('load', () => { medirContorno(); desenharContorno(); });
+  medirContorno(); addEventListener('resize', medirContorno);
+  // v109: o quadrado acompanha o tamanho do texto sempre que ele mudar
+  if ('ResizeObserver' in window) new ResizeObserver(() => { medirContorno(); desenharContorno(); }).observe(histTexto); addEventListener('load', () => { medirContorno(); desenharContorno(); });
   const desenharContorno = () => {
     const r = histTexto.getBoundingClientRect();
-    const ini = innerHeight * 0.9, fim = 90; // fecha quando o texto chega perto da barrinha do topo
-    const p = Math.min(1, Math.max(0, (ini - r.top) / (ini - fim)));
+    // v109: o quadrado azul já aparece inteiro e grande desde o começo, e o texto se escreve dentro dele
+    const p = 1;
     const pe = Math.min(1, p / 0.85), pd = Math.min(1, Math.max(0, (p - 0.15) / 0.85));
     ceEsq.style.strokeDashoffset = 1 - pe;
     ceDir.style.strokeDashoffset = 1 - pd;
@@ -254,7 +256,7 @@
       nos.forEach(e => { const sp = document.createElement('span'); sp.className = 'falta'; sp.textContent = e[1]; e[0].textContent = ''; e[0].after(sp); e.push(sp); });
       par.classList.add('escrevendo');
       // v96: o texto já ocupa o espaço final; a altura fica travada enquanto escreve, pra a página não subir e descer
-      par.style.height = par.offsetHeight + 'px'; par.style.contain = 'layout';
+      // v109: sem travar a altura: o texto inteiro (invisível) já ocupa o lugar final, e a altura travada ficava errada se a largura mudasse depois
       t.terminar = () => { if (t.fim) return; t.fim = true; t.nos.forEach(([n, txt, sp]) => { n.textContent = txt; sp.remove(); }); par.classList.remove('escrevendo'); par.style.height = ''; par.style.contain = ''; if (typeof medirContorno === 'function') medirContorno(); };
       t.passo = () => {
         if (t.fim) return;
