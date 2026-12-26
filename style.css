@@ -2974,5 +2974,6 @@ img,svg,video{max-width:100%}
 
 /* v121: na imagem baixada, escudo do Centaurus numa ponta da faixa da data e emblema dos Desbravadores na outra */
 .agenda.ag-foto .ag-topo{justify-content:center}
-.agenda.ag-foto .ag-mes{flex:1 1 auto;width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.agenda.ag-foto .ag-mes{flex:1 1 auto;width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 10px;box-sizing:border-box;overflow:visible}
+.agenda.ag-foto .ag-topo{overflow:visible;padding-left:16px!important;padding-right:16px!important}
 .agenda.ag-foto .ag-mes .ag-escudo{display:block!important;visibility:visible!important}
