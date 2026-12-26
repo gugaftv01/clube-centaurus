@@ -745,7 +745,7 @@
     const g = limparGrito(u.grito);
     if (editandoPortal) return `<div class="mem-cartao uni-grito"><h4 class="uni-grito-t">Grito da unidade ${esc(u.nome)}</h4>
       <label class="uni-grito-ed"><span>Escreva o grito da unidade. Ele fica salvo sozinho.</span><textarea data-ugrito="${u.i}" rows="8" maxlength="1200" placeholder="Escreva aqui o grito da unidade ${esc(u.nome)}">${esc(g)}</textarea></label></div>`;
-    return `<div class="mem-cartao uni-grito"><h4 class="uni-grito-t">Grito da unidade ${esc(u.nome)}</h4>${g ? `<p class="uni-grito-txt">${esc(g)}</p>` : `<p class="uni-grito-vazio">O grito da unidade ${esc(u.nome)} ainda não foi cadastrado.</p>`}<a class="uni-grito-editar" href="./?editar=portal&amp;grito=${u.i}#portal">Editar o grito <small>(liderança)</small></a></div>`;
+    return `<div class="mem-cartao uni-grito"><h4 class="uni-grito-t">Grito da unidade ${esc(u.nome)}</h4>${g ? `<p class="uni-grito-txt">${esc(g)}</p>` : `<p class="uni-grito-vazio">O grito da unidade ${esc(u.nome)} ainda não foi cadastrado.</p>`}</div>`;
   };
   const relatorioUni = u => {
     const rel = relDoAno(u), agora = bimAtual(), n = rel.filter(Boolean).length, lider = editandoPortal;
@@ -1686,12 +1686,5 @@
   window.addEventListener('wheel', e => { if (e.deltaY > 0 && noFim()) esticar(Math.min(e.deltaY, 60) * 0.35); }, { passive: true });
 })();
 
-// v92: o número da versão também aparece no fim do Portal do Membro (no app instalado o rodapé do site fica escondido atrás do Portal)
-(() => {
-  const c = document.querySelector('.copy'), av = document.getElementById('aviso');
-  const m = c && c.textContent.match(/versão\s*(\d+)/);
-  if (!m || !av || av.querySelector('.portal-versao')) return;
-  const p = document.createElement('p'); p.className = 'portal-versao'; p.textContent = 'Clube Centaurus · versão ' + m[1];
-  av.appendChild(p);
-})();
+// v118: o número da versão fica só escondido no código (meta name="versao"), sem aparecer na tela
 
