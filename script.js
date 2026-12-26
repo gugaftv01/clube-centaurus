@@ -1688,3 +1688,48 @@
 
 // v118: o número da versão fica só escondido no código (meta name="versao"), sem aparecer na tela
 
+
+// v118: setinha no canto de cada agenda (site, Portal e calendário do membro) pra baixar a agenda como imagem
+(() => {
+  const ICO = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3v11m0 0-4.5-4.5M12 14l4.5-4.5M4 17v3h16v-3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const porBotao = () => document.querySelectorAll('.agenda').forEach(a => {
+    if (a.querySelector(':scope > .ag-baixar-linha')) return;
+    const d = document.createElement('div'); d.className = 'ag-baixar-linha';
+    d.innerHTML = `<button type="button" class="ag-baixar" aria-label="Baixar a agenda como imagem" title="Baixar a agenda">${ICO}</button>`;
+    a.prepend(d);
+  });
+  let t = null; porBotao();
+  new MutationObserver(() => { clearTimeout(t); t = setTimeout(porBotao, 60); }).observe(document.body, { childList: true, subtree: true });
+  let lib = null;
+  const carregar = () => lib || (lib = import('https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/+esm'));
+  const nomeMes = a => ((a.querySelector('.ag-mes span') || a.querySelector('.ag-mes') || {}).textContent || 'agenda').trim();
+  const mostrar = (url, nome, blob) => {
+    const v = document.createElement('div'); v.className = 'ag-baixar-ver'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', 'Imagem da agenda');
+    v.innerHTML = `<div class="ag-baixar-caixa"><img src="${url}" alt="Agenda de ${nome}"><p>No celular, você também pode tocar e segurar a imagem pra salvar.</p><div class="ag-baixar-bts"><button type="button" class="ag-baixar-salvar">Salvar imagem</button><button type="button" class="ag-baixar-fechar">Fechar</button></div></div>`;
+    document.body.appendChild(v);
+    const arq = 'agenda-' + nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.png';
+    const fechar = () => { v.remove(); URL.revokeObjectURL(url); };
+    v.querySelector('.ag-baixar-fechar').addEventListener('click', fechar);
+    v.addEventListener('click', e => { if (e.target === v) fechar(); });
+    v.addEventListener('keydown', e => { if (e.key === 'Escape') fechar(); });
+    v.querySelector('.ag-baixar-salvar').addEventListener('click', async () => {
+      const f = new File([blob], arq, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: 'Agenda do Clube Centaurus' }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+      const l = document.createElement('a'); l.href = url; l.download = arq; document.body.appendChild(l); l.click(); l.remove();
+    });
+    v.querySelector('.ag-baixar-salvar').focus();
+  };
+  document.addEventListener('click', async e => {
+    const b = e.target.closest && e.target.closest('.ag-baixar'); if (!b) return;
+    const a = b.closest('.agenda'); if (!a || b.disabled) return;
+    b.disabled = true; b.classList.add('gerando');
+    try {
+      const h = await carregar();
+      const blob = await h.toBlob(a, { pixelRatio: 2, backgroundColor: '#ffffff', cacheBust: false, filter: n => !(n.classList && (n.classList.contains('ag-baixar-linha') || n.classList.contains('ag-nav'))) });
+      if (!blob) throw new Error('sem imagem');
+      mostrar(URL.createObjectURL(blob), nomeMes(a), blob);
+    } catch (err) {
+      alert('Não deu pra gerar a imagem da agenda agora. Confira a internet e tente de novo.');
+    } finally { b.disabled = false; b.classList.remove('gerando'); }
+  });
+})();

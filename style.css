@@ -2956,3 +2956,18 @@ img,svg,video{max-width:100%}
 .uni-grito-editar{display:flex;align-items:center;justify-content:center;gap:6px;width:max-content;max-width:100%;margin:16px auto 0;min-height:46px;padding:10px 20px;border-radius:999px;background:#0B1736;color:#F6C343;font:800 17px/1.1 "Barlow Condensed",var(--pt-fonte);text-transform:uppercase;letter-spacing:.03em;text-decoration:none;box-sizing:border-box}
 .uni-grito-editar small{font-size:13px;color:#E4E9F5;text-transform:none;letter-spacing:0}
 .uni-grito-editar:focus-visible{outline:3px solid #F6C343;outline-offset:2px}
+
+/* v118: setinha pra baixar a agenda */
+.agenda{position:relative}
+.ag-baixar-linha{display:flex;justify-content:flex-end;margin:0 0 8px}
+.ag-baixar{display:grid;place-items:center;width:42px;height:42px;padding:0;border:0;border-radius:50%;background:var(--azul-escuro,#0B1736);color:#F6C343;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.18)}
+.ag-baixar:focus-visible{outline:3px solid #F6C343;outline-offset:2px}
+.ag-baixar.gerando{opacity:.55;cursor:progress}
+.ag-baixar-ver{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:16px;background:rgba(6,12,30,.82)}
+.ag-baixar-caixa{width:min(560px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:#fff;border-radius:20px;padding:14px;box-sizing:border-box;text-align:center;color:#0B1736}
+.ag-baixar-caixa img{display:block;width:100%;height:auto;border-radius:12px}
+.ag-baixar-caixa p{margin:10px 0;font:600 14px/1.35 Barlow,system-ui,sans-serif;color:#4A5672}
+.ag-baixar-bts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.ag-baixar-bts button{min-height:46px;padding:10px 20px;border:0;border-radius:999px;font:800 17px/1 "Barlow Condensed",system-ui,sans-serif;text-transform:uppercase;cursor:pointer}
+.ag-baixar-salvar{background:#0B1736;color:#F6C343}
+.ag-baixar-fechar{background:#E4E9F5;color:#0B1736}
