@@ -3005,3 +3005,8 @@ footer a.rede svg{width:48px!important;height:48px!important}
 /* v134: ícones no estilo do app de cada rede; tira o espaço interno que os botões do rodapé tinham */
 footer .links a.rede{padding:0!important;min-height:0!important;border:0!important;border-radius:0!important;background:none!important}
 footer a.rede svg{max-width:none!important;filter:drop-shadow(0 3px 5px rgba(0,0,0,.4))}
+/* v137: botão de avaliação no Google antes dos ícones das redes */
+footer .links a.rod-avaliar{flex-basis:100%;display:flex!important;align-items:center;justify-content:center;gap:8px;width:max-content;max-width:100%;margin:0 auto 12px;padding:12px 22px!important;min-height:48px;border-radius:14px!important;background:var(--amarelo)!important;color:#0A1A45!important;border:0!important;font-family:var(--titulo);font-weight:800;font-size:1.05rem;letter-spacing:.02em;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+footer .links a.rod-avaliar svg{width:22px;height:22px;flex:none;color:#D21E26}
+footer .links a.rod-avaliar:hover,footer .links a.rod-avaliar:focus-visible{filter:brightness(1.06)}
+@media (max-width:340px){footer .links a.rod-avaliar{font-size:.92rem;padding:10px 14px!important}}
