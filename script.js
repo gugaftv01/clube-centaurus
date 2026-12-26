@@ -253,7 +253,9 @@
       // o texto inteiro já ocupa o lugar (invisível), então nada pula de linha enquanto se escreve
       nos.forEach(e => { const sp = document.createElement('span'); sp.className = 'falta'; sp.textContent = e[1]; e[0].textContent = ''; e[0].after(sp); e.push(sp); });
       par.classList.add('escrevendo');
-      t.terminar = () => { if (t.fim) return; t.fim = true; t.nos.forEach(([n, txt, sp]) => { n.textContent = txt; sp.remove(); }); par.classList.remove('escrevendo'); if (typeof medirContorno === 'function') medirContorno(); };
+      // v96: o texto já ocupa o espaço final; a altura fica travada enquanto escreve, pra a página não subir e descer
+      par.style.height = par.offsetHeight + 'px'; par.style.contain = 'layout';
+      t.terminar = () => { if (t.fim) return; t.fim = true; t.nos.forEach(([n, txt, sp]) => { n.textContent = txt; sp.remove(); }); par.classList.remove('escrevendo'); par.style.height = ''; par.style.contain = ''; if (typeof medirContorno === 'function') medirContorno(); };
       t.passo = () => {
         if (t.fim) return;
         const agora = performance.now(); if (!t.inicio) t.inicio = agora;
@@ -284,6 +286,8 @@
       if (t && !t.rodando) { t.rodando = true; requestAnimationFrame(t.passo); }
     }), { rootMargin: '0px 0px -20% 0px' });
     tarefas.forEach(t => io.observe(t.par));
+    // se a tela mudar de largura no meio, termina de escrever na hora (a altura travada não serviria mais)
+    let largura0 = innerWidth; addEventListener('resize', () => { if (innerWidth !== largura0) { largura0 = innerWidth; tarefas.forEach(t => t.terminar()); } });
     // se o modo de edição abrir, mostra tudo inteiro na hora
     new MutationObserver(() => { if (document.documentElement.dataset.editando) { io.disconnect(); tarefas.forEach(t => t.terminar()); } }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-editando'] });
   })();

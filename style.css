@@ -2841,3 +2841,7 @@ img,svg,video{max-width:100%}
   .linha-tempo .ano-montagem .m16 .m-c img{aspect-ratio:1/1!important}
   .linha-tempo .ano-montagem .m16 .n15 img{aspect-ratio:2/1!important}
 }
+
+/* v96: o cursor do texto que se escreve não muda a altura das linhas */
+.escrevendo .falta.cursor{position:relative}
+.escrevendo .falta.cursor::before{position:absolute;left:0;top:.1em;height:1em!important;margin:0!important;vertical-align:baseline!important}
