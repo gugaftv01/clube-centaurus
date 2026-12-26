@@ -2933,3 +2933,6 @@ img,svg,video{max-width:100%}
 
 /* v110: o texto que se escreve quebra as linhas sempre do mesmo jeito (durante e depois), e o espaço dele fica fixo, então o site não se mexe */
 .escreve-fixo{text-wrap:wrap!important;overflow:visible}
+
+/* v113: lugar no ranking do clube embaixo do nome, dentro da unidade (na cor do nome) */
+.membros .mnome .mgeral{display:block;flex-basis:100%;margin-top:2px;font:700 12px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:inherit;opacity:.8;white-space:nowrap}
