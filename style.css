@@ -2990,16 +2990,9 @@ img,svg,video{max-width:100%}
 .agenda.ag-foto .ag-legenda,.agenda.ag-foto .cal-leg2{justify-content:center;text-align:center}
 .agenda.ag-foto .ag-mes .ag-escudo,.agenda.ag-foto .ag-mes .ag-emblema{justify-self:center!important;align-self:center!important;margin:0!important}
 .agenda.ag-foto .ag-mes{padding:0 6px!important;column-gap:6px!important}
-/* v131: ícones do rodapé quadrados, com a cor de cada rede */
-footer .rod-redes{gap:12px!important}
-footer a.rede{width:50px!important;height:50px!important;border-radius:14px!important;border:0!important;color:#fff!important;box-shadow:0 4px 10px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.14)!important;transition:transform .2s,filter .2s}
-footer a.rede svg{width:27px!important;height:27px!important}
-footer a.rede[href*="instagram.com"]{background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285AEB 90%)!important}
-footer a.rede[href*="tiktok.com"]{background:#111!important}
-footer a.rede[href*="facebook.com"]{background:#1877F2!important}
-footer a.rede[href*="facebook.com"] svg{width:32px!important;height:32px!important}
-footer a.rede[href*="youtube.com"]{background:#FF0000!important}
-footer a.rede[href*="wa.me"]{background:#25D366!important}
-footer a.rede[href*="maps"]{background:#EA4335!important}
-footer a.rede:hover,footer a.rede:focus-visible{transform:translateY(-3px)!important;filter:brightness(1.1)}
-@media (max-width:420px){footer a.rede{width:44px!important;height:44px!important;border-radius:12px!important}footer a.rede svg{width:24px!important;height:24px!important}footer .rod-redes{gap:9px!important}}
+/* v132: ícones do rodapé soltos, sem fundo, nas cores de cada rede */
+footer .rod-redes{gap:10px!important}
+footer a.rede{width:48px!important;height:48px!important;border-radius:0!important;border:0!important;background:none!important;box-shadow:none!important;transition:transform .2s,filter .2s}
+footer a.rede svg{width:38px!important;height:38px!important;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+footer a.rede:hover,footer a.rede:focus-visible{transform:translateY(-3px)!important;background:none!important;filter:brightness(1.12)}
+@media (max-width:420px){footer .rod-redes{gap:6px!important}footer a.rede{width:44px!important;height:44px!important}footer a.rede svg{width:34px!important;height:34px!important}}
