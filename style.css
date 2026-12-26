@@ -2863,3 +2863,8 @@ img,svg,video{max-width:100%}
 .linha-tempo .dfoto,.fotos .foto,.desfile-fotos .dfoto{position:relative;overflow:hidden;background-color:#16307f}
 .linha-tempo .dfoto::before,.fotos .foto::before,.desfile-fotos .dfoto::before{content:"";position:absolute;inset:-14%;background:var(--fundo,none) center/cover no-repeat;filter:blur(16px) brightness(.78) saturate(1.1);z-index:0;pointer-events:none}
 .linha-tempo .dfoto img,.fotos .foto img,.desfile-fotos .dfoto img{position:relative;z-index:1;object-fit:contain!important;object-position:50% 50%!important}
+
+/* v98: na montagem quadrada, uma foto larga fecha a última linha */
+.montagem.mq .largo{grid-column:span 2!important}
+.linha-tempo .ano-montagem .montagem.mq .largo img{aspect-ratio:2/1!important}
+@media(max-width:700px){.montagem.mq .largo{grid-column:1/-1!important}}
