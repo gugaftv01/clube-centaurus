@@ -3021,3 +3021,4 @@ footer .links{flex-wrap:wrap}
 footer .links a.rod-avaliar+.rod-redes{flex-basis:100%}
 @media (max-width:520px){footer .links a.rod-avaliar{flex-basis:312px;width:312px}}
 @media (max-width:340px){footer .links a.rod-avaliar{flex-basis:260px;width:260px}}
+@media (max-width:520px){footer .links a.rod-avaliar{margin:0 auto 14px!important}}
