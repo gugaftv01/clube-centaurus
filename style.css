@@ -2314,7 +2314,7 @@ input.tremer{border-color:#FF5A5A!important;box-shadow:0 0 0 3px rgba(255,90,90,
 @media (prefers-reduced-motion:reduce){input.tremer{animation:none}}
 
 /* abas da unidade: Membros, Momentos, Relatório */
-.uni-abas{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 12px 14px!important;padding:5px;border-radius:16px;background:var(--pt-placar,#0B1736)}
+.uni-abas{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 12px 14px!important;padding:5px;border-radius:16px;background:var(--pt-placar,#0B1736)}
 .uni-abas button{min-height:46px;border:0;border-radius:12px;background:transparent;color:#E4E9F5;font:800 16px/1 "Barlow Condensed",var(--pt-fonte);letter-spacing:.02em;text-transform:uppercase;cursor:pointer;padding:6px}
 .uni-abas button[aria-selected="true"]{background:var(--amarelo,#F6C343);color:#0B1736}
 .uni-abas button:focus-visible{outline:3px solid #F6C343;outline-offset:2px}
@@ -2940,3 +2940,14 @@ img,svg,video{max-width:100%}
 /* v114: o lugar no clube fica numa linha embaixo do nome, sem apertar o nome */
 .uni-pagina .uni-slot>.membros .uni-painel[data-painel="membros"] ol.fic-ranking .mnome{flex-wrap:wrap!important;row-gap:0!important;align-content:center!important}
 .uni-pagina .uni-slot>.membros .uni-painel[data-painel="membros"] ol.fic-ranking .mnome .mgeral{flex:0 0 100%!important;order:9;font-size:12px!important;font-weight:700!important;line-height:1.2!important}
+
+/* v115: aba Grito da unidade */
+.uni-grito{margin:0 12px 18px;padding:22px 18px}
+.uni-grito-t{margin:0 0 12px;text-align:center;font:800 22px/1.1 "Barlow Condensed",var(--pt-fonte);color:#0B1736}
+.uni-grito-txt{margin:0;white-space:pre-line;text-align:center;font:800 21px/1.45 "Barlow Condensed",var(--pt-fonte);color:#0B1736;overflow-wrap:anywhere}
+.uni-grito-vazio{margin:0;padding:18px 8px;text-align:center;font:700 17px/1.35 var(--pt-fonte);color:#4A5672}
+.uni-grito-ed{display:grid;gap:8px;font:700 15px/1.3 var(--pt-fonte);color:#4A5672}
+.uni-grito-ed textarea{width:100%;box-sizing:border-box;min-height:180px;padding:12px 14px;border:2px solid #C9D2E6;border-radius:14px;background:#fff;color:#0B1736;font:700 18px/1.45 var(--pt-fonte);resize:vertical}
+.uni-grito-ed textarea:focus{outline:3px solid #F6C343;outline-offset:1px;border-color:#0B1736}
+@media (max-width:420px){.uni-abas button{font-size:14px;padding:6px 2px;letter-spacing:0}}
+@media (max-width:300px){.uni-abas{grid-template-columns:repeat(2,1fr)}}

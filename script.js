@@ -739,6 +739,14 @@
         <p class="uni-mom-lider" data-momaviso hidden>Pra guardar a foto, falta ligar o armazenamento de fotos no Firebase. Assim que ele estiver ligado, este botão passa a funcionar.</p>
       </div></div>`;
 
+  // v115: aba "Grito" da unidade: a liderança escreve, todo mundo lê
+  const limparGrito = g => String(g || '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, '').replace(/\n{3,}/g, '\n\n').trim().slice(0, 1200);
+  const gritoUni = u => {
+    const g = limparGrito(u.grito);
+    if (editandoPortal) return `<div class="mem-cartao uni-grito"><h4 class="uni-grito-t">Grito da unidade ${esc(u.nome)}</h4>
+      <label class="uni-grito-ed"><span>Escreva o grito da unidade. Ele fica salvo sozinho.</span><textarea data-ugrito="${u.i}" rows="8" maxlength="1200" placeholder="Escreva aqui o grito da unidade ${esc(u.nome)}">${esc(g)}</textarea></label></div>`;
+    return `<div class="mem-cartao uni-grito"><h4 class="uni-grito-t">Grito da unidade ${esc(u.nome)}</h4>${g ? `<p class="uni-grito-txt">${esc(g)}</p>` : `<p class="uni-grito-vazio">O grito da unidade ${esc(u.nome)} ainda não foi cadastrado.</p>`}</div>`;
+  };
   const relatorioUni = u => {
     const rel = relDoAno(u), agora = bimAtual(), n = rel.filter(Boolean).length, lider = editandoPortal;
     return `<div class="mem-cartao uni-rel uni-rel-aba">
@@ -779,7 +787,7 @@
       </button>
       <div class="membros${LOGO_UNI[u.nome] ? ` pg-tema pg-${u.nome.toLowerCase()}` : ''}" id="membros-${u.i}" hidden>
         <div class="uni-cab${bannerUni(u)}"><span class="uni-cab-ico" aria-hidden="true">${logoUni(u) ? `<img src="${esc(logoUni(u))}" alt="" width="88" height="88" loading="lazy" decoding="async">` : u.simbolo}</span><div class="uni-cab-txt"><p class="uni-cab-nome">${esc(u.nome)}</p><p class="uni-cab-sub">${u.membros.length} ${u.membros.length === 1 ? 'desbravador' : 'desbravadores'}</p></div><p class="uni-cab-pts"><b>${pts(u.pontos)}</b><span>pontos</span></p></div>
-        <div class="uni-abas" role="tablist" aria-label="Partes da unidade ${esc(u.nome)}"><button type="button" role="tab" data-uaba="membros" aria-selected="true">Membros</button><button type="button" role="tab" data-uaba="momentos" aria-selected="false" tabindex="-1">Momentos</button><button type="button" role="tab" data-uaba="relatorio" aria-selected="false" tabindex="-1">Relatório</button></div>
+        <div class="uni-abas" role="tablist" aria-label="Partes da unidade ${esc(u.nome)}"><button type="button" role="tab" data-uaba="membros" aria-selected="true">Membros</button><button type="button" role="tab" data-uaba="momentos" aria-selected="false" tabindex="-1">Momentos</button><button type="button" role="tab" data-uaba="relatorio" aria-selected="false" tabindex="-1">Relatório</button><button type="button" role="tab" data-uaba="grito" aria-selected="false" tabindex="-1">Grito</button></div>
         <div class="uni-painel" data-painel="membros" role="tabpanel">
         ${u.membros.length
           ? `<div class="fic-thead" aria-hidden="true"><span>Pos.</span><span>Desbravador</span><span>Pontos</span></div><ol class="fic-ranking">${u.membros.map((m, idx) => ({ ...m, final: ptsMembro(m), idx })).sort((a, b) => b.final - a.final).map((m, j) => (memDados[`${u.i}-${j}`] = m, `<li class="mem${j < 3 ? ' top' + (j + 1) : ''}"><button type="button" class="mem-btn" aria-expanded="false" aria-controls="req-${u.i}-${j}"><span class="mpos">${j + 1}º</span><span class="mini" aria-hidden="true">${esc(m.nome.charAt(0))}</span><span class="mnome"><span class="mnome-t">${esc(m.nome)}</span>${escClasse(m)}${posGeral(u.membros[m.idx]) ? `<span class="mgeral">${posGeral(u.membros[m.idx])}º no ranking do clube</span>` : ''}<small>Ver calendário</small></span><b class="mpts">${pts(m.final)}<small>pts</small></b><span class="mem-seta" aria-hidden="true">›</span></button><div class="mem-req" id="req-${u.i}-${j}" data-ref="${u.i}-${m.idx}" data-nome="${esc(m.nome)}" data-uni="${esc(u.nome)}" data-pos="${j + 1}" data-pts="${m.final}" hidden>${blocoRequisitos(m)}</div></li>`)).join('')}</ol>`
@@ -788,6 +796,7 @@
         </div>
         <div class="uni-painel" data-painel="momentos" role="tabpanel" hidden>${momentosUni(u)}</div>
         <div class="uni-painel" data-painel="relatorio" role="tabpanel" hidden>${relatorioUni(u)}</div>
+        <div class="uni-painel" data-painel="grito" role="tabpanel" hidden>${gritoUni(u)}</div>
       </div>
     </li>`).join('');
     desenharTop10(lista);
@@ -942,7 +951,7 @@
     const lista = UNIDADES.map(u => {
       const d = dados.find(x => x && x.nome === u.nome) || {};
       const membros = Array.isArray(d.membros) ? d.membros.filter(m => m && m.nome).map(limparMembro) : u.membros.map(m => ({ ...m }));
-      return { ...u, pontos: d.pontos != null ? Number(d.pontos) || 0 : u.pontos, membros, relatorios: limparRel(d.relatorios) };
+      return { ...u, pontos: d.pontos != null ? Number(d.pontos) || 0 : u.pontos, membros, relatorios: limparRel(d.relatorios), grito: limparGrito(d.grito) };
     });
     desenharPortal(lista);
   };
@@ -991,6 +1000,7 @@
         nome: u.nome,
         pontos: Math.max(0, parseInt(u.pontos, 10) || 0),
         relatorios: limparRel(u.relatorios),
+        ...(limparGrito(u.grito) ? { grito: limparGrito(u.grito) } : {}),
         membros: u.membros.map(m => limparMembro({ ...m, nome: primeiroNome(m.nome || '') })).filter(m => m.nome).slice(0, 80)
       }));
     },
@@ -1346,6 +1356,11 @@
     const ab = e.target.closest && e.target.closest('[data-uaba]'); if (!ab || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
     const bs = [...telaUni.querySelectorAll('[data-uaba]')], k = (bs.indexOf(ab) + (e.key === 'ArrowRight' ? 1 : bs.length - 1)) % bs.length;
     abaUni = bs[k].dataset.uaba; aplicarAbaUni(); bs[k].focus(); e.preventDefault();
+  });
+  telaUni.addEventListener('input', e => {
+    const el = e.target; if (!editandoPortal || !el.dataset || el.dataset.ugrito == null) return;
+    const u = portalAtual[+el.dataset.ugrito]; if (!u) return;
+    u.grito = el.value.slice(0, 1200); sujo = true; avisarMudou();
   });
   telaUni.addEventListener('change', e => {
     const el = e.target; if (!editandoPortal || !el.dataset || el.dataset.urel == null) return;
