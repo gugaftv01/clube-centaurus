@@ -252,12 +252,24 @@
       const total = nos.reduce((t, [, txt]) => t + txt.length, 0);
       if (!total) return;
       const t = { par, nos, total, feito: 0, fim: false };
+      // v110: mede a altura do texto pronto e trava o espaço nela, pra nada no site se mexer enquanto ele se escreve
+      const modelo = par.cloneNode(true); modelo.removeAttribute('id'); modelo.setAttribute('aria-hidden', 'true'); modelo.classList.add('escreve-fixo');
+      t.medir = () => {
+        if (t.fim) return;
+        const w = par.getBoundingClientRect().width; if (!w) return;
+        modelo.style.cssText = `position:absolute;visibility:hidden;pointer-events:none;left:0;top:0;margin:0;width:${w}px;height:auto`;
+        par.parentNode.appendChild(modelo); const h = modelo.getBoundingClientRect().height; modelo.remove();
+        if (h) par.style.height = h + 'px';
+        t.largura = w;
+      };
       // o texto inteiro já ocupa o lugar (invisível), então nada pula de linha enquanto se escreve
       nos.forEach(e => { const sp = document.createElement('span'); sp.className = 'falta'; sp.textContent = e[1]; e[0].textContent = ''; e[0].after(sp); e.push(sp); });
       par.classList.add('escrevendo');
       // v96: o texto já ocupa o espaço final; a altura fica travada enquanto escreve, pra a página não subir e descer
-      // v109: sem travar a altura: o texto inteiro (invisível) já ocupa o lugar final, e a altura travada ficava errada se a largura mudasse depois
-      t.terminar = () => { if (t.fim) return; t.fim = true; t.nos.forEach(([n, txt, sp]) => { n.textContent = txt; sp.remove(); }); par.classList.remove('escrevendo'); par.style.height = ''; par.style.contain = ''; if (typeof medirContorno === 'function') medirContorno(); };
+      par.classList.add('escreve-fixo'); t.medir();
+      // se a largura mudar (tela girou, fonte carregou), mede de novo na hora
+      if ('ResizeObserver' in window) { t.ro = new ResizeObserver(() => { const w = par.getBoundingClientRect().width; if (w && Math.abs(w - (t.largura || 0)) > 0.5) t.medir(); }); t.ro.observe(par); }
+      t.terminar = () => { if (t.fim) return; t.fim = true; t.nos.forEach(([n, txt, sp]) => { n.textContent = txt; sp.remove(); }); par.classList.remove('escrevendo'); if (t.ro) t.ro.disconnect(); par.style.height = ''; par.style.contain = ''; if (typeof medirContorno === 'function') medirContorno(); };
       t.passo = () => {
         if (t.fim) return;
         const agora = performance.now(); if (!t.inicio) t.inicio = agora;

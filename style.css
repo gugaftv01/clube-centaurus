@@ -2930,3 +2930,6 @@ img,svg,video{max-width:100%}
 
 /* v109: o quadrado azul da Nossa história aparece inteiro desde o começo */
 .contorno-hist path{stroke-dashoffset:0!important}
+
+/* v110: o texto que se escreve quebra as linhas sempre do mesmo jeito (durante e depois), e o espaço dele fica fixo, então o site não se mexe */
+.escreve-fixo{text-wrap:wrap!important;overflow:visible}
