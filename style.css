@@ -2951,3 +2951,8 @@ img,svg,video{max-width:100%}
 .uni-grito-ed textarea:focus{outline:3px solid #F6C343;outline-offset:1px;border-color:#0B1736}
 @media (max-width:420px){.uni-abas button{font-size:14px;padding:6px 2px;letter-spacing:0}}
 @media (max-width:300px){.uni-abas{grid-template-columns:repeat(2,1fr)}}
+
+/* v116: botão Editar o grito */
+.uni-grito-editar{display:flex;align-items:center;justify-content:center;gap:6px;width:max-content;max-width:100%;margin:16px auto 0;min-height:46px;padding:10px 20px;border-radius:999px;background:#0B1736;color:#F6C343;font:800 17px/1.1 "Barlow Condensed",var(--pt-fonte);text-transform:uppercase;letter-spacing:.03em;text-decoration:none;box-sizing:border-box}
+.uni-grito-editar small{font-size:13px;color:#E4E9F5;text-transform:none;letter-spacing:0}
+.uni-grito-editar:focus-visible{outline:3px solid #F6C343;outline-offset:2px}

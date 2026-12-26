@@ -745,7 +745,7 @@
     const g = limparGrito(u.grito);
     if (editandoPortal) return `<div class="mem-cartao uni-grito"><h4 class="uni-grito-t">Grito da unidade ${esc(u.nome)}</h4>
       <label class="uni-grito-ed"><span>Escreva o grito da unidade. Ele fica salvo sozinho.</span><textarea data-ugrito="${u.i}" rows="8" maxlength="1200" placeholder="Escreva aqui o grito da unidade ${esc(u.nome)}">${esc(g)}</textarea></label></div>`;
-    return `<div class="mem-cartao uni-grito"><h4 class="uni-grito-t">Grito da unidade ${esc(u.nome)}</h4>${g ? `<p class="uni-grito-txt">${esc(g)}</p>` : `<p class="uni-grito-vazio">O grito da unidade ${esc(u.nome)} ainda não foi cadastrado.</p>`}</div>`;
+    return `<div class="mem-cartao uni-grito"><h4 class="uni-grito-t">Grito da unidade ${esc(u.nome)}</h4>${g ? `<p class="uni-grito-txt">${esc(g)}</p>` : `<p class="uni-grito-vazio">O grito da unidade ${esc(u.nome)} ainda não foi cadastrado.</p>`}<a class="uni-grito-editar" href="./?editar=portal&amp;grito=${u.i}#portal">Editar o grito <small>(liderança)</small></a></div>`;
   };
   const relatorioUni = u => {
     const rel = relDoAno(u), agora = bimAtual(), n = rel.filter(Boolean).length, lider = editandoPortal;
@@ -992,6 +992,9 @@
       portalAtual = portalAtual.map(u => ({ ...u, relatorios: limparRel(u.relatorios), membros: u.membros.map(m => ({ ...m })) }));
       document.documentElement.classList.add('modo-lider');
       desenharPortal(portalAtual);
+      // v116: veio do botão "Editar o grito": já abre a unidade na aba Grito, com a caixa pronta
+      const gq = new URLSearchParams(location.search).get('grito');
+      if (gq != null && /^\d+$/.test(gq) && portalAtual[+gq]) setTimeout(() => { abrirUnidade(+gq, null); abaUni = 'grito'; aplicarAbaUni(); const ta = telaUni.querySelector('[data-ugrito]'); if (ta) ta.focus(); }, 400);
     },
     ler() {
       const itens = ITENS.map(limparItem).filter(Boolean).slice(0, 30);
