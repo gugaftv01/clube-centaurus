@@ -2959,7 +2959,7 @@ img,svg,video{max-width:100%}
 
 /* v118: setinha pra baixar a agenda */
 .agenda{position:relative}
-.ag-baixar-linha{display:flex;justify-content:flex-end;margin:0 0 8px}
+.ag-baixar-linha{display:flex;justify-content:flex-end;margin:10px 0 8px}
 .ag-baixar{display:grid;place-items:center;width:42px;height:42px;padding:0;border:0;border-radius:50%;background:var(--azul-escuro,#0B1736);color:#F6C343;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.18)}
 .ag-baixar:focus-visible{outline:3px solid #F6C343;outline-offset:2px}
 .ag-baixar.gerando{opacity:.55;cursor:progress}
@@ -2971,3 +2971,8 @@ img,svg,video{max-width:100%}
 .ag-baixar-bts button{min-height:46px;padding:10px 20px;border:0;border-radius:999px;font:800 17px/1 "Barlow Condensed",system-ui,sans-serif;text-transform:uppercase;cursor:pointer}
 .ag-baixar-salvar{background:#0B1736;color:#F6C343}
 .ag-baixar-fechar{background:#E4E9F5;color:#0B1736}
+
+/* v121: na imagem baixada, escudo do Centaurus numa ponta da faixa da data e emblema dos Desbravadores na outra */
+.agenda.ag-foto .ag-topo{justify-content:center}
+.agenda.ag-foto .ag-mes{flex:1 1 auto;width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.agenda.ag-foto .ag-mes .ag-escudo{display:block!important;visibility:visible!important}

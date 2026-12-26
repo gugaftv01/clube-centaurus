@@ -1694,9 +1694,11 @@
   const ICO = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3v11m0 0-4.5-4.5M12 14l4.5-4.5M4 17v3h16v-3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const porBotao = () => document.querySelectorAll('.agenda').forEach(a => {
     if (a.querySelector(':scope > .ag-baixar-linha')) return;
+    // v121: a setinha fica embaixo, logo acima dos ícones da legenda
     const d = document.createElement('div'); d.className = 'ag-baixar-linha';
     d.innerHTML = `<button type="button" class="ag-baixar" aria-label="Baixar a agenda como imagem" title="Baixar a agenda">${ICO}</button>`;
-    a.prepend(d);
+    const leg = a.querySelector(':scope > .ag-legenda, :scope > .cal-leg2');
+    if (leg) a.insertBefore(d, leg); else a.appendChild(d);
   });
   let t = null; porBotao();
   new MutationObserver(() => { clearTimeout(t); t = setTimeout(porBotao, 60); }).observe(document.body, { childList: true, subtree: true });
@@ -1735,7 +1737,12 @@
     b.disabled = true; b.classList.add('gerando');
     try {
       const [h, fontEmbedCSS] = await Promise.all([carregar(), pegarFontes()]);
-      const blob = await h.toBlob(a, { pixelRatio: 2, backgroundColor: '#ffffff', cacheBust: false, ...(fontEmbedCSS ? { fontEmbedCSS } : {}), filter: n => !(n.classList && (n.classList.contains('ag-baixar-linha') || n.classList.contains('ag-nav'))) });
+      // na imagem, a faixa da data leva o escudo do Centaurus de um lado e o emblema dos Desbravadores do outro
+      a.classList.add('ag-foto');
+      const op = { pixelRatio: 2, backgroundColor: '#ffffff', cacheBust: false, ...(fontEmbedCSS ? { fontEmbedCSS } : {}), filter: n => !(n.classList && (n.classList.contains('ag-baixar-linha') || n.classList.contains('ag-nav'))) };
+      // no iPhone/iPad o Safari só desenha os escudos a partir da segunda vez
+      if (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) { try { await h.toCanvas(a, op); await h.toCanvas(a, op); } catch (e) {} }
+      let blob; try { blob = await h.toBlob(a, op); } finally { a.classList.remove('ag-foto'); }
       if (!blob) throw new Error('sem imagem');
       mostrar(URL.createObjectURL(blob), nomeMes(a), blob);
     } catch (err) {
