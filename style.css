@@ -2898,3 +2898,7 @@ img,svg,video{max-width:100%}
 .linha-tempo .ano-galeria .dfoto{display:block;padding:0;border:4px solid #fff;border-radius:16px;cursor:zoom-in;box-shadow:0 12px 26px rgba(22,48,127,.2);aspect-ratio:4/3;height:auto}
 .linha-tempo .ano-galeria .dfoto img{width:100%;height:100%}
 .linha-tempo .ano-galeria .m-c,.linha-tempo .ano-galeria .dfoto:last-child:nth-child(even){grid-column:1/-1}
+
+/* v103: 2025, as duas de Caldas Novas na ordem certa */
+.linha-tempo .ano-tres.meio .tres>.largo{order:4!important}
+.linha-tempo .ano-tres.meio .tres>.largo:last-child{order:5!important}
