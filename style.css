@@ -2859,10 +2859,8 @@ img,svg,video{max-width:100%}
   .montagem.mq .big{grid-column:auto!important;grid-row:auto!important}
 }
 
-/* v97: as fotos aparecem inteiras; onde sobra espaço entra a própria foto desfocada atrás */
-.linha-tempo .dfoto,.fotos .foto,.desfile-fotos .dfoto{position:relative;overflow:hidden;background-color:#16307f}
-.linha-tempo .dfoto::before,.fotos .foto::before,.desfile-fotos .dfoto::before{content:"";position:absolute;inset:-14%;background:var(--fundo,none) center/cover no-repeat;filter:blur(16px) brightness(.78) saturate(1.1);z-index:0;pointer-events:none}
-.linha-tempo .dfoto img,.fotos .foto img,.desfile-fotos .dfoto img{position:relative;z-index:1;object-fit:contain!important;object-position:50% 50%!important}
+/* v105: sem fundo desfocado: cada foto preenche o quadro, puxada pra parte dos rostos */
+.linha-tempo .dfoto img,.fotos .foto img,.desfile-fotos .dfoto img{object-fit:cover;object-position:50% 35%}
 
 /* v98: na montagem quadrada, uma foto larga fecha a última linha */
 .montagem.mq .largo{grid-column:span 2!important}

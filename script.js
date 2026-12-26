@@ -1660,8 +1660,3 @@
   av.appendChild(p);
 })();
 
-
-// v97: cada miniatura ganha a própria foto desfocada de fundo, pra aparecer inteira sem cortar ninguém
-document.querySelectorAll('.linha-tempo .dfoto img, .fotos .foto img, .desfile-fotos .dfoto img').forEach(img => {
-  const src = img.getAttribute('src'); if (src) img.parentElement.style.setProperty('--fundo', 'url("' + src + '")');
-});
