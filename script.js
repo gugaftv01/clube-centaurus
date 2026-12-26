@@ -1601,7 +1601,8 @@
   // Som de entrada (som-entrada.mp3) toca uma vez, no primeiro toque depois de abrir. No Portal do Membro, todo toque em botão faz o tique de madeira (som-toque-portal.mp3), uma vez por toque, pra todo mundo. No site, os anos da Nossa história, o menu, os ícones do rodapé e a setinha de subir fazem o clique de mouse (som-clique-mouse.mp3). Tocados num <audio>, o jeito que o iPhone aceita.
   (() => {
     const instalado = (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches)) || navigator.standalone === true;
-    if (!instalado || typeof Audio === 'undefined') return;
+    // v107: os sons tocam também no navegador (computador, TV, tablet), não só no app instalado
+    if (typeof Audio === 'undefined') return;
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
     const novo = (arq, vol) => { const a = new Audio(arq); a.preload = 'auto'; a.volume = vol; try { a.load(); } catch (e) {} return a; };
     const somEntrada = novo('som-entrada.mp3', 1);
