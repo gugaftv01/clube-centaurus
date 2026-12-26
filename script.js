@@ -256,9 +256,9 @@
       const modelo = par.cloneNode(true); modelo.removeAttribute('id'); modelo.setAttribute('aria-hidden', 'true'); modelo.classList.add('escreve-fixo');
       t.medir = () => {
         if (t.fim) return;
-        const w = par.getBoundingClientRect().width; if (!w) return;
+        const w = parseFloat(getComputedStyle(par).width); if (!w) return; // v111: medida sem a animação de entrada (que encolhia a caixa)
         modelo.style.cssText = `position:absolute;visibility:hidden;pointer-events:none;left:0;top:0;margin:0;width:${w}px;height:auto`;
-        par.parentNode.appendChild(modelo); const h = modelo.getBoundingClientRect().height; modelo.remove();
+        par.parentNode.appendChild(modelo); const h = parseFloat(getComputedStyle(modelo).height); modelo.remove();
         if (h) par.style.height = h + 'px';
         t.largura = w;
       };
@@ -268,7 +268,7 @@
       // v96: o texto já ocupa o espaço final; a altura fica travada enquanto escreve, pra a página não subir e descer
       par.classList.add('escreve-fixo'); t.medir();
       // se a largura mudar (tela girou, fonte carregou), mede de novo na hora
-      if ('ResizeObserver' in window) { t.ro = new ResizeObserver(() => { const w = par.getBoundingClientRect().width; if (w && Math.abs(w - (t.largura || 0)) > 0.5) t.medir(); }); t.ro.observe(par); }
+      if ('ResizeObserver' in window) { t.ro = new ResizeObserver(() => { const w = parseFloat(getComputedStyle(par).width); if (w && Math.abs(w - (t.largura || 0)) > 0.5) t.medir(); }); t.ro.observe(par); }
       t.terminar = () => { if (t.fim) return; t.fim = true; t.nos.forEach(([n, txt, sp]) => { n.textContent = txt; sp.remove(); }); par.classList.remove('escrevendo'); if (t.ro) t.ro.disconnect(); par.style.height = ''; par.style.contain = ''; if (typeof medirContorno === 'function') medirContorno(); };
       t.passo = () => {
         if (t.fim) return;
