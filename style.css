@@ -3022,3 +3022,7 @@ footer .links a.rod-avaliar+.rod-redes{flex-basis:100%}
 @media (max-width:520px){footer .links a.rod-avaliar{flex-basis:312px;width:312px}}
 @media (max-width:340px){footer .links a.rod-avaliar{flex-basis:260px;width:260px}}
 @media (max-width:520px){footer .links a.rod-avaliar{margin:0 auto 14px!important}}
+/* v141: 7 ícones no rodapé (avaliação do Google no fim) cabendo numa linha */
+@media (max-width:420px){footer .rod-redes{gap:6px!important}footer a.rede{width:40px!important;height:40px!important}footer a.rede svg{width:37px!important;height:37px!important}}
+@media (max-width:340px){footer .rod-redes{gap:4px!important}footer a.rede{width:34px!important;height:34px!important}footer a.rede svg{width:32px!important;height:32px!important}}
+@media (max-width:280px){footer .rod-redes{gap:3px!important}footer a.rede{width:29px!important;height:29px!important}footer a.rede svg{width:28px!important;height:28px!important}}
