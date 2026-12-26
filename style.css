@@ -2982,7 +2982,7 @@ img,svg,video{max-width:100%}
 
 /* v124: imagem da agenda centralizada: escudo, mês e emblema juntos no meio da faixa, simétricos */
 .agenda.ag-foto{box-shadow:none!important;border-radius:0!important}
-.agenda.ag-foto .ag-topo{display:block!important;text-align:center}
+.agenda.ag-foto .ag-topo{display:flex!important;align-items:center!important;justify-content:center!important;text-align:center}
 .agenda.ag-foto .ag-mes{display:grid!important;grid-template-columns:1fr auto 1fr;align-items:center;column-gap:14px;width:100%;margin:0!important;padding:0!important;text-align:center}
 .agenda.ag-foto .ag-mes span{grid-column:2;white-space:nowrap}
 .agenda.ag-foto .ag-mes .ag-escudo{width:58px!important;height:42px!important;object-fit:contain;justify-self:end;grid-column:1;grid-row:1}
