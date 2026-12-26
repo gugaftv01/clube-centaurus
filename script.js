@@ -1702,6 +1702,16 @@
   new MutationObserver(() => { clearTimeout(t); t = setTimeout(porBotao, 60); }).observe(document.body, { childList: true, subtree: true });
   let lib = null;
   const carregar = () => lib || (lib = import('https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/+esm'));
+  // as letras do site vêm do Google Fonts; aqui elas entram dentro da imagem, pra imagem sair com as mesmas letras
+  let fontes = null;
+  const pegarFontes = () => fontes || (fontes = (async () => {
+    const l = document.querySelector('link[href*="fonts.googleapis.com/css"]'); if (!l) return '';
+    const css = await fetch(l.href).then(r => r.text());
+    const urls = [...new Set([...css.matchAll(/url\((https:\/\/fonts\.gstatic\.com\/[^)]+)\)/g)].map(m => m[1]))];
+    const dados = await Promise.all(urls.map(u => fetch(u).then(r => r.blob()).then(b => new Promise(ok => { const f = new FileReader(); f.onload = () => ok([u, f.result]); f.readAsDataURL(b); }))));
+    let out = css; dados.forEach(([u, d]) => { out = out.split(u).join(d); });
+    return out;
+  })().catch(() => ''));
   const nomeMes = a => ((a.querySelector('.ag-mes span') || a.querySelector('.ag-mes') || {}).textContent || 'agenda').trim();
   const mostrar = (url, nome, blob) => {
     const v = document.createElement('div'); v.className = 'ag-baixar-ver'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', 'Imagem da agenda');
@@ -1724,8 +1734,8 @@
     const a = b.closest('.agenda'); if (!a || b.disabled) return;
     b.disabled = true; b.classList.add('gerando');
     try {
-      const h = await carregar();
-      const blob = await h.toBlob(a, { pixelRatio: 2, backgroundColor: '#ffffff', cacheBust: false, filter: n => !(n.classList && (n.classList.contains('ag-baixar-linha') || n.classList.contains('ag-nav'))) });
+      const [h, fontEmbedCSS] = await Promise.all([carregar(), pegarFontes()]);
+      const blob = await h.toBlob(a, { pixelRatio: 2, backgroundColor: '#ffffff', cacheBust: false, ...(fontEmbedCSS ? { fontEmbedCSS } : {}), filter: n => !(n.classList && (n.classList.contains('ag-baixar-linha') || n.classList.contains('ag-nav'))) });
       if (!blob) throw new Error('sem imagem');
       mostrar(URL.createObjectURL(blob), nomeMes(a), blob);
     } catch (err) {
