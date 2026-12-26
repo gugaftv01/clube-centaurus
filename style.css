@@ -2871,3 +2871,9 @@ img,svg,video{max-width:100%}
 
 /* v99: na montagem quadrada o quadro segue a foto (sem a proporção 16/9 do desfile) */
 .linha-tempo .ano-montagem .montagem.mq .dfoto{aspect-ratio:auto!important;height:auto!important}
+
+/* v100: 2025 com três fotos, a primeira no meio */
+.linha-tempo .ano-tres.meio .tres>.dfoto{order:1}
+.linha-tempo .ano-tres.meio .tres>.m-c{order:2}
+.linha-tempo .ano-tres.meio .tres>.dfoto:last-child{order:3}
+@media(max-width:520px){.linha-tempo .ano-tres.meio .tres>.m-c{order:0;grid-column:1/-1;aspect-ratio:4/5!important}.linha-tempo .ano-tres.meio .tres>.dfoto:first-child:not(.m-c){grid-column:auto;aspect-ratio:4/5}}
