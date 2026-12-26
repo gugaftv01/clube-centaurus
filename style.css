@@ -2868,3 +2868,6 @@ img,svg,video{max-width:100%}
 .montagem.mq .largo{grid-column:span 2!important}
 .linha-tempo .ano-montagem .montagem.mq .largo img{aspect-ratio:2/1!important}
 @media(max-width:700px){.montagem.mq .largo{grid-column:1/-1!important}}
+
+/* v99: na montagem quadrada o quadro segue a foto (sem a proporção 16/9 do desfile) */
+.linha-tempo .ano-montagem .montagem.mq .dfoto{aspect-ratio:auto!important;height:auto!important}
