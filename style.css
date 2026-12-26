@@ -2996,3 +2996,9 @@ footer a.rede{width:48px!important;height:48px!important;border-radius:0!importa
 footer a.rede svg{width:38px!important;height:38px!important;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
 footer a.rede:hover,footer a.rede:focus-visible{transform:translateY(-3px)!important;background:none!important;filter:brightness(1.12)}
 @media (max-width:420px){footer .rod-redes{gap:6px!important}footer a.rede{width:44px!important;height:44px!important}footer a.rede svg{width:34px!important;height:34px!important}}
+/* v133: ícones soltos maiores, numa linha só */
+footer .rod-redes{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:14px!important}
+footer a.rede{width:54px!important;height:54px!important;flex:none}
+footer a.rede svg{width:48px!important;height:48px!important}
+@media (max-width:520px){footer .rod-redes{gap:8px!important;justify-content:center}footer a.rede{width:46px!important;height:46px!important}footer a.rede svg{width:42px!important;height:42px!important}}
+@media (max-width:340px){footer .rod-redes{gap:4px!important}footer a.rede{width:40px!important;height:40px!important}footer a.rede svg{width:36px!important;height:36px!important}}
