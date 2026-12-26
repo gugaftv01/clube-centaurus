@@ -2979,3 +2979,12 @@ img,svg,video{max-width:100%}
 .agenda.ag-foto .ag-mes span{white-space:nowrap;flex:0 1 auto;min-width:0}
 .agenda.ag-foto .ag-mes{padding:0 4px!important}
 .agenda.ag-foto .ag-mes .ag-escudo{display:block!important;visibility:visible!important}
+
+/* v124: imagem da agenda centralizada: escudo, mês e emblema juntos no meio da faixa, simétricos */
+.agenda.ag-foto{box-shadow:none!important;border-radius:0!important}
+.agenda.ag-foto .ag-topo{display:block!important;text-align:center}
+.agenda.ag-foto .ag-mes{display:grid!important;grid-template-columns:1fr auto 1fr;align-items:center;column-gap:14px;width:100%;margin:0!important;padding:0!important;text-align:center}
+.agenda.ag-foto .ag-mes span{grid-column:2;white-space:nowrap}
+.agenda.ag-foto .ag-mes .ag-escudo{width:58px!important;height:42px!important;object-fit:contain;justify-self:end;grid-column:1;grid-row:1}
+.agenda.ag-foto .ag-mes .ag-emblema{justify-self:start;grid-column:3;grid-row:1}
+.agenda.ag-foto .ag-legenda,.agenda.ag-foto .cal-leg2{justify-content:center;text-align:center}
