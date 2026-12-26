@@ -3002,3 +3002,6 @@ footer a.rede{width:54px!important;height:54px!important;flex:none}
 footer a.rede svg{width:48px!important;height:48px!important}
 @media (max-width:520px){footer .rod-redes{gap:8px!important;justify-content:center}footer a.rede{width:46px!important;height:46px!important}footer a.rede svg{width:42px!important;height:42px!important}}
 @media (max-width:340px){footer .rod-redes{gap:4px!important}footer a.rede{width:40px!important;height:40px!important}footer a.rede svg{width:36px!important;height:36px!important}}
+/* v134: ícones no estilo do app de cada rede; tira o espaço interno que os botões do rodapé tinham */
+footer .links a.rede{padding:0!important;min-height:0!important;border:0!important;border-radius:0!important;background:none!important}
+footer a.rede svg{max-width:none!important;filter:drop-shadow(0 3px 5px rgba(0,0,0,.4))}
