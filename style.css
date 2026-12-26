@@ -2877,3 +2877,17 @@ img,svg,video{max-width:100%}
 .linha-tempo .ano-tres.meio .tres>.m-c{order:2}
 .linha-tempo .ano-tres.meio .tres>.dfoto:last-child{order:3}
 @media(max-width:520px){.linha-tempo .ano-tres.meio .tres>.m-c{order:0;grid-column:1/-1;aspect-ratio:4/5!important}.linha-tempo .ano-tres.meio .tres>.dfoto:first-child:not(.m-c){grid-column:auto;aspect-ratio:4/5}}
+
+/* v101: 2025 com cinco fotos: três em pé em cima (a primeira no meio), duas deitadas embaixo */
+.linha-tempo .ano-tres.meio .tres{grid-template-columns:repeat(6,minmax(0,1fr))}
+.linha-tempo .ano-tres.meio .tres>.dfoto{grid-column:span 2;aspect-ratio:4/5}
+.linha-tempo .ano-tres.meio .tres>.p-e{order:1}
+.linha-tempo .ano-tres.meio .tres>.m-c{order:2}
+.linha-tempo .ano-tres.meio .tres>.p-d{order:3}
+.linha-tempo .ano-tres.meio .tres>.largo{order:4;grid-column:span 3;aspect-ratio:4/3}
+@media(max-width:520px){
+  .linha-tempo .ano-tres.meio .tres{grid-template-columns:1fr 1fr}
+  .linha-tempo .ano-tres.meio .tres>.dfoto{grid-column:auto;aspect-ratio:4/5}
+  .linha-tempo .ano-tres.meio .tres>.m-c{order:0;grid-column:1/-1;aspect-ratio:4/5!important}
+  .linha-tempo .ano-tres.meio .tres>.largo{grid-column:1/-1;aspect-ratio:4/3}
+}
