@@ -2936,3 +2936,7 @@ img,svg,video{max-width:100%}
 
 /* v113: lugar no ranking do clube embaixo do nome, dentro da unidade (na cor do nome) */
 .membros .mnome .mgeral{display:block;flex-basis:100%;margin-top:2px;font:700 12px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:inherit;opacity:.8;white-space:nowrap}
+
+/* v114: o lugar no clube fica numa linha embaixo do nome, sem apertar o nome */
+.uni-pagina .uni-slot>.membros .uni-painel[data-painel="membros"] ol.fic-ranking .mnome{flex-wrap:wrap!important;row-gap:0!important;align-content:center!important}
+.uni-pagina .uni-slot>.membros .uni-painel[data-painel="membros"] ol.fic-ranking .mnome .mgeral{flex:0 0 100%!important;order:9;font-size:12px!important;font-weight:700!important;line-height:1.2!important}
