@@ -228,7 +228,7 @@
     }), { rootMargin: '0px 0px -20% 0px' });
     if (lt) { lt.querySelectorAll('.ano-painel p[data-edit]').forEach(prepararLinhas); lt.querySelectorAll('.ano-painel:not([hidden]) p[data-edit]').forEach(p => { if (!calmo && !linhasEdicao() && !(p.dataset.edit === 'hist-2017' && !matchMedia('(max-width: 700px)').matches)) p.classList.add('linhas'); }); io.observe(lt); }
   })();
-  // v148: no celular, arrastar a foto do ano troca de ano (dedo pra direita = próximo ano, pra esquerda = ano anterior)
+  // v150: no celular, arrastar a foto do ano troca de ano (dedo pra esquerda = próximo ano, pra direita = ano anterior, como virar página)
   (() => {
     const lt = document.getElementById('linha-tempo'); if (!lt || !anoBtns.length) return;
     let x0 = null, y0 = 0, t0 = 0, arrastou = false;
@@ -241,7 +241,7 @@
       const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null;
       if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5 || Date.now() - t0 > 900) return;
       const i = anoBtns.findIndex(b => b.getAttribute('aria-selected') === 'true');
-      const n = dx > 0 ? i + 1 : i - 1;
+      const n = dx < 0 ? i + 1 : i - 1;
       if (n < 0 || n >= anoBtns.length) return;
       arrastou = true; setTimeout(() => { arrastou = false; }, 400);
       abrirAno(anoBtns[n]);
