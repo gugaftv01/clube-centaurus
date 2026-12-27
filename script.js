@@ -453,7 +453,16 @@
 
   // ===== Aplicativo: guarda o site no celular para abrir rápido, até com internet fraca =====
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
-    addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    // v149: procura versão nova sempre que o app abre ou volta pra frente; quando chega, recarrega uma vez sozinho
+    addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+      const ver = () => reg.update().catch(() => {});
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') ver(); });
+      ver();
+    }).catch(() => {}));
+    if (navigator.serviceWorker.controller) {
+      let recarregou = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => { if (recarregou) return; recarregou = true; location.reload(); });
+    }
   }
 
   // ===== Painel dos membros: números contam ao chegar =====
