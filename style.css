@@ -3026,3 +3026,11 @@ footer .links a.rod-avaliar+.rod-redes{flex-basis:100%}
 @media (max-width:420px){footer .rod-redes{gap:6px!important}footer a.rede{width:40px!important;height:40px!important}footer a.rede svg{width:37px!important;height:37px!important}}
 @media (max-width:340px){footer .rod-redes{gap:4px!important}footer a.rede{width:34px!important;height:34px!important}footer a.rede svg{width:32px!important;height:32px!important}}
 @media (max-width:280px){footer .rod-redes{gap:3px!important}footer a.rede{width:29px!important;height:29px!important}footer a.rede svg{width:28px!important;height:28px!important}}
+/* v147: celular: bolinha do ano escolhido inteira (com o brilho) e escudo da Nossa história mais longe do texto, sem sombra em cima */
+@media (max-width:700px){
+  .linha-tempo .anos{padding-top:16px!important;padding-left:10px!important;padding-right:10px!important;margin-left:-10px!important;margin-right:-10px!important}
+}
+@media (max-width:760px){
+  .sobre{gap:48px!important}
+  .sobre-brasao{box-shadow:0 10px 22px rgba(22,48,127,.25)!important}
+}
