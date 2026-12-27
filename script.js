@@ -228,6 +228,27 @@
     }), { rootMargin: '0px 0px -20% 0px' });
     if (lt) { lt.querySelectorAll('.ano-painel p[data-edit]').forEach(prepararLinhas); lt.querySelectorAll('.ano-painel:not([hidden]) p[data-edit]').forEach(p => { if (!calmo && !linhasEdicao() && !(p.dataset.edit === 'hist-2017' && !matchMedia('(max-width: 700px)').matches)) p.classList.add('linhas'); }); io.observe(lt); }
   })();
+  // v148: no celular, arrastar a foto do ano troca de ano (dedo pra direita = próximo ano, pra esquerda = ano anterior)
+  (() => {
+    const lt = document.getElementById('linha-tempo'); if (!lt || !anoBtns.length) return;
+    let x0 = null, y0 = 0, t0 = 0, arrastou = false;
+    lt.addEventListener('touchstart', e => {
+      const f = e.target.closest('.ano-foto, .ano-momentos'); if (!f || e.touches.length > 1) { x0 = null; return; }
+      x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now(); arrastou = false;
+    }, { passive: true });
+    lt.addEventListener('touchend', e => {
+      if (x0 === null) return;
+      const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null;
+      if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5 || Date.now() - t0 > 900) return;
+      const i = anoBtns.findIndex(b => b.getAttribute('aria-selected') === 'true');
+      const n = dx > 0 ? i + 1 : i - 1;
+      if (n < 0 || n >= anoBtns.length) return;
+      arrastou = true; setTimeout(() => { arrastou = false; }, 400);
+      abrirAno(anoBtns[n]);
+    }, { passive: true });
+    // depois de arrastar, o toque não abre a foto em tela cheia
+    lt.addEventListener('click', e => { if (arrastou && e.target.closest('.ano-foto, .ano-momentos')) { e.preventDefault(); e.stopPropagation(); arrastou = false; } }, true);
+  })();
   if (anoBtns.length) { const ant0 = $('.ano-ant'); if (ant0) ant0.disabled = true; }
   anoBtns.forEach((b, i) => {
     b.addEventListener('click', () => abrirAno(b));

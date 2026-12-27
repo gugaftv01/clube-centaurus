@@ -3034,3 +3034,6 @@ footer .links a.rod-avaliar+.rod-redes{flex-basis:100%}
   .sobre{gap:48px!important}
   .sobre-brasao{box-shadow:0 10px 22px rgba(22,48,127,.25)!important}
 }
+/* v148: legenda embaixo das fotos de cada ano em negrito */
+.linha-tempo .ano-foto figcaption,.linha-tempo .ano-momentos figcaption{font-weight:800!important;color:#3F4B6E!important}
+.linha-tempo .ano-foto,.linha-tempo .ano-momentos{touch-action:pan-y}
