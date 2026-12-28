@@ -3037,3 +3037,17 @@ footer .links a.rod-avaliar+.rod-redes{flex-basis:100%}
 /* v148: legenda embaixo das fotos de cada ano em negrito */
 .linha-tempo .ano-foto figcaption,.linha-tempo .ano-momentos figcaption{font-weight:800!important;color:#3F4B6E!important}
 .linha-tempo .ano-foto,.linha-tempo .ano-momentos{touch-action:pan-y}
+/* v152: Aniversariantes no Portal */
+.aniv-agenda .ag-dia{cursor:default;justify-content:flex-start;gap:2px;padding:5px 3px;min-height:clamp(64px,13vw,104px)}
+.aniv-agenda .ag-dia.niver{border-color:#F28C28;background:#FFF3E6}
+.aniv-agenda .aniv-bolo{line-height:0}
+.aniv-agenda .aniv-bolo .pt-ico{width:20px;height:20px}
+.aniv-agenda .aniv-nomes{display:flex;flex-direction:column;align-items:center;gap:1px;width:100%;min-width:0}
+.aniv-agenda .aniv-nomes span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:800 clamp(9px,2.3vw,12px)/1.15 system-ui,sans-serif;color:#9A4A06}
+.aniv-lista{list-style:none;margin:14px 0 0;padding:14px 0 0;border-top:1px solid #E3E8F3;display:grid;gap:8px}
+.aniv-lista li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:#F6F8FD;border:1px solid #DCE2F0;color:var(--azul-escuro)}
+.aniv-lista li.hoje{background:#FFF3E6;border-color:#F28C28}
+.aniv-li-dia{flex:none;min-width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:var(--vermelho);color:#fff;font:800 15px system-ui,sans-serif}
+.aniv-li-nome{flex:1;font:800 16px system-ui,sans-serif}
+.aniv-lista img{width:28px;height:28px;object-fit:contain;flex:none}
+.aniv-li-uni{font:700 13px system-ui,sans-serif;color:#55607d}
