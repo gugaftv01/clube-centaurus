@@ -3060,3 +3060,5 @@ footer .links a.rod-avaliar+.rod-redes{flex-basis:100%}
 .aniv-btn .aniv-li-nome{flex:1;font:800 17px system-ui,sans-serif}
 .aniv-li-data{flex:none;font:800 16px system-ui,sans-serif;color:var(--vermelho)}
 .aniv-btn:focus-visible{outline:3px solid var(--amarelo);outline-offset:2px}
+/* v156: calendário de volta, lista de todos embaixo */
+#pt-aniv .aniv-todos{margin-top:18px;display:flex;flex-direction:column;gap:10px;list-style:none}

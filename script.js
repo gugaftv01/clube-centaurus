@@ -1186,23 +1186,43 @@
     pegarNovos(); telaAtual.addIcone = false; telaAtual.aviso = `Ícone "${it.nome}" criado: ${it.tipo === 'g' ? '+' : '−'}${it.pts} ${it.pts === 1 ? 'ponto' : 'pontos'}.`;
     desenharMembro(); avisarMudou();
   });
-  // v155: bloco "Aniversários" no Portal: só a lista, logo da unidade + primeiro nome + data (dd/mm), a partir de hoje; tocar abre o perfil na unidade
+  // v156: bloco "Aniversários" no Portal: calendário do mês (bolo + primeiro nome no dia) e, embaixo, a lista de todos a partir de hoje (logo, nome, dd/mm); tocar no nome abre o perfil na unidade
   (() => {
     const caixa = document.getElementById('aniv-cal'); if (!caixa) return;
+    const hj = new Date(); let anoA = hj.getFullYear(), mesA = hj.getMonth();
     const z = n => String(n).padStart(2, '0');
-    const desenhar = () => {
-      const h = new Date(), hoje = (h.getMonth() + 1) * 100 + h.getDate(), lista = [];
+    const todos = () => {
+      const out = [];
       (portalAtual || []).forEach((u, ui) => (u.membros || []).forEach((m, idx) => {
         const a = anivDe(m); if (!a) return;
-        const mes = +a.slice(0, 2), dia = +a.slice(3, 5), chave = mes * 100 + dia;
-        lista.push({ ui, idx, mes, dia, ordem: chave < hoje ? chave + 1300 : chave, hoje: chave === hoje, nome: String(m.nome || '').split(/\s+/)[0], uni: u.nome });
+        out.push({ ui, idx, mes: +a.slice(0, 2), dia: +a.slice(3, 5), nome: String(m.nome || '').split(/\s+/)[0], uni: u.nome });
       }));
-      lista.sort((x, y) => x.ordem - y.ordem || x.nome.localeCompare(y.nome, 'pt-BR'));
-      caixa.innerHTML = lista.length
-        ? `<ul class="aniv-lista">${lista.map(p => `<li><button type="button" class="aniv-btn${p.hoje ? ' hoje' : ''}" data-ui="${p.ui}" data-idx="${p.idx}" aria-label="${esc(p.nome)}, da unidade ${esc(p.uni)}, faz aniversário em ${p.dia} de ${MESES[p.mes - 1].toLowerCase()}${p.hoje ? ', hoje' : ''}. Abrir o perfil">${LOGO_UNI[p.uni] ? `<img src="${esc(LOGO_UNI[p.uni])}" alt="" width="34" height="34" loading="lazy" decoding="async">` : '<span class="aniv-sem-logo"></span>'}<span class="aniv-li-nome">${esc(p.nome)}</span><span class="aniv-li-data">${z(p.dia)}/${z(p.mes)}</span></button></li>`).join('')}</ul>`
-        : '<p class="em-breve">Os aniversários vão aparecer aqui quando os membros tiverem a data de nascimento.</p>';
+      return out;
+    };
+    const desenhar = () => {
+      const tudo = todos(), porDia = {};
+      tudo.filter(p => p.mes === mesA + 1).sort((x, y) => x.nome.localeCompare(y.nome, 'pt-BR')).forEach(p => { (porDia[p.dia] = porDia[p.dia] || []).push(p); });
+      const ini = new Date(anoA, mesA, 1).getDay(), fim = new Date(anoA, mesA + 1, 0).getDate(), hk = hojeChave();
+      let g = SEM_CURTA.map((s, k) => `<div class="ag-sem" role="columnheader" aria-label="${SEM_LONGA[k]}">${s}</div>`).join('');
+      for (let k = 0; k < ini; k++) g += '<div class="ag-vazio" aria-hidden="true"></div>';
+      for (let dd = 1; dd <= fim; dd++) {
+        const v = porDia[dd] || [], k = `${anoA}-${z(mesA + 1)}-${z(dd)}`;
+        const rot = `${dd} de ${MESES[mesA]}` + (v.length ? `: aniversário de ${v.map(p => p.nome).join(', ')}` : '');
+        g += `<div role="gridcell" class="ag-dia aniv-dia${k === hk ? ' hoje' : ''}${v.length ? ' niver' : ''}" aria-label="${esc(rot)}"><span class="ag-num">${dd}</span>${v.length ? `<span class="aniv-bolo">${ICO_BOLO}</span><span class="aniv-nomes">${v.slice(0, 3).map(p => `<span>${esc(p.nome)}</span>`).join('')}${v.length > 3 ? `<span class="ag-mais">+${v.length - 3}</span>` : ''}</span>` : ''}</div>`;
+      }
+      const h = new Date(), hoje = (h.getMonth() + 1) * 100 + h.getDate();
+      const lista = tudo.map(p => { const c = p.mes * 100 + p.dia; return Object.assign(p, { ordem: c < hoje ? c + 1300 : c, hoje: c === hoje }); })
+        .sort((x, y) => x.ordem - y.ordem || x.nome.localeCompare(y.nome, 'pt-BR'));
+      caixa.innerHTML = `<div class="agenda aniv-agenda">
+        <div class="ag-topo"><button type="button" class="ag-nav aniv-seta" data-ir="-1" aria-label="Mês anterior">‹</button><h4 class="ag-mes" aria-live="polite"><img class="ag-escudo" src="escudo-novo-480.webp" alt="" width="40" height="40" decoding="async"><span>${MESES[mesA]}</span><img class="ag-escudo ag-emblema" src="emblema-desbravadores.webp" alt="" width="32" height="40" decoding="async"></h4><button type="button" class="ag-nav aniv-seta" data-ir="1" aria-label="Próximo mês">›</button></div>
+        <div class="ag-grade" role="grid" aria-label="Aniversários de ${MESES[mesA]}">${g}</div>
+      </div>` + (lista.length
+        ? `<ul class="aniv-lista aniv-todos">${lista.map(p => `<li><button type="button" class="aniv-btn${p.hoje ? ' hoje' : ''}" data-ui="${p.ui}" data-idx="${p.idx}" aria-label="${esc(p.nome)}, da unidade ${esc(p.uni)}, faz aniversário em ${p.dia} de ${MESES[p.mes - 1].toLowerCase()}${p.hoje ? ', hoje' : ''}. Abrir o perfil">${LOGO_UNI[p.uni] ? `<img src="${esc(LOGO_UNI[p.uni])}" alt="" width="34" height="34" loading="lazy" decoding="async">` : '<span class="aniv-sem-logo"></span>'}<span class="aniv-li-nome">${esc(p.nome)}</span><span class="aniv-li-data">${z(p.dia)}/${z(p.mes)}</span></button></li>`).join('')}</ul>`
+        : '');
     };
     caixa.addEventListener('click', e => {
+      const s = e.target.closest('.aniv-seta');
+      if (s) { const dt = new Date(anoA, mesA + Number(s.dataset.ir), 1); anoA = dt.getFullYear(); mesA = dt.getMonth(); desenhar(); return; }
       const b = e.target.closest('.aniv-btn'); if (!b) return;
       const ui = +b.dataset.ui, idx = +b.dataset.idx;
       abrirUnidade(ui, b);
