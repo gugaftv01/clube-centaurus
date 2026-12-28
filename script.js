@@ -1209,7 +1209,7 @@
       }
       caixa.innerHTML = `<div class="agenda aniv-agenda">
         <div class="ag-topo"><button type="button" class="ag-nav aniv-seta" data-ir="-1" aria-label="Mês anterior">‹</button><h4 class="ag-mes" aria-live="polite"><img class="ag-escudo" src="escudo-novo-480.webp" alt="" width="40" height="40" decoding="async"><span>${MESES[mesA]}</span><img class="ag-escudo ag-emblema" src="emblema-desbravadores.webp" alt="" width="32" height="40" decoding="async"></h4><button type="button" class="ag-nav aniv-seta" data-ir="1" aria-label="Próximo mês">›</button></div>
-        <div class="ag-grade" role="grid" aria-label="Aniversariantes de ${MESES[mesA]}">${g}</div>
+        <div class="ag-grade" role="grid" aria-label="Aniversários de ${MESES[mesA]}">${g}</div>
         ${lista.length ? `<ul class="aniv-lista">${lista.map(p => `<li${`${anoA}-${z(mesA + 1)}-${z(p.dia)}` === hk ? ' class="hoje"' : ''}><span class="aniv-li-dia">${p.dia}</span><span class="aniv-li-nome">${esc(p.nome)}</span>${LOGO_UNI[p.uni] ? `<img src="${esc(LOGO_UNI[p.uni])}" alt="" width="28" height="28" loading="lazy" decoding="async">` : ''}<span class="aniv-li-uni">${esc(p.uni)}</span></li>`).join('')}</ul>` : `<p class="ag-aviso">Ninguém faz aniversário em ${MESES[mesA].toLowerCase()}.</p>`}
       </div>`;
     };
