@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /maranata/
+
+Sitemap: https://clubecentaurus2017.guga-sites.com.br/sitemap.xml
