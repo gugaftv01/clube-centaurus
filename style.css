@@ -3051,3 +3051,12 @@ footer .links a.rod-avaliar+.rod-redes{flex-basis:100%}
 .aniv-li-nome{flex:1;font:800 16px system-ui,sans-serif}
 .aniv-lista img{width:28px;height:28px;object-fit:contain;flex:none}
 .aniv-li-uni{font:700 13px system-ui,sans-serif;color:#55607d}
+/* v155: Aniversários só em lista */
+#pt-aniv .aniv-lista{margin:0;padding:0;border:0}
+#pt-aniv .aniv-lista li{display:block;padding:0;background:none;border:0}
+.aniv-btn{width:100%;display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 16px;border-radius:14px;background:#fff;border:1px solid #DCE2F0;color:var(--azul-escuro);text-align:left;cursor:pointer;box-shadow:0 2px 6px rgba(6,15,43,.12)}
+.aniv-btn.hoje{background:#FFF3E6;border-color:#F28C28}
+.aniv-btn img,.aniv-sem-logo{width:34px;height:34px;object-fit:contain;flex:none}
+.aniv-btn .aniv-li-nome{flex:1;font:800 17px system-ui,sans-serif}
+.aniv-li-data{flex:none;font:800 16px system-ui,sans-serif;color:var(--vermelho)}
+.aniv-btn:focus-visible{outline:3px solid var(--amarelo);outline-offset:2px}
