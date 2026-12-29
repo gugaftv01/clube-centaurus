@@ -3063,3 +3063,8 @@ footer .links a.rod-avaliar+.rod-redes{flex-basis:100%}
 /* v156: calendário de volta, lista de todos embaixo */
 #pt-aniv .aniv-todos{margin-top:18px;display:flex;flex-direction:column;gap:10px;list-style:none}
 #pt-aniv .aniv-vazio{margin:18px 0 0;text-align:center;color:#fff;font-weight:700}
+
+/* Carregando a agenda: enquanto as atividades não chegam, os dias ganham uma faixa clarinha que brilha (o lugar dos ícones), sem mudar o tamanho de nada */
+.agenda.ag-carregando .ag-dia:not(.tem) .ag-evs{display:block;align-self:stretch;height:clamp(14px,3vw,22px);margin-top:4px;border-radius:6px;background:linear-gradient(90deg,#E3E8F3 0%,#F3F6FC 50%,#E3E8F3 100%);background-size:200% 100%;animation:ag-brilho 1.2s ease-in-out infinite}
+@keyframes ag-brilho{0%{background-position:100% 0}100%{background-position:-100% 0}}
+@media(prefers-reduced-motion:reduce){.agenda.ag-carregando .ag-dia:not(.tem) .ag-evs{animation:none}}

@@ -123,6 +123,7 @@ export function montar(el, opcoes = {}) {
       </button>`;
     }
     $('.ag-grade').innerHTML = html;
+    el.classList.toggle('ag-carregando', carregando);
     const av = $('.ag-aviso');
     av.textContent = carregando ? 'Carregando as atividades...' : aviso;
     av.hidden = !(carregando || aviso);

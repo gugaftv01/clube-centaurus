@@ -1781,15 +1781,20 @@
   new MutationObserver(() => { clearTimeout(t); t = setTimeout(porBotao, 60); }).observe(document.body, { childList: true, subtree: true });
   let lib = null;
   const carregar = () => lib || (lib = import('https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/+esm'));
-  // as letras do site vêm do Google Fonts; aqui elas entram dentro da imagem, pra imagem sair com as mesmas letras
+  // as letras do site ficam na pasta fontes; aqui elas entram dentro da imagem, pra imagem sair com as mesmas letras
   let fontes = null;
   const pegarFontes = () => fontes || (fontes = (async () => {
-    const l = document.querySelector('link[href*="fonts.googleapis.com/css"]'); if (!l) return '';
-    const css = await fetch(l.href).then(r => r.text());
-    const urls = [...new Set([...css.matchAll(/url\((https:\/\/fonts\.gstatic\.com\/[^)]+)\)/g)].map(m => m[1]))];
-    const dados = await Promise.all(urls.map(u => fetch(u).then(r => r.blob()).then(b => new Promise(ok => { const f = new FileReader(); f.onload = () => ok([u, f.result]); f.readAsDataURL(b); }))));
-    let out = css; dados.forEach(([u, d]) => { out = out.split(u).join(d); });
-    return out;
+    const regras = [];
+    for (const folha of document.styleSheets) {
+      let rs; try { rs = folha.cssRules; } catch (e) { continue; }
+      for (const r of rs) if (r instanceof CSSFontFaceRule) regras.push([r.cssText, folha.href || document.baseURI]);
+    }
+    const partes = await Promise.all(regras.map(async ([css, base]) => {
+      const m = css.match(/url\(\s*["']?([^"')]+)["']?\s*\)/); if (!m) return css;
+      const d = await fetch(new URL(m[1], base).href).then(r => r.blob()).then(b => new Promise(ok => { const f = new FileReader(); f.onload = () => ok(f.result); f.readAsDataURL(b); }));
+      return css.replace(m[0], `url("${d}")`);
+    }));
+    return partes.join('\n');
   })().catch(() => ''));
   const nomeMes = a => ((a.querySelector('.ag-mes span') || a.querySelector('.ag-mes') || {}).textContent || 'agenda').trim();
   const mostrar = (url, nome, blob) => {
