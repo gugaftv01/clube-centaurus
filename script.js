@@ -1841,12 +1841,15 @@
   const K_BAIXAR = 'cc-baixar-2', K_NOTIF = 'cc-notif-2';
   let fundo = null;
   const SORTE = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  const ORIG = new WeakMap(), RODANDO = new WeakMap(); // guarda o texto certo, mesmo se tocar de novo no meio da animação
   const reescrever = el => {
     if (calmo) return;
     const nos = []; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n;
-    while ((n = w.nextNode())) if (n.nodeValue.trim()) nos.push([n, n.nodeValue]);
+    while ((n = w.nextNode())) { if (!ORIG.has(n)) ORIG.set(n, n.nodeValue); if (ORIG.get(n).trim()) nos.push([n, ORIG.get(n)]); }
+    const id = (RODANDO.get(el) || 0) + 1; RODANDO.set(el, id);
     const t0 = performance.now(), dur = 650;
     const passo = agora => {
+      if (RODANDO.get(el) !== id) return;
       const p = Math.min(1, (agora - t0) / dur);
       nos.forEach(([no, orig]) => {
         const ate = Math.floor(orig.length * p);
