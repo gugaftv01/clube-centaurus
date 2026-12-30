@@ -1869,6 +1869,32 @@
     setTimeout(res, Math.min(900, li * POR_LINHA + 600));
   });
   const tremer = escrever;
+  // v164: no 1º toque do "Agora não", os passos se reescrevem letra por letra, devagar (Passo 1, depois Passo 2)
+  const ORIG = new WeakMap();
+  const letras = (el, dur) => new Promise(res => {
+    if (calmo || !el) return res();
+    const nos = []; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n;
+    while ((n = w.nextNode())) { if (!ORIG.has(n)) ORIG.set(n, n.nodeValue); if (ORIG.get(n).trim()) nos.push([n, ORIG.get(n)]); }
+    const total = nos.reduce((s, [, o]) => s + o.length, 0) || 1, SORTE = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    const t0 = performance.now(); let ultimo = 0;
+    const passo = agora => {
+      if (!fundo) return res();
+      const p = Math.min(1, (agora - t0) / dur), ate = Math.floor(total * p);
+      if (agora - ultimo > 55 || p === 1) {
+        ultimo = agora; let k = 0;
+        nos.forEach(([no, o]) => { no.nodeValue = [...o].map(c => { const i = k++; return i < ate || /\s/.test(c) ? c : SORTE[Math.random() * SORTE.length | 0]; }).join(''); });
+      }
+      if (p < 1) requestAnimationFrame(passo); else { nos.forEach(([no, o]) => { no.nodeValue = o; }); res(); }
+    };
+    requestAnimationFrame(passo);
+  });
+  const refazerPassos = async () => {
+    if (!fundo) return;
+    const c = fundo.querySelector('.convite');
+    const passos = [...c.querySelectorAll('.cv-passo')];
+    if (!passos.length) { await letras(c.querySelector('.convite-p'), 2600); return; }
+    for (const p of passos) await letras(p, 2200);
+  };
   const fechar = (chave, valor) => { if (chave) guarda(chave, valor || 'fechou'); if (fundo) { fundo.classList.remove('ver'); const f = fundo; fundo = null; document.documentElement.classList.remove('convite-aberto'); setTimeout(() => f.remove(), 300); } };
   const portalAberto = () => document.getElementById('aviso')?.classList.contains('ativo');
   const mostrar = (titulo, texto, botoes) => {
@@ -1886,9 +1912,8 @@
     fundo.querySelectorAll('[data-i]').forEach(el => el.addEventListener('click', async () => {
       if (ocupado) return;
       const b = botoes[+el.dataset.i];
-      if (el.classList.contains('convite-nao') && !el.classList.contains('armado')) { el.classList.add('armado'); tremer(); return; }
+      if (el.classList.contains('convite-nao') && !el.classList.contains('armado')) { el.classList.add('armado'); refazerPassos(); return; }
       ocupado = true;
-      if (el.classList.contains('convite-nao')) await tremer();
       b.faz(); // Baixar, Entendi e Ativar funcionam no primeiro toque, na hora
     }));
     document.body.appendChild(fundo);
