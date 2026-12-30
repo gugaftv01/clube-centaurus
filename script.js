@@ -1966,6 +1966,14 @@
       <p class="convite-p">${texto}</p>${extra || ''}
       <div class="convite-bts">${botoes.map((b, i) => `<button type="button" data-i="${i}" class="${i === 0 ? 'convite-sim' : 'convite-nao'}">${b.rot}</button>`).join('')}</div></div>`;
     const bv = fundo.querySelector('.cv-video'); if (bv) aoTocar(bv, abrirVideo);
+    // v176: tocar no Passo 1 abre o mesmo menu de compartilhar do celular (se o navegador deixar)
+    const bs = fundo.querySelector('[data-compartilhar]');
+    if (bs && navigator.share) {
+      bs.setAttribute('role', 'button'); bs.tabIndex = 0; bs.classList.add('cv-toca');
+      const abrirMenu = () => { try { navigator.share({ title: 'Clube Centaurus', url: location.origin + '/' }).catch(() => {}); } catch (e) {} };
+      aoTocar(bs, abrirMenu);
+      bs.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrirMenu(); } });
+    }
     const bc = fundo.querySelector('.cv-chrome'); if (bc) aoTocar(bc, abrirChrome);
     let ocupado = false;
     fundo.querySelectorAll('[data-i]').forEach(el => aoTocar(el, () => {
@@ -1987,7 +1995,7 @@
     if ((guarda(K_BAIXAR) && !teste) || !(ios || android)) return;
     if (ios) {
       depois(() => mostrar('Baixe o app do Clube Centaurus',
-        `<span class="cv-passo"><span class="cv-num">Passo 1</span><span class="cv-txt">Toque em <b>Compartilhar</b></span><svg class="cv-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 10H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>`
+        `<span class="cv-passo" data-compartilhar><span class="cv-num">Passo 1</span><span class="cv-txt">Toque em <b>Compartilhar</b></span><svg class="cv-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 10H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>`
         + `<span class="cv-passo"><span class="cv-num">Passo 2</span><span class="cv-txt">Toque em <b>Ver mais</b> ou role a lista</span><svg class="cv-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10.5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`
         + `<span class="cv-passo"><span class="cv-num">Passo 3</span><span class="cv-txt">Toque em <b>Adicionar à Tela de Início</b></span><svg class="cv-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v8M8 12h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>`,
         [{ rot: 'Entendi', faz: () => desfazer(K_BAIXAR, 'ios') }],
