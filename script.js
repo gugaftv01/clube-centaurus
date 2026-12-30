@@ -1872,7 +1872,7 @@
     const nTit = esvaziar(tit);
     const nPassos = passos.map(p => esvaziar(p.querySelector('.cv-txt')));
     const nTxt = passos.length ? null : esvaziar(txt);
-    if (calmo) { [nTit, nTxt, ...nPassos].forEach(ns => ns && ns.forEach(([no, o]) => { no.nodeValue = o; })); passos.forEach(p => p.classList.add('entra', 'pisca')); return; }
+    if (calmo) { [nTit, nTxt, ...nPassos].forEach(ns => ns && ns.forEach(([no, o]) => { no.nodeValue = o; })); passos.forEach(p => p.classList.add('entra', 'pisca')); cv.querySelector('.cv-video')?.classList.add('entra'); return; }
     await espera(250);
     await digitar(tit, nTit);
     if (nTxt) { await espera(150); await digitar(txt, nTxt); return; }
@@ -1884,19 +1884,57 @@
       await digitar(passos[k].querySelector('.cv-txt'), nPassos[k]);
       passos[k].classList.add('pisca');
     }
+    const bv = fundo && fundo.querySelector('.cv-video'); if (bv) bv.classList.add('entra');
+  };
+  // v168: "Entendi" desfaz o cartão como poeira, da esquerda pra direita
+  const poeira = el => new Promise(res => {
+    if (calmo || !el || !el.animate || !fundo) return res();
+    const r = el.getBoundingClientRect(), N = 14, B = 4;
+    const cw = Math.max(1, Math.ceil(r.width / B)), ch = Math.max(1, Math.ceil(r.height / B));
+    const telas = Array.from({ length: N }, () => { const c = document.createElement('canvas'); c.width = cw; c.height = ch; return c; });
+    const ctx = telas.map(c => c.getContext('2d'));
+    for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) ctx[Math.min(N - 1, Math.floor(N * (Math.random() * 0.55 + (x / cw) * 0.45)))].fillRect(x, y, 1, 1);
+    const pai = fundo;
+    telas.forEach((c, k) => {
+      const cl = el.cloneNode(true);
+      cl.querySelectorAll('[id]').forEach(n => n.removeAttribute('id')); cl.removeAttribute('id');
+      const mk = 'url(' + c.toDataURL() + ')';
+      Object.assign(cl.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', margin: '0', transition: 'none', pointerEvents: 'none', webkitMaskImage: mk, maskImage: mk, webkitMaskSize: '100% 100%', maskSize: '100% 100%' });
+      cl.setAttribute('aria-hidden', 'true');
+      pai.appendChild(cl);
+      const dx = 50 + Math.random() * 90, dy = -30 - Math.random() * 70, gira = (Math.random() - 0.5) * 16;
+      cl.animate([{ transform: 'translate(0,0) rotate(0deg)', opacity: 1, filter: 'blur(0)' }, { transform: `translate(${dx}px,${dy}px) rotate(${gira}deg)`, opacity: 0, filter: 'blur(3px)' }],
+        { duration: 1100, delay: k * 55, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' });
+    });
+    el.style.visibility = 'hidden';
+    pai.style.transition = 'background-color 1.4s ease'; pai.style.backgroundColor = 'rgba(6,15,43,0)';
+    setTimeout(res, 1100 + N * 55 + 50);
+  });
+  const desfazer = async (chave, valor) => { guarda(chave, valor); if (fundo) await poeira(fundo.querySelector('.convite')); fechar(chave, valor); };
+  const abrirVideo = () => {
+    if (document.querySelector('.cv-vfundo')) return;
+    const v = document.createElement('div'); v.className = 'cv-vfundo';
+    v.innerHTML = `<div class="cv-vcaixa"><video src="como-baixar-iphone.mp4?v=1" playsinline muted autoplay loop controls preload="auto" aria-label="Vídeo mostrando como baixar o app do clube no iPhone"></video><button type="button" class="cv-vfechar">Fechar o vídeo</button></div>`;
+    const sair = () => { v.classList.remove('ver'); setTimeout(() => v.remove(), 250); };
+    v.querySelector('.cv-vfechar').addEventListener('click', sair);
+    v.addEventListener('click', e => { if (e.target === v) sair(); });
+    document.body.appendChild(v);
+    requestAnimationFrame(() => requestAnimationFrame(() => v.classList.add('ver')));
+    const vid = v.querySelector('video'); try { const p = vid.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
   };
   const fechar = (chave, valor) => { if (chave) guarda(chave, valor || 'fechou'); if (fundo) { fundo.classList.remove('ver'); const f = fundo; fundo = null; document.documentElement.classList.remove('convite-aberto'); setTimeout(() => f.remove(), 300); } };
   const portalAberto = () => document.getElementById('aviso')?.classList.contains('ativo');
-  const mostrar = (titulo, texto, botoes) => {
+  const mostrar = (titulo, texto, botoes, extra) => {
     if (fundo) return;
-    if (portalAberto()) { setTimeout(() => mostrar(titulo, texto, botoes), 2000); return; }
+    if (portalAberto()) { setTimeout(() => mostrar(titulo, texto, botoes, extra), 2000); return; }
     fundo = document.createElement('div');
     fundo.className = 'convite-fundo';
     fundo.innerHTML = `<div class="convite" role="dialog" aria-modal="true" aria-labelledby="convite-t">
       <img src="favicon-192.webp" alt="" width="84" height="84" decoding="async">
       <p class="convite-t" id="convite-t">${titulo}</p>
-      <p class="convite-p">${texto}</p>
+      <p class="convite-p">${texto}</p>${extra || ''}
       <div class="convite-bts">${botoes.map((b, i) => `<button type="button" data-i="${i}" class="${i === 0 ? 'convite-sim' : 'convite-nao'}">${b.rot}</button>`).join('')}</div></div>`;
+    const bv = fundo.querySelector('.cv-video'); if (bv) bv.addEventListener('click', abrirVideo);
     let ocupado = false;
     fundo.querySelectorAll('[data-i]').forEach(el => el.addEventListener('click', async () => {
       if (ocupado) return;
@@ -1920,7 +1958,8 @@
         `<span class="cv-passo"><span class="cv-num">Passo 1</span><span class="cv-txt">Toque em <b>Compartilhar</b></span><svg class="cv-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 10H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>`
         + `<span class="cv-passo"><span class="cv-num">Passo 2</span><span class="cv-txt">Toque em <b>Ver mais</b> ou role a lista</span><svg class="cv-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10.5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`
         + `<span class="cv-passo"><span class="cv-num">Passo 3</span><span class="cv-txt">Toque em <b>Adicionar à Tela de Início</b></span><svg class="cv-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v8M8 12h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>`,
-        [{ rot: 'Entendi', faz: () => fechar(K_BAIXAR, 'ios') }, agoraNao]));
+        [{ rot: 'Entendi', faz: () => desfazer(K_BAIXAR, 'ios') }, agoraNao],
+        `<button type="button" class="cv-video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>Ver o vídeo de como fazer</button>`));
       return;
     }
     // Android: usa o botão de instalar do Chrome; se ele não vier (app já instalado antes, outro navegador), mostra o caminho pelo menu
@@ -1931,7 +1970,7 @@
     addEventListener('appinstalled', () => { guarda(K_BAIXAR, 'baixou'); fechar(); });
     setTimeout(() => { if (mostrou || pedido || guarda(K_BAIXAR)) return; mostrou = true;
       mostrar('Baixe o app do Clube Centaurus', 'Toque nos <b>três pontinhos</b> do navegador e depois em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.',
-        [{ rot: 'Entendi', faz: () => fechar(K_BAIXAR, 'menu') }, agoraNao]); }, 4500);
+        [{ rot: 'Entendi', faz: () => desfazer(K_BAIXAR, 'menu') }, agoraNao]); }, 4500);
     return;
   }
 
@@ -1939,14 +1978,19 @@
   if (!('Notification' in window) || Notification.permission !== 'default' || guarda(K_NOTIF)) return;
   depois(() => mostrar('Ativar as notificações?', 'Assim você fica sabendo das reuniões e dos avisos do clube.',
     [{ rot: 'Ativar', faz: async () => {
-        // pede a permissão na hora do toque (o iPhone exige) e, enquanto isso, o título se reescreve com a confirmação
-        let pedido; try { pedido = Notification.requestPermission(); } catch (e) { pedido = Promise.resolve('default'); }
-        const tit = fundo && fundo.querySelector('.convite-t');
-        if (tit) { tit.textContent = 'Você receberá notificações do Clube Centaurus de Formosa'; await digitar(tit); await espera(900); }
-        fechar();
+        // v168: o pedido do celular sai no exato momento do toque; a frase de confirmação vem depois que a pessoa aceita
+        let pedido;
+        try { pedido = Notification.requestPermission(); } catch (e) { pedido = null; }
+        if (!pedido || !pedido.then) pedido = new Promise(ok => { const olha = () => Notification.permission !== 'default' ? ok(Notification.permission) : setTimeout(olha, 300); olha(); });
         let r = 'default';
         try { r = await pedido; } catch (e) {}
         guarda(K_NOTIF, r);
+        if (r === 'granted') {
+          const tit = fundo && fundo.querySelector('.convite-t');
+          if (tit) { tit.textContent = 'Você receberá notificações do Clube Centaurus de Formosa'; await digitar(tit); await espera(900); }
+          if (fundo) await poeira(fundo.querySelector('.convite'));
+        }
+        fechar();
         if (r === 'granted' && navigator.serviceWorker) {
           try { const reg = await navigator.serviceWorker.ready; reg.showNotification('Notificações ativadas', { body: 'Você vai receber os avisos do Clube Centaurus.', icon: 'favicon-192.png', badge: 'favicon-96.png', tag: 'cc-boas-vindas' }); } catch (e) {}
         }

@@ -1,6 +1,6 @@
 // Clube Centaurus: guarda o site no aparelho para abrir rápido, até com internet fraca.
 // Troque o número da versão quando quiser forçar todo mundo a baixar tudo de novo.
-const VERSAO = 'centaurus-v167';
+const VERSAO = 'centaurus-v168';
 const BASE = ['./', 'index.html', 'style.css', 'script.js', 'escudo-novo-480.webp', 'icon-192.png', 'manifest.webmanifest', 'som-entrada.mp3', 'som-toque-portal.mp3'];
 
 self.addEventListener('install', e => {
@@ -32,6 +32,8 @@ self.addEventListener('fetch', e => {
   if (!doSite && !fonte) return;
   // Arquivo de verificação do Google: sempre direto da internet, sem guardar
   if (doSite && /^\/google[0-9a-f]+\.html$/.test(url.pathname)) return;
+  // Vídeos: sempre direto da internet (o iPhone pede o vídeo em pedaços)
+  if (doSite && /\.mp4$/.test(url.pathname)) return;
   // Endereço /avaliar: sempre direto da internet, leva pra avaliação no Google
   if (doSite && /^\/avaliar(\/|\/index\.html)?$/.test(url.pathname)) return;
 
