@@ -3090,5 +3090,10 @@ html.convite-aberto,html.convite-aberto body{overflow:hidden}
 .convite-t,.convite-p,.convite-bts button{font-variant-numeric:tabular-nums}
 /* v162: cartões sem tremor; palavras com o efeito da Nossa história, um pouco mais rápido */
 .convite.treme{animation:none!important}
-.convite .linhas .pal,.convite .linhas.pal{transition:opacity .3s ease,transform .38s cubic-bezier(.2,.8,.2,1)!important}
+.convite .linhas .pal,.convite .linhas.pal{transition:opacity .6s ease,transform .75s cubic-bezier(.2,.8,.2,1)!important}
 .convite .linhas.sem-trans .pal{transition:none!important}
+/* v163: passos do iPhone */
+.convite-p .cv-passo{display:flex;align-items:center;gap:10px;margin:8px 0;padding:10px 12px;border-radius:14px;background:#F2F5FB;text-align:left}
+.cv-num{flex:none;padding:4px 10px;border-radius:20px;background:var(--azul-escuro,#16307F);color:#fff;font:800 12.5px system-ui,sans-serif;white-space:nowrap}
+.cv-txt{flex:1;font:500 14.5px/1.35 system-ui,sans-serif;color:#0A1A45}
+.cv-ico{flex:none;width:26px;height:26px;color:#1A73E8}

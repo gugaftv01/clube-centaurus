@@ -1856,7 +1856,7 @@
     if (!fundo || calmo) return res();
     const c = fundo.querySelector('.convite');
     const blocos = [...c.querySelectorAll('.convite-t, .convite-p, .convite-bts button')];
-    const POR_LINHA = 260; let li = 0;
+    const POR_LINHA = 600; let li = 0;
     blocos.forEach(el => {
       prepPal(el);
       el.classList.add('linhas', 'sem-trans'); el.classList.remove('linhas-on'); void el.offsetWidth; el.classList.remove('sem-trans');
@@ -1866,7 +1866,7 @@
     });
     void c.offsetWidth;
     requestAnimationFrame(() => blocos.forEach(el => el.classList.add('linhas-on')));
-    setTimeout(res, Math.min(1400, li * POR_LINHA + 450));
+    setTimeout(res, Math.min(900, li * POR_LINHA + 600));
   });
   const tremer = escrever;
   const fechar = (chave, valor) => { if (chave) guarda(chave, valor || 'fechou'); if (fundo) { fundo.classList.remove('ver'); const f = fundo; fundo = null; document.documentElement.classList.remove('convite-aberto'); setTimeout(() => f.remove(), 300); } };
@@ -1888,7 +1888,8 @@
       const b = botoes[+el.dataset.i];
       if (el.classList.contains('convite-nao') && !el.classList.contains('armado')) { el.classList.add('armado'); tremer(); return; }
       ocupado = true;
-      await tremer(); b.faz();
+      if (el.classList.contains('convite-nao')) await tremer();
+      b.faz(); // Baixar, Entendi e Ativar funcionam no primeiro toque, na hora
     }));
     document.body.appendChild(fundo);
     document.documentElement.classList.add('convite-aberto');
@@ -1902,7 +1903,8 @@
     const agoraNao = { rot: 'Agora não', faz: () => fechar(K_BAIXAR) };
     if (ios) {
       depois(() => mostrar('Baixe o app do Clube Centaurus',
-        'Toque em <b>Compartilhar</b> (o quadrado com a setinha pra cima) e depois em <b>Adicionar à Tela de Início</b>.',
+        `<span class="cv-passo"><span class="cv-num">Passo 1</span><span class="cv-txt">Toque em <b>Compartilhar</b></span><svg class="cv-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 10H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>`
+        + `<span class="cv-passo"><span class="cv-num">Passo 2</span><span class="cv-txt">Toque em <b>Adicionar à Tela de Início</b></span><svg class="cv-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v8M8 12h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>`,
         [{ rot: 'Entendi', faz: () => fechar(K_BAIXAR, 'ios') }, agoraNao]));
       return;
     }
