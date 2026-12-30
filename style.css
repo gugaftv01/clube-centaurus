@@ -3088,3 +3088,7 @@ html.convite-aberto,html.convite-aberto body{overflow:hidden}
 .convite-bts .convite-nao{transition:background .2s,color .2s}
 .convite-bts .convite-nao.armado{background:var(--vermelho);color:#fff}
 .convite-t,.convite-p,.convite-bts button{font-variant-numeric:tabular-nums}
+/* v162: cartões sem tremor; palavras com o efeito da Nossa história, um pouco mais rápido */
+.convite.treme{animation:none!important}
+.convite .linhas .pal,.convite .linhas.pal{transition:opacity .3s ease,transform .38s cubic-bezier(.2,.8,.2,1)!important}
+.convite .linhas.sem-trans .pal{transition:none!important}

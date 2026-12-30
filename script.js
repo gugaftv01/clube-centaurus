@@ -1829,7 +1829,7 @@
 })();
 
 // v160: primeiro acesso, um passo de cada vez, no meio da tela: 1) convite pra baixar o app; 2) já com o app aberto, convite pra ativar as notificações.
-// Sem X. "Agora não" fica vermelho no 1º toque e só fecha no 2º. Ao tocar, o cartão treme e as palavras se reescrevem. Cada escolha fica guardada.
+// Sem X. "Agora não" fica vermelho no 1º toque e só fecha no 2º. Ao abrir e a cada toque, as palavras se escrevem como na Nossa história. Cada escolha fica guardada.
 (() => {
   const guarda = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
   const instalado = (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches)) || navigator.standalone === true;
@@ -1840,33 +1840,35 @@
   const calmo = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const K_BAIXAR = 'cc-baixar-2', K_NOTIF = 'cc-notif-2';
   let fundo = null;
-  const SORTE = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-  const ORIG = new WeakMap(), RODANDO = new WeakMap(); // guarda o texto certo, mesmo se tocar de novo no meio da animação
-  const reescrever = el => {
-    if (calmo) return;
-    const nos = []; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n;
-    while ((n = w.nextNode())) { if (!ORIG.has(n)) ORIG.set(n, n.nodeValue); if (ORIG.get(n).trim()) nos.push([n, ORIG.get(n)]); }
-    const id = (RODANDO.get(el) || 0) + 1; RODANDO.set(el, id);
-    const t0 = performance.now(), dur = 650;
-    const passo = agora => {
-      if (RODANDO.get(el) !== id) return;
-      const p = Math.min(1, (agora - t0) / dur);
-      nos.forEach(([no, orig]) => {
-        const ate = Math.floor(orig.length * p);
-        no.nodeValue = [...orig].map((c, k) => k < ate || /\s|[.,!?()]/.test(c) ? c : SORTE[Math.random() * SORTE.length | 0]).join('');
-      });
-      if (p < 1) requestAnimationFrame(passo); else nos.forEach(([no, orig]) => { no.nodeValue = orig; });
-    };
-    requestAnimationFrame(passo);
+  // v162: as palavras se escrevem igual à Nossa história (linha por linha, uma linha da esquerda e a outra da direita), sem tremer
+  const prepPal = el => {
+    if (el.querySelector('.pal')) return;
+    const andar = n => [...n.childNodes].forEach(c => {
+      if (c.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        c.textContent.split(/(\s+)/).forEach(t => { if (!t) return; if (/^\s+$/.test(t)) frag.appendChild(document.createTextNode(t)); else { const sp = document.createElement('span'); sp.className = 'pal'; sp.textContent = t; frag.appendChild(sp); } });
+        c.replaceWith(frag);
+      } else if (c.nodeType === 1) andar(c);
+    });
+    andar(el);
   };
-  const tremer = () => new Promise(res => {
-    if (!fundo) return res();
+  const escrever = () => new Promise(res => {
+    if (!fundo || calmo) return res();
     const c = fundo.querySelector('.convite');
-    c.querySelectorAll('.convite-t, .convite-p, .convite-bts button').forEach(reescrever);
-    if (calmo) return res();
-    c.classList.remove('treme'); void c.offsetWidth; c.classList.add('treme');
-    setTimeout(res, 680);
+    const blocos = [...c.querySelectorAll('.convite-t, .convite-p, .convite-bts button')];
+    const POR_LINHA = 260; let li = 0;
+    blocos.forEach(el => {
+      prepPal(el);
+      el.classList.add('linhas', 'sem-trans'); el.classList.remove('linhas-on'); void el.offsetWidth; el.classList.remove('sem-trans');
+      const linhas = []; let topo = null;
+      [...el.querySelectorAll('.pal')].forEach(p => { const t = p.offsetTop; if (topo === null || Math.abs(t - topo) > 4) { linhas.push([]); topo = t; } linhas[linhas.length - 1].push(p); });
+      linhas.forEach(ps => { const dir = li % 2 === 1; ps.forEach((p, n) => { p.classList.toggle('de-dir', dir); const pos = dir ? ps.length - 1 - n : n; p.style.transitionDelay = (li * POR_LINHA + pos / Math.max(1, ps.length) * POR_LINHA) + 'ms'; }); li++; });
+    });
+    void c.offsetWidth;
+    requestAnimationFrame(() => blocos.forEach(el => el.classList.add('linhas-on')));
+    setTimeout(res, Math.min(1400, li * POR_LINHA + 450));
   });
+  const tremer = escrever;
   const fechar = (chave, valor) => { if (chave) guarda(chave, valor || 'fechou'); if (fundo) { fundo.classList.remove('ver'); const f = fundo; fundo = null; document.documentElement.classList.remove('convite-aberto'); setTimeout(() => f.remove(), 300); } };
   const portalAberto = () => document.getElementById('aviso')?.classList.contains('ativo');
   const mostrar = (titulo, texto, botoes) => {
