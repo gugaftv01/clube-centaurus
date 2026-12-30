@@ -3131,3 +3131,7 @@ html.convite-aberto,html.convite-aberto body{overflow:hidden}
 .cv-alt svg{width:20px;height:20px}
 .cv-video+.cv-alt{margin-top:-4px}
 @media (prefers-reduced-motion:reduce){.cv-alt{transition:none;opacity:1;transform:none}}
+
+/* v175: botão Notificações do modo liderança */
+.portal-menu .lid-notif-b{background:var(--amarelo)!important;border-color:var(--amarelo)!important;color:var(--azul-noite)!important;flex:none;white-space:nowrap}
+.portal-menu .lid-notif-b[hidden]{display:none!important}

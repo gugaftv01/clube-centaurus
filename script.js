@@ -991,7 +991,11 @@
   const abaLid = document.createElement('div');
   abaLid.className = 'lid-aba'; abaLid.hidden = true;
   abaLid.innerHTML = '<button type="button" class="lid-aba-b" aria-expanded="false" aria-haspopup="true">Liderança</button><div class="lid-aba-menu" hidden><button type="button" data-lid="ficar">Continuar na página</button><button type="button" data-lid="notif">Notificações</button><button type="button" data-lid="sair" class="sair">Sair</button></div>';
-  if (menuPt) menuPt.prepend(abaLid);
+  // v175: botão visível "Notificações" ao lado de Liderança (só no modo liderança); a aba confere o e-mail
+  const notifB = document.createElement('button');
+  notifB.type = 'button'; notifB.className = 'lid-notif-b'; notifB.hidden = true; notifB.textContent = 'Notificações';
+  notifB.addEventListener('click', () => { location.href = 'maranata/#notificacoes'; });
+  if (menuPt) { menuPt.prepend(notifB); menuPt.prepend(abaLid); }
   const lidMenu = abaLid.querySelector('.lid-aba-menu'), lidB = abaLid.querySelector('.lid-aba-b');
   const fecharLid = () => { lidMenu.hidden = true; lidB.setAttribute('aria-expanded', 'false'); };
   lidB.addEventListener('click', () => {
@@ -1018,7 +1022,7 @@
     },
     aoSair(fn) { aoSair = fn; },
     ligar() {
-      abaLid.hidden = false;
+      abaLid.hidden = false; notifB.hidden = false;
       editandoPortal = true;
       portalAtual = portalAtual.map(u => ({ ...u, relatorios: limparRel(u.relatorios), membros: u.membros.map(m => ({ ...m })) }));
       document.documentElement.classList.add('modo-lider');
