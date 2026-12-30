@@ -3084,3 +3084,7 @@ html.convite-aberto,html.convite-aberto body{overflow:hidden}
 @keyframes cv-treme{0%,100%{transform:none}15%{transform:translateX(-10px) rotate(-2deg)}30%{transform:translateX(9px) rotate(2deg)}45%{transform:translateX(-7px) rotate(-1.5deg)}60%{transform:translateX(6px) rotate(1deg)}75%{transform:translateX(-3px)}90%{transform:translateX(2px)}}
 @keyframes cv-letra{0%,100%{transform:none}33%{transform:translateY(-3px) rotate(-8deg)}66%{transform:translateY(2px) rotate(8deg)}}
 @media (prefers-reduced-motion:reduce){.convite-fundo,.convite{transition:none}.convite.treme,.convite.treme .cv-l{animation:none}}
+/* v160: "Agora não" vermelho no 1º toque; palavras se reescrevem */
+.convite-bts .convite-nao{transition:background .2s,color .2s}
+.convite-bts .convite-nao.armado{background:var(--vermelho);color:#fff}
+.convite-t,.convite-p,.convite-bts button{font-variant-numeric:tabular-nums}

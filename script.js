@@ -1828,74 +1828,102 @@
   });
 })();
 
-// v159: primeiro acesso, um passo de cada vez, no meio da tela: 1) convite pra baixar o app; 2) já com o app aberto, convite pra ativar as notificações. Sem X, com "Agora não". Ao tocar, o cartão treme e as letras mexem. Cada escolha fica guardada.
+// v160: primeiro acesso, um passo de cada vez, no meio da tela: 1) convite pra baixar o app; 2) já com o app aberto, convite pra ativar as notificações.
+// Sem X. "Agora não" fica vermelho no 1º toque e só fecha no 2º. Ao tocar, o cartão treme e as palavras se reescrevem. Cada escolha fica guardada.
 (() => {
   const guarda = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
   const instalado = (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches)) || navigator.standalone === true;
-  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const celular = ios || /Android/i.test(navigator.userAgent);
+  const ua = navigator.userAgent;
+  const teste = /[?&]convite=teste/.test(location.search); // só pra conferir o cartão no computador
+  const ios = teste || /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const android = /Android/i.test(ua);
   const calmo = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const K_BAIXAR = 'cc-baixar-2', K_NOTIF = 'cc-notif-2';
   let fundo = null;
-  const letras = t => t.split(/(\s+)/).map(p => /\s/.test(p) ? p : `<span class="cv-pal">${[...p].map((c, k) => `<span class="cv-l" style="--k:${k % 6}">${c}</span>`).join('')}</span>`).join('');
+  const SORTE = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  const reescrever = el => {
+    if (calmo) return;
+    const nos = []; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n;
+    while ((n = w.nextNode())) if (n.nodeValue.trim()) nos.push([n, n.nodeValue]);
+    const t0 = performance.now(), dur = 650;
+    const passo = agora => {
+      const p = Math.min(1, (agora - t0) / dur);
+      nos.forEach(([no, orig]) => {
+        const ate = Math.floor(orig.length * p);
+        no.nodeValue = [...orig].map((c, k) => k < ate || /\s|[.,!?()]/.test(c) ? c : SORTE[Math.random() * SORTE.length | 0]).join('');
+      });
+      if (p < 1) requestAnimationFrame(passo); else nos.forEach(([no, orig]) => { no.nodeValue = orig; });
+    };
+    requestAnimationFrame(passo);
+  };
   const tremer = () => new Promise(res => {
-    if (!fundo || calmo) return res();
+    if (!fundo) return res();
     const c = fundo.querySelector('.convite');
+    c.querySelectorAll('.convite-t, .convite-p, .convite-bts button').forEach(reescrever);
+    if (calmo) return res();
     c.classList.remove('treme'); void c.offsetWidth; c.classList.add('treme');
-    setTimeout(res, 480);
+    setTimeout(res, 680);
   });
   const fechar = (chave, valor) => { if (chave) guarda(chave, valor || 'fechou'); if (fundo) { fundo.classList.remove('ver'); const f = fundo; fundo = null; document.documentElement.classList.remove('convite-aberto'); setTimeout(() => f.remove(), 300); } };
+  const portalAberto = () => document.getElementById('aviso')?.classList.contains('ativo');
   const mostrar = (titulo, texto, botoes) => {
-    if (fundo || document.getElementById('aviso')?.classList.contains('ativo')) return;
+    if (fundo) return;
+    if (portalAberto()) { setTimeout(() => mostrar(titulo, texto, botoes), 2000); return; }
     fundo = document.createElement('div');
     fundo.className = 'convite-fundo';
     fundo.innerHTML = `<div class="convite" role="dialog" aria-modal="true" aria-labelledby="convite-t">
       <img src="favicon-192.webp" alt="" width="84" height="84" decoding="async">
-      <p class="convite-t" id="convite-t" aria-label="${titulo}"><span aria-hidden="true">${letras(titulo)}</span></p>
+      <p class="convite-t" id="convite-t">${titulo}</p>
       <p class="convite-p">${texto}</p>
       <div class="convite-bts">${botoes.map((b, i) => `<button type="button" data-i="${i}" class="${i === 0 ? 'convite-sim' : 'convite-nao'}">${b.rot}</button>`).join('')}</div></div>`;
     fundo.addEventListener('click', e => { if (e.target === fundo) tremer(); });
+    let ocupado = false;
     fundo.querySelectorAll('[data-i]').forEach(el => el.addEventListener('click', async () => {
-      if (el.disabled) return; fundo.querySelectorAll('[data-i]').forEach(b => b.disabled = true);
-      await tremer(); botoes[+el.dataset.i].faz();
+      if (ocupado) return;
+      const b = botoes[+el.dataset.i];
+      if (el.classList.contains('convite-nao') && !el.classList.contains('armado')) { el.classList.add('armado'); tremer(); return; }
+      ocupado = true;
+      await tremer(); b.faz();
     }));
     document.body.appendChild(fundo);
     document.documentElement.classList.add('convite-aberto');
-    requestAnimationFrame(() => requestAnimationFrame(() => { if (fundo) { fundo.classList.add('ver'); fundo.querySelector('.convite-sim').focus({ preventScroll: true }); } }));
+    requestAnimationFrame(() => requestAnimationFrame(() => { if (fundo) { fundo.classList.add('ver'); tremer(); } }));
   };
-  const depois = fn => setTimeout(fn, 3500);
+  const depois = fn => setTimeout(fn, 3000);
 
   if (!instalado) {
     // passo 1: baixar o app (só no celular)
-    if (guarda('cc-baixar') || !celular) return;
+    if ((guarda(K_BAIXAR) && !teste) || !(ios || android)) return;
+    const agoraNao = { rot: 'Agora não', faz: () => fechar(K_BAIXAR) };
     if (ios) {
       depois(() => mostrar('Baixe o app do Clube Centaurus',
-        'No Safari, toque em <b>Compartilhar</b> (o quadrado com a setinha pra cima) e depois em <b>Adicionar à Tela de Início</b>.',
-        [{ rot: 'Entendi', faz: () => fechar('cc-baixar', 'ios') }, { rot: 'Agora não', faz: () => fechar('cc-baixar') }]));
+        'Toque em <b>Compartilhar</b> (o quadrado com a setinha pra cima) e depois em <b>Adicionar à Tela de Início</b>.',
+        [{ rot: 'Entendi', faz: () => fechar(K_BAIXAR, 'ios') }, agoraNao]));
       return;
     }
-    let pedido = null;
-    addEventListener('beforeinstallprompt', e => {
-      e.preventDefault(); pedido = e;
-      if (guarda('cc-baixar')) return;
-      depois(() => mostrar('Baixe o app do Clube Centaurus', 'Fica na tela do celular, abre mais rápido e funciona até sem internet.',
-        [{ rot: 'Baixar', faz: async () => { const p = pedido; fechar(); if (!p) return; p.prompt(); try { const r = await p.userChoice; guarda('cc-baixar', r && r.outcome === 'accepted' ? 'baixou' : 'fechou'); } catch (err) { guarda('cc-baixar', 'fechou'); } } },
-         { rot: 'Agora não', faz: () => fechar('cc-baixar') }]));
-    });
-    addEventListener('appinstalled', () => { guarda('cc-baixar', 'baixou'); fechar(); });
+    // Android: usa o botão de instalar do Chrome; se ele não vier (app já instalado antes, outro navegador), mostra o caminho pelo menu
+    let pedido = null, mostrou = false;
+    const comBotao = () => { mostrou = true; mostrar('Baixe o app do Clube Centaurus', 'Fica na tela do celular, abre mais rápido e funciona até sem internet.',
+      [{ rot: 'Baixar', faz: async () => { const p = pedido; fechar(); if (!p) return; p.prompt(); try { const r = await p.userChoice; guarda(K_BAIXAR, r && r.outcome === 'accepted' ? 'baixou' : 'fechou'); } catch (err) { guarda(K_BAIXAR, 'fechou'); } } }, agoraNao]); };
+    addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedido = e; if (!mostrou && !fundo && !guarda(K_BAIXAR)) comBotao(); });
+    addEventListener('appinstalled', () => { guarda(K_BAIXAR, 'baixou'); fechar(); });
+    setTimeout(() => { if (mostrou || pedido || guarda(K_BAIXAR)) return; mostrou = true;
+      mostrar('Baixe o app do Clube Centaurus', 'Toque nos <b>três pontinhos</b> do navegador e depois em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.',
+        [{ rot: 'Entendi', faz: () => fechar(K_BAIXAR, 'menu') }, agoraNao]); }, 4500);
     return;
   }
 
   // passo 2: com o app aberto, ativar as notificações
-  if (!('Notification' in window) || Notification.permission !== 'default' || guarda('cc-notif')) return;
+  if (!('Notification' in window) || Notification.permission !== 'default' || guarda(K_NOTIF)) return;
   depois(() => mostrar('Ativar as notificações?', 'Assim você fica sabendo das reuniões e dos avisos do clube.',
     [{ rot: 'Ativar', faz: async () => {
         fechar();
         let r = 'default';
         try { r = await Notification.requestPermission(); } catch (e) {}
-        guarda('cc-notif', r);
+        guarda(K_NOTIF, r);
         if (r === 'granted' && navigator.serviceWorker) {
           try { const reg = await navigator.serviceWorker.ready; reg.showNotification('Notificações ativadas', { body: 'Você vai receber os avisos do Clube Centaurus.', icon: 'favicon-192.png', badge: 'favicon-96.png', tag: 'cc-boas-vindas' }); } catch (e) {}
         }
       } },
-     { rot: 'Agora não', faz: () => fechar('cc-notif') }]));
+     { rot: 'Agora não', faz: () => fechar(K_NOTIF) }]));
 })();
