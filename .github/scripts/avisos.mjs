@@ -134,7 +134,7 @@ const horaDoTitulo = (t) => { const m = String(t || '').match(/\b([01]?\d|2[0-3]
 const minPadrao = () => { const t = PADRAO[DIA_SEMANA]; if (!t) return null; const [h, m] = t.split(':').map(Number); return h * 60 + m; };
 
 // Textos e horários padrão (os mesmos da aba Notificações do Maranata, maranata/notificacoes.js).
-// O que a liderança salvar no Maranata (admin/notificacoes) passa por cima destes.
+// São fixos: a aba Notificações do Maranata só mostra estes e cria avisos extras.
 const MODELOS = {
   reuniao: { ativo: true, hora: '08:00', texto: 'Bom dia, desbravador! Hoje teremos reunião às {hora}.' },
   antesReuniao: { ativo: true, antes: 60, texto: 'Falta 1 hora para a reunião do Clube Centaurus. Te esperamos às {hora}!' },
@@ -152,17 +152,8 @@ const naHora = (t) => { const h = paraMin(t); return h != null && MIN >= h && MI
 async function configuracao() {
   const r = await api(`${FS()}/admin/notificacoes`);
   const c = r.ok && r.j && r.j.fields ? campos(r.j.fields) : {};
-  const modelos = {};
-  for (const k of Object.keys(MODELOS)) {
-    const salvo = (c.modelos && typeof c.modelos[k] === 'object' && c.modelos[k]) || {};
-    const m = { ...MODELOS[k], ...salvo };
-    if (typeof m.texto !== 'string' || !m.texto.trim()) m.texto = MODELOS[k].texto;
-    m.texto = m.texto.slice(0, 200);
-    if ('antes' in MODELOS[k]) { const n = Number(m.antes); m.antes = n >= 10 && n <= 180 ? n : MODELOS[k].antes; }
-    else if (paraMin(m.hora) == null) m.hora = MODELOS[k].hora;
-    m.ativo = m.ativo !== false;
-    modelos[k] = m;
-  }
+  // v178: os avisos padrão são fixos (não dá pra mudar no Maranata); só os extras vêm de lá
+  const modelos = MODELOS;
   const extras = (Array.isArray(c.extras) ? c.extras : []).filter(x => x && x.ativo !== false && typeof x.texto === 'string' && x.texto.trim() && paraMin(x.hora) != null).slice(0, 30);
   return { modelos, extras };
 }

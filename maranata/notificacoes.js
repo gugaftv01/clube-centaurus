@@ -24,6 +24,21 @@ const DICAS = {
   antesAtividade: 'Só vai se o nome da atividade tiver a hora, como "Caminhada 16h".',
   aniversario: 'Pega os aniversários do Portal do Membro. Só o primeiro nome.'
 };
+// v178: os avisos padrão são fixos (sem editar); aparecem como cartões de leitura
+const FIXOS = [
+  { quando: 'Sábado de reunião', hora: '8h', texto: 'Bom dia, desbravador! Hoje teremos reunião às 15h30.' },
+  { quando: 'Sábado de reunião', hora: '14h30', obs: '1 hora antes', texto: 'Falta 1 hora para a reunião do Clube Centaurus. Te esperamos às 15h30!' },
+  { quando: 'Sábado sem reunião', hora: '8h', texto: 'Bom dia, desbravador! Lembrando que hoje não teremos reunião.' },
+  { quando: 'Domingo de reunião', hora: '8h', texto: 'Bom dia, desbravador! Hoje teremos reunião às 9h.' },
+  { quando: 'Véspera da reunião', hora: '12h', obs: 'se a reunião estiver na agenda', texto: 'Boa tarde, desbravador! Lembrando que amanhã tem reunião.' },
+  { quando: 'Segunda-feira', hora: '8h', texto: 'Bom dia, desbravador! Hoje teremos ensaio da fanfarra. Não falte.' },
+  { quando: 'Dia de atividade', hora: '8h', obs: 'e 1 hora antes, se tiver hora', texto: 'Bom dia, desbravador! Hoje teremos [nome da atividade].' },
+  { quando: 'Aniversário', hora: '8h', texto: 'Hoje é aniversário de [nome]! Deseje parabéns.' }
+];
+const ICO_CADEADO = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>';
+const cartaoFixo = f => `<li class="nt-fixo"><div class="nt-fixo-topo"><b>${esc(f.quando)}</b><span class="nt-fixo-hora">${esc(f.hora)}</span></div>
+  ${f.obs ? `<small class="nt-fixo-obs">${esc(f.obs)}</small>` : ''}
+  <p class="nt-fixo-msg"><img src="../favicon-96.png" alt="" width="22" height="22"><span>${esc(f.texto)}</span></p></li>`;
 const PALAVRAS = '{hora} = horário · {atividade} = nome da atividade · {nome} = quem faz aniversário · {saudacao} = Bom dia, Boa tarde ou Boa noite';
 const SEMANA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 const HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -90,11 +105,11 @@ export async function montarNotificacoes(caixa, fs, db, user, acesso) {
   const desenhar = () => {
     caixa.innerHTML = `
       <form class="adm-form" id="f-notif" novalidate>
-        <h3 class="nt-tit">Avisos automáticos</h3>
-        <p class="adm-dica">Palavras que trocam sozinhas: ${esc(PALAVRAS)}.</p>
-        ${Object.keys(PADRAO).map(linhaModelo).join('')}
+        <h3 class="nt-tit">Avisos padrão</h3>
+        <p class="adm-dica nt-fixo-dica">${ICO_CADEADO} Estes saem sozinhos e não mudam. O horário da reunião vem da agenda.</p>
+        <ul class="nt-fixos">${FIXOS.map(cartaoFixo).join('')}</ul>
         <h3 class="nt-tit">Avisos extras</h3>
-        <p class="adm-dica">Crie um aviso que vai toda semana ou num dia só, no horário que você escolher.</p>
+        <p class="adm-dica">Crie um aviso que vai toda semana ou num dia só, no horário que você escolher. Se escrever {saudacao}, vira Bom dia, Boa tarde ou Boa noite.</p>
         <div id="nt-extras">${extras.map(linhaExtra).join('') || '<p class="adm-dica">Nenhum aviso extra ainda.</p>'}</div>
         <div><button type="button" class="adm-bt sec" id="nt-novo">Novo aviso</button></div>
         <h3 class="nt-tit">Quem pode mexer nesta aba</h3>
@@ -110,13 +125,6 @@ export async function montarNotificacoes(caixa, fs, db, user, acesso) {
 
   const ler = () => {
     const f = caixa.querySelector('#f-notif');
-    f.querySelectorAll('[data-k]').forEach(el => {
-      const m = modelos[el.dataset.k];
-      m.ativo = el.querySelector('[name=ativo]').checked;
-      m.texto = el.querySelector('[name=texto]').value.replace(/\s+/g, ' ').trim().slice(0, 200);
-      if ('antes' in m) m.antes = +el.querySelector('[name=antes]').value;
-      else m.hora = el.querySelector('[name=hora]').value;
-    });
     extras = [...f.querySelectorAll('[data-i]')].filter(el => el.classList.contains('nt-item')).map(el => {
       const x = extras[+el.dataset.i] || {};
       return {
@@ -154,11 +162,6 @@ export async function montarNotificacoes(caixa, fs, db, user, acesso) {
     });
     f.addEventListener('submit', async e => {
       e.preventDefault(); ler();
-      for (const k of Object.keys(modelos)) {
-        const m = modelos[k];
-        if (!m.texto) { dizer(`Escreva o texto de "${m.rotulo}".`, true); return; }
-        if (!('antes' in m) && !HORA.test(m.hora)) { dizer(`Escolha o horário de "${m.rotulo}".`, true); return; }
-      }
       for (const [i, x] of extras.entries()) {
         if (!x.texto) { dizer(`Escreva o texto do aviso ${i + 1}, ou apague ele.`, true); return; }
         if (!HORA.test(x.hora)) { dizer(`Escolha o horário do aviso ${i + 1}.`, true); return; }
@@ -166,11 +169,9 @@ export async function montarNotificacoes(caixa, fs, db, user, acesso) {
       }
       const eu = String(user.email || '').toLowerCase();
       if (eu && !emails.includes(eu)) emails.unshift(eu);
-      const guardar = {};
-      for (const k of Object.keys(modelos)) { const { rotulo, ...resto } = modelos[k]; guardar[k] = resto; }
       dizer('Salvando...');
       try {
-        await fs.setDoc(fs.doc(db, 'admin', 'notificacoes'), { modelos: guardar, extras: extras.slice(0, 30), atualizadoEm: fs.serverTimestamp() });
+        await fs.setDoc(fs.doc(db, 'admin', 'notificacoes'), { modelos: {}, extras: extras.slice(0, 30), atualizadoEm: fs.serverTimestamp() });
         await fs.setDoc(fs.doc(db, 'admin', 'notificadores'), { emails: emails.slice(0, 20), atualizadoEm: fs.serverTimestamp() });
         dizer('Pronto, salvo. Os próximos avisos já saem assim.');
       } catch (err) { dizer('Não deu para salvar. Confira se as regras novas foram coladas no Firebase.', true); }

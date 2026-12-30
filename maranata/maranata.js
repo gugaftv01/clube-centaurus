@@ -3,7 +3,7 @@
 import { firebaseConfig } from '../firebase-config.js';
 import { montar, SDK } from '../agenda.js';
 import { resumir, confere, liberado, liberar, trancar } from '../senha.js';
-import { podeVer, montarNotificacoes, avisoSemRegras } from './notificacoes.js?v=174';
+import { podeVer, montarNotificacoes, avisoSemRegras } from './notificacoes.js?v=178';
 
 const estado = document.getElementById('estado');
 const area = document.getElementById('area');

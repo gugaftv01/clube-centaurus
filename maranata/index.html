@@ -57,6 +57,15 @@ a.adm-bt{display:inline-flex;align-items:center;text-decoration:none}
 .nt-emails{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .nt-emails li{display:flex;align-items:center;gap:10px;flex-wrap:wrap;word-break:break-all}
 .nt-emails .adm-bt{min-height:36px;padding:4px 14px;font-size:14px}
+.nt-fixos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.nt-fixo{padding:14px;border-radius:16px;background:linear-gradient(160deg,#16307F,#0A1A45);border:1px solid rgba(244,198,75,.45);display:grid;gap:8px}
+.nt-fixo-topo{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.nt-fixo-topo b{font-size:15px;color:#fff}
+.nt-fixo-hora{padding:3px 10px;border-radius:20px;background:var(--amarelo);color:var(--azul-noite);font:800 13px system-ui,sans-serif;white-space:nowrap}
+.nt-fixo-obs{opacity:.75;font-size:13px;margin-top:-4px}
+.nt-fixo-msg{margin:0;display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:#fff;color:#0A1A45;font-size:14px;line-height:1.4}
+.nt-fixo-msg img{border-radius:6px;flex:none}
+.nt-fixo-dica{display:flex;align-items:center;gap:6px}
 </style>
 </head>
 <body>
@@ -105,7 +114,7 @@ a.adm-bt{display:inline-flex;align-items:center;text-decoration:none}
     </section>
   </div>
 </main>
-<script type="module" src="maranata.js?v=174"></script>
+<script type="module" src="maranata.js?v=178"></script>
 <script>
 // usa o mesmo guardador do site, para o Maranata abrir mesmo com internet fraca e poder ser instalado
 if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
