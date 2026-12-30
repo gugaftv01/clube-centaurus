@@ -46,6 +46,17 @@ a.adm-bt{display:inline-flex;align-items:center;text-decoration:none}
 .adm-campo textarea{min-height:90px;resize:vertical}
 .adm-campo small{opacity:.7}
 .adm-salvar{position:sticky;bottom:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px;border-radius:16px;background:rgba(6,15,43,.95);border:1px solid rgba(244,198,75,.5)}
+.nt-tit{font:800 20px system-ui,sans-serif;color:#fff;margin:18px 0 0}
+.nt-linha{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.nt-linha label{display:flex;align-items:center;gap:8px;font-size:15px}
+.nt-linha select,.nt-linha input[type=time],.nt-linha input[type=date],.nt-linha input[type=email]{min-height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:#0A1A45;color:#fff;font:16px system-ui,sans-serif;padding:6px 10px;width:auto}
+.nt-linha input[type=email]{flex:1;min-width:200px}
+.nt-liga input{width:22px;height:22px;accent-color:var(--amarelo)}
+.nt-item [hidden]{display:none!important}
+.nt-tirar{justify-self:start;min-height:40px;padding:6px 16px;font-size:14px}
+.nt-emails{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.nt-emails li{display:flex;align-items:center;gap:10px;flex-wrap:wrap;word-break:break-all}
+.nt-emails .adm-bt{min-height:36px;padding:4px 14px;font-size:14px}
 </style>
 </head>
 <body>
@@ -65,6 +76,7 @@ a.adm-bt{display:inline-flex;align-items:center;text-decoration:none}
       <button type="button" role="tab" aria-selected="true" aria-controls="p-agenda" id="t-agenda">Agenda</button>
       <button type="button" role="tab" aria-selected="false" aria-controls="p-textos" id="t-textos" tabindex="-1">Site de edição</button>
       <button type="button" role="tab" aria-selected="false" aria-controls="p-portal" id="t-portal" tabindex="-1">Portal do Membro</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="p-notif" id="t-notif" tabindex="-1" hidden>Notificações</button>
     </div>
 
     <section id="p-agenda" role="tabpanel" aria-labelledby="t-agenda">
@@ -85,9 +97,15 @@ a.adm-bt{display:inline-flex;align-items:center;text-decoration:none}
       <p class="adm-dica">Abre o próprio Portal do Membro no modo de edição. Em cada unidade você muda os pontos, coloca ou tira desbravadores e os pontos de cada um. Em cada unidade também tem os relatórios do ano, um por bimestre: marque o que a unidade entregou e ela ganha 10 pontos por relatório. O ranking das unidades e o top 10 se arrumam sozinhos. Só o primeiro nome aparece. No fim, toque em Salvar tudo.</p>
       <a class="adm-bt" href="../?editar=portal#portal">Abrir o Portal do Membro para editar</a>
     </section>
+
+    <section id="p-notif" role="tabpanel" aria-labelledby="t-notif" hidden>
+      <h2>Notificações</h2>
+      <p class="adm-dica">Aqui você muda as frases e os horários dos avisos que chegam no celular de quem ativou as notificações, e cria avisos novos. O robô olha a cada 15 minutos, então um aviso pode chegar alguns minutos depois do horário.</p>
+      <div id="notif-area"></div>
+    </section>
   </div>
 </main>
-<script type="module" src="maranata.js"></script>
+<script type="module" src="maranata.js?v=173"></script>
 <script>
 // usa o mesmo guardador do site, para o Maranata abrir mesmo com internet fraca e poder ser instalado
 if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));

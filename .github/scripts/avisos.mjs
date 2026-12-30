@@ -1,6 +1,7 @@
 // Avisos do Clube Centaurus. Roda no GitHub a cada 15 minutos (grátis), lê a agenda e os aniversários
 // no Firestore e manda as notificações pelo Firebase Cloud Messaging (HTTP v1).
 // Horários no fuso de Brasília (America/Sao_Paulo). Cada aviso sai uma vez só por dia.
+// As frases e os horários podem ser mudados na aba Notificações do Maranata.
 import crypto from 'node:crypto';
 
 const FUSO = 'America/Sao_Paulo';
@@ -132,6 +133,40 @@ const falar = (m) => { const h = Math.floor(m / 60), mm = m % 60; return mm ? `$
 const horaDoTitulo = (t) => { const m = String(t || '').match(/\b([01]?\d|2[0-3])\s*(?:h|:)\s*([0-5]\d)?\b/i); return m ? (+m[1]) * 60 + (+(m[2] || 0)) : null; };
 const minPadrao = () => { const t = PADRAO[DIA_SEMANA]; if (!t) return null; const [h, m] = t.split(':').map(Number); return h * 60 + m; };
 
+// Textos e horários padrão (os mesmos da aba Notificações do Maranata, maranata/notificacoes.js).
+// O que a liderança salvar no Maranata (admin/notificacoes) passa por cima destes.
+const MODELOS = {
+  reuniao: { ativo: true, hora: '08:00', texto: 'Bom dia, desbravador! Hoje teremos reunião às {hora}.' },
+  antesReuniao: { ativo: true, antes: 60, texto: 'Falta 1 hora para a reunião do Clube Centaurus. Te esperamos às {hora}!' },
+  vespera: { ativo: true, hora: '12:00', texto: 'Boa tarde, desbravador! Lembrando que amanhã tem reunião.' },
+  semReuniao: { ativo: true, hora: '08:00', texto: 'Bom dia, desbravador! Lembrando que hoje não teremos reunião.' },
+  fanfarra: { ativo: true, hora: '08:00', texto: 'Bom dia, desbravador! Hoje teremos ensaio da fanfarra. Não falte.' },
+  atividade: { ativo: true, hora: '08:00', texto: '{saudacao}, desbravador! Hoje teremos {atividade}.' },
+  antesAtividade: { ativo: true, antes: 60, texto: '{saudacao}, desbravador! Daqui a 1 hora teremos {atividade}.' },
+  aniversario: { ativo: true, hora: '08:00', texto: 'Hoje é aniversário de {nome}! Deseje parabéns.' }
+};
+const JANELA = 120; // minutos depois do horário em que o aviso ainda sai (caso o GitHub atrase)
+const paraMin = (t) => { const m = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(String(t || '')); return m ? (+m[1]) * 60 + (+m[2]) : null; };
+const naHora = (t) => { const h = paraMin(t); return h != null && MIN >= h && MIN < h + JANELA; };
+
+async function configuracao() {
+  const r = await api(`${FS()}/admin/notificacoes`);
+  const c = r.ok && r.j && r.j.fields ? campos(r.j.fields) : {};
+  const modelos = {};
+  for (const k of Object.keys(MODELOS)) {
+    const salvo = (c.modelos && typeof c.modelos[k] === 'object' && c.modelos[k]) || {};
+    const m = { ...MODELOS[k], ...salvo };
+    if (typeof m.texto !== 'string' || !m.texto.trim()) m.texto = MODELOS[k].texto;
+    m.texto = m.texto.slice(0, 200);
+    if ('antes' in MODELOS[k]) { const n = Number(m.antes); m.antes = n >= 10 && n <= 180 ? n : MODELOS[k].antes; }
+    else if (paraMin(m.hora) == null) m.hora = MODELOS[k].hora;
+    m.ativo = m.ativo !== false;
+    modelos[k] = m;
+  }
+  const extras = (Array.isArray(c.extras) ? c.extras : []).filter(x => x && x.ativo !== false && typeof x.texto === 'string' && x.texto.trim() && paraMin(x.hora) != null).slice(0, 30);
+  return { modelos, extras };
+}
+
 async function principal() {
   TOKEN = await acesso();
   const todos = await aparelhos();
@@ -142,6 +177,7 @@ async function principal() {
     return;
   }
 
+  const { modelos: M, extras } = await configuracao();
   const eventos = await eventosDoDia(HOJE);
   const reunioes = eventos.filter(e => e.tipo === 'reuniao');
   const fanfarras = eventos.filter(e => e.tipo === 'fanfarra');
@@ -150,39 +186,56 @@ async function principal() {
   const horaDe = (e) => horaDoTitulo(e.titulo) ?? (e.tipo === 'reuniao' ? minPadrao() : null);
   const nomeDe = (e) => String(e.titulo || 'atividade do clube').replace(/\s+/g, ' ').trim().replace(/[.!]+$/, '').slice(0, 90);
   const saudacao = () => MIN < 12 * 60 ? 'Bom dia' : MIN < 18 * 60 ? 'Boa tarde' : 'Boa noite';
+  // troca as palavras {hora}, {atividade}, {nome} e {saudacao}; sem hora, tira o "às {hora}"
+  const montar = (texto, v = {}) => {
+    let t = String(texto);
+    if (v.hora == null) t = t.replace(/\s*(?:às|as|a partir das)\s*\{hora\}/gi, '').replace(/\{hora\}/g, '');
+    return t.replace(/\{hora\}/g, falar(v.hora)).replace(/\{atividade\}/g, v.atividade || 'atividade do clube').replace(/\{nome\}/g, v.nome || '')
+      .replace(/\{saudacao\}/g, saudacao()).replace(/\s+([.,!?])/g, '$1').replace(/\s{2,}/g, ' ').trim();
+  };
   const avisos = [];
 
-  // 8h da manhã (janela até 9h59, caso o GitHub atrase)
-  if (MIN >= 8 * 60 && MIN < 10 * 60) {
-    for (const e of reunioes) { const h = horaDe(e); avisos.push({ chave: `${HOJE}-manha-${e.id}`, corpo: `Bom dia, desbravador! Hoje teremos reunião${h != null ? ` às ${falar(h)}` : ''}.` }); }
-    if (!reunioes.length && (semReuniao || DIA_SEMANA === 6)) avisos.push({ chave: `${HOJE}-manha-sem-reuniao`, corpo: 'Bom dia, desbravador! Lembrando que hoje não teremos reunião.' });
-    // segunda-feira é dia de fanfarra (a não ser que a agenda marque "sem reunião"); em outro dia, só se a agenda marcar fanfarra
-    if (fanfarras.length || (DIA_SEMANA === 1 && !semReuniao)) avisos.push({ chave: `${HOJE}-manha-fanfarra`, corpo: 'Bom dia, desbravador! Hoje teremos ensaio da fanfarra. Não falte.' });
-    for (const e of outras) { const h = horaDoTitulo(e.titulo); const nome = nomeDe(e); avisos.push({ chave: `${HOJE}-manha-${e.id}`, corpo: `Bom dia, desbravador! Hoje teremos ${nome}${h != null && !/\d\s*(h|:)/i.test(nome) ? ` às ${falar(h)}` : ''}.` }); }
+  // de manhã, cada um no seu horário
+  if (M.reuniao.ativo && naHora(M.reuniao.hora)) for (const e of reunioes) avisos.push({ chave: `${HOJE}-manha-${e.id}`, corpo: montar(M.reuniao.texto, { hora: horaDe(e) }) });
+  if (M.semReuniao.ativo && naHora(M.semReuniao.hora) && !reunioes.length && (semReuniao || DIA_SEMANA === 6)) avisos.push({ chave: `${HOJE}-manha-sem-reuniao`, corpo: montar(M.semReuniao.texto) });
+  // segunda-feira é dia de fanfarra (a não ser que a agenda marque "sem reunião"); em outro dia, só se a agenda marcar fanfarra
+  if (M.fanfarra.ativo && naHora(M.fanfarra.hora) && (fanfarras.length || (DIA_SEMANA === 1 && !semReuniao))) avisos.push({ chave: `${HOJE}-manha-fanfarra`, corpo: montar(M.fanfarra.texto, { hora: fanfarras.length ? horaDoTitulo(fanfarras[0].titulo) : null }) });
+  if (M.atividade.ativo && naHora(M.atividade.hora)) for (const e of outras) {
+    const h = horaDoTitulo(e.titulo), nome = nomeDe(e);
+    avisos.push({ chave: `${HOJE}-manha-${e.id}`, corpo: montar(M.atividade.texto, { hora: h, atividade: nome + (h != null && !/\d\s*(h|:)/i.test(nome) ? ` às ${falar(h)}` : '') }) });
+  }
+  if (M.aniversario.ativo && naHora(M.aniversario.hora)) {
     const nomes = await aniversariantes(HOJE.slice(5));
-    if (nomes.length) { const lista = nomes.length > 1 ? nomes.slice(0, -1).join(', ') + ' e ' + nomes[nomes.length - 1] : nomes[0]; avisos.push({ chave: `${HOJE}-aniversario`, corpo: `Hoje é aniversário de ${lista}! Deseje parabéns.` }); }
+    if (nomes.length) { const lista = nomes.length > 1 ? nomes.slice(0, -1).join(', ') + ' e ' + nomes[nomes.length - 1] : nomes[0]; avisos.push({ chave: `${HOJE}-aniversario`, corpo: montar(M.aniversario.texto, { nome: lista }) }); }
   }
 
-  // meio-dia da véspera: só se a reunião de amanhã estiver na agenda
-  if (MIN >= 12 * 60 && MIN < 14 * 60) {
+  // véspera: só se a reunião de amanhã estiver na agenda
+  if (M.vespera.ativo && naHora(M.vespera.hora)) {
     const amanha = new Date(Date.UTC(+p.year, +p.month - 1, +p.day) + 864e5).toISOString().slice(0, 10);
     const deAmanha = (await eventosDoDia(amanha)).filter(e => e.tipo === 'reuniao');
-    if (deAmanha.length) avisos.push({ chave: `${HOJE}-vespera-${amanha}`, corpo: 'Boa tarde, desbravador! Lembrando que amanhã tem reunião.' });
+    if (deAmanha.length) avisos.push({ chave: `${HOJE}-vespera-${amanha}`, corpo: montar(M.vespera.texto, { hora: horaDoTitulo(deAmanha[0].titulo) }) });
   }
 
-  // 1 hora antes (janela de 65 a 20 minutos antes, caso o GitHub atrase).
-  // Se começa até as 10h (ex.: domingo 9h), o aviso das 8h já faz esse papel.
+  // antes de começar (janela de até 40 minutos depois do momento certo, caso o GitHub atrase).
+  // Se esse momento cai antes do fim do aviso da manhã (ex.: domingo 9h), o aviso da manhã já faz esse papel.
   for (const e of [...reunioes, ...outras]) {
-    const h = horaDe(e); if (h == null || h <= 10 * 60) continue;
+    const ehReuniao = e.tipo === 'reuniao';
+    const m = ehReuniao ? M.antesReuniao : M.antesAtividade, manha = ehReuniao ? M.reuniao : M.atividade;
+    const h = horaDe(e); if (!m.ativo || h == null) continue;
+    if (manha.ativo && h - m.antes < paraMin(manha.hora) + JANELA) continue;
     const falta = h - MIN;
-    if (falta <= 65 && falta > 20) {
-      const corpo = e.tipo === 'reuniao' ? `Falta 1 hora para a reunião do Clube Centaurus. Te esperamos às ${falar(h)}!` : `${saudacao()}, desbravador! Daqui a 1 hora teremos ${nomeDe(e)}.`;
-      avisos.push({ chave: `${HOJE}-1hora-${e.id}`, corpo });
-    }
+    if (falta <= m.antes + 5 && falta > m.antes - 40) avisos.push({ chave: `${HOJE}-antes-${e.id}`, corpo: montar(m.texto, { hora: h, atividade: nomeDe(e) }) });
+  }
+
+  // avisos extras criados no Maranata
+  for (const x of extras) {
+    const dia = x.repetir === 'dia' ? x.data === HOJE : Number(x.semana) === DIA_SEMANA;
+    if (dia && naHora(x.hora)) avisos.push({ chave: `${HOJE}-extra-${String(x.id || x.texto).slice(0, 40)}`, corpo: montar(x.texto, { hora: paraMin(x.hora) }) });
   }
 
   if (!avisos.length) sair(`${HOJE} ${hhmm(MIN)}: nenhum aviso pra agora.`);
   for (const a of avisos) {
+    if (!a.corpo) continue;
     const chave = a.chave.replace(/[^\w-]/g, '_').slice(0, 300);
     if (!(await marcar(chave))) { console.log('Já enviado antes:', chave); continue; }
     await enviar(todos, TITULO, a.corpo, chave);

@@ -3,6 +3,7 @@
 import { firebaseConfig } from '../firebase-config.js';
 import { montar, SDK } from '../agenda.js';
 import { resumir, confere, liberado, liberar, trancar } from '../senha.js';
+import { podeVer, montarNotificacoes } from './notificacoes.js?v=173';
 
 const estado = document.getElementById('estado');
 const area = document.getElementById('area');
@@ -54,7 +55,8 @@ async function iniciar() {
       return;
     }
     // no celular o Maranata é só o Portal do Membro, já no modo liderança
-    if (matchMedia('(max-width: 760px)').matches) { location.replace('../?editar=portal#portal'); return; }
+    // (menos quando abre direto na aba Notificações: maranata/#notificacoes)
+    if (matchMedia('(max-width: 760px)').matches && location.hash !== '#notificacoes') { location.replace('../?editar=portal#portal'); return; }
     estado.innerHTML = `<div class="adm-quem"><span>Entrou como <b>${esc(user.email || '')}</b></span><button type="button" class="adm-bt sec" id="sair">Sair</button></div>
       <p class="adm-dica" style="margin-top:10px">Se aparecer "sem permissão" ao salvar, esse e-mail ainda não está na lista de quem pode editar.</p>`;
     estado.querySelector('#sair').addEventListener('click', () => au.signOut(auth));
@@ -62,10 +64,21 @@ async function iniciar() {
     if (!cal) cal = montar(document.getElementById('agenda-adm'), { api });
     else cal.usar(api);
     prepararSenha(user, fs, db);
+    prepararNotificacoes(user, fs, db);
   });
 }
 
 let editoresProntos = false;
+
+// ===== aba Notificações: só para os e-mails liberados =====
+async function prepararNotificacoes(user, fs, db) {
+  const aba = document.getElementById('t-notif');
+  const acesso = await podeVer(fs, db);
+  aba.hidden = !acesso;
+  if (!acesso) { if (aba.getAttribute('aria-selected') === 'true') abas[0].click(); return; }
+  await montarNotificacoes(document.getElementById('notif-area'), fs, db, user, acesso);
+  if (location.hash === '#notificacoes') aba.click();
+}
 
 // ===== abas do painel =====
 const abas = [...document.querySelectorAll('.adm-abas [role=tab]')];
@@ -79,7 +92,8 @@ abas.forEach((a, i) => {
   a.addEventListener('click', abrir);
   a.addEventListener('keydown', e => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-    const n = abas[(i + (e.key === 'ArrowRight' ? 1 : abas.length - 1)) % abas.length];
+    const vis = abas.filter(x => !x.hidden), k = vis.indexOf(a);
+    const n = vis[(k + (e.key === 'ArrowRight' ? 1 : vis.length - 1)) % vis.length];
     n.click(); n.focus();
   });
 });

@@ -60,6 +60,35 @@ service cloud.firestore {
       allow read, delete: if false;
     }
 
+    // Aba Notificações do Maranata: só o dono e os e-mails que ele liberar no próprio painel
+    function ehDono() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'SEU-EMAIL@gmail.com';
+    }
+    function podeNotificar() {
+      return ehDono() || (request.auth != null
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/admin/notificadores)
+        && request.auth.token.email in get(/databases/$(database)/documents/admin/notificadores).data.emails);
+    }
+    match /admin/notificadores {
+      allow read: if podeNotificar();
+      allow write: if podeNotificar()
+        && request.resource.data.keys().hasOnly(['emails', 'atualizadoEm'])
+        && request.resource.data.emails is list
+        && request.resource.data.emails.size() <= 20;
+    }
+    match /admin/notificacoes {
+      allow read: if podeNotificar();
+      allow write: if podeNotificar()
+        && request.resource.data.keys().hasOnly(['modelos', 'extras', 'atualizadoEm'])
+        && request.resource.data.modelos is map
+        && request.resource.data.modelos.size() <= 12
+        && request.resource.data.extras is list
+        && request.resource.data.extras.size() <= 30;
+    }
+
     // Todo o resto fica fechado
     match /{document=**} {
       allow read, write: if false;
