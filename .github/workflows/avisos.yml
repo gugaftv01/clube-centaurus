@@ -1,0 +1,38 @@
+# Notificações do Clube Centaurus (grátis): a cada 15 minutos o GitHub olha a agenda do site e,
+# na hora certa, manda o aviso pelo Firebase Cloud Messaging pra quem ativou as notificações no app.
+# A chave da conta de serviço fica só no segredo FIREBASE_CONTA do repositório, nunca no código.
+name: Avisos do clube
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+    inputs:
+      teste:
+        description: 'Mandar uma notificação de teste pra todos agora'
+        type: boolean
+        default: false
+
+concurrency:
+  group: avisos
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  avisos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Ver a agenda e mandar os avisos
+        env:
+          FIREBASE_CONTA: ${{ secrets.FIREBASE_CONTA }}
+          TESTE: ${{ github.event_name == 'workflow_dispatch' && inputs.teste && '1' || '' }}
+        run: node .github/scripts/avisos.mjs

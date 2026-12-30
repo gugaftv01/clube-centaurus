@@ -1856,6 +1856,9 @@
     }
   };
   let fundo = null;
+  // v172: guarda o endereço deste aparelho no Firebase pra receber os avisos do clube (só com a permissão dada)
+  const registrarAvisos = () => import(new URL('avisos.js', document.baseURI).href).then(m => m.registrar()).catch(() => false);
+  if ('Notification' in window && Notification.permission === 'granted') setTimeout(registrarAvisos, 4000);
   // v166: tudo se digita letra por letra ao abrir, como máquina de escrever; os passos entram da esquerda e o ícone pisca
   const espera = ms => new Promise(r => setTimeout(r, ms));
   const POR_LETRA = 28;
@@ -2010,6 +2013,7 @@
         let r = 'default';
         try { r = await pedido; } catch (e) {}
         guarda(K_NOTIF, r);
+        if (r === 'granted') registrarAvisos();
         if (r === 'granted') {
           const tit = fundo && fundo.querySelector('.convite-t');
           if (tit) { tit.classList.remove('cv-digitando'); tit.textContent = 'Você ativou as notificações do Clube Centaurus de Formosa'; const p = fundo.querySelector('.convite-p'); if (p) p.textContent = ''; await espera(1600); }

@@ -49,6 +49,17 @@ service cloud.firestore {
         && request.resource.data.iter is int;
     }
 
+    // Aparelhos que ativaram as notificações: o site só guarda o próprio endereço; ninguém lê pelo site
+    match /avisos/{token} {
+      allow create, update: if token == request.resource.data.token
+        && request.resource.data.keys().hasOnly(['token', 'plataforma', 'quando'])
+        && request.resource.data.token is string
+        && request.resource.data.token.size() < 400
+        && request.resource.data.plataforma in ['iphone', 'android', 'computador']
+        && request.resource.data.quando == request.time;
+      allow read, delete: if false;
+    }
+
     // Todo o resto fica fechado
     match /{document=**} {
       allow read, write: if false;

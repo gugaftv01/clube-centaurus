@@ -19,3 +19,7 @@ export const firebaseConfig = {
   messagingSenderId: "855131849427",
   appId: "1:855131849427:web:55b758c941e7cbb4b8ca26"
 };
+
+// Chave pública das notificações (Web Push / VAPID), do Firebase > Configurações do projeto > Cloud Messaging.
+// É pública (pode ficar no site). Enquanto estiver vazia, o site não registra os aparelhos.
+export const vapidKey = '';

@@ -1,6 +1,6 @@
 // Clube Centaurus: guarda o site no aparelho para abrir rápido, até com internet fraca.
 // Troque o número da versão quando quiser forçar todo mundo a baixar tudo de novo.
-const VERSAO = 'centaurus-v171';
+const VERSAO = 'centaurus-v172';
 const BASE = ['./', 'index.html', 'style.css', 'script.js', 'escudo-novo-480.webp', 'icon-192.png', 'manifest.webmanifest', 'som-entrada.mp3', 'som-toque-portal.mp3'];
 
 self.addEventListener('install', e => {
@@ -54,4 +54,14 @@ self.addEventListener('fetch', e => {
 self.addEventListener('notificationclick', e => {
   e.notification.close();
   e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => { for (const c of l) { if ('focus' in c) return c.focus(); } return clients.openWindow('./'); }));
+});
+
+// v172: avisos do clube (Firebase Cloud Messaging): mostra a notificação com o escudo
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (x) { d = { data: { corpo: e.data ? e.data.text() : '' } }; }
+  const n = d.notification || {}, v = d.data || {};
+  const titulo = v.titulo || n.title || 'Clube Centaurus';
+  const corpo = v.corpo || n.body || '';
+  e.waitUntil(self.registration.showNotification(titulo, { body: corpo, icon: 'favicon-192.png', badge: 'favicon-96.png', tag: v.tag || n.tag || 'cc-aviso', data: { url: v.url || './' } }));
 });
