@@ -1995,7 +1995,7 @@
         guarda(K_NOTIF, r);
         if (r === 'granted') {
           const tit = fundo && fundo.querySelector('.convite-t');
-          if (tit) { tit.textContent = 'Você receberá notificações do Clube Centaurus de Formosa'; await digitar(tit); await espera(900); }
+          if (tit) { tit.classList.remove('cv-digitando'); tit.textContent = 'Você ativou as notificações do Clube Centaurus de Formosa'; const p = fundo.querySelector('.convite-p'); if (p) p.textContent = ''; await espera(1600); }
           if (fundo) await poeira(fundo.querySelector('.convite'));
         }
         fechar();
