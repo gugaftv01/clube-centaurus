@@ -3063,17 +3063,24 @@ footer .links a.rod-avaliar+.rod-redes{flex-basis:100%}
 /* v156: calendário de volta, lista de todos embaixo */
 #pt-aniv .aniv-todos{margin-top:18px;display:flex;flex-direction:column;gap:10px;list-style:none}
 #pt-aniv .aniv-vazio{margin:18px 0 0;text-align:center;color:#fff;font-weight:700}
-/* v158: convite de baixar o app e de ativar notificações */
-.convite{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;max-width:460px;margin:0 auto;display:flex;gap:12px;align-items:flex-start;padding:16px 16px 14px;border-radius:18px;background:#fff;color:#0A1A45;box-shadow:0 14px 38px rgba(6,15,43,.38);border-top:4px solid var(--vermelho);opacity:0;transform:translateY(24px);transition:opacity .25s,transform .25s}
-.convite.ver{opacity:1;transform:none}
-.convite img{flex:none;border-radius:50%;background:#fff}
-.convite-txt{flex:1;min-width:0}
-.convite-txt p{margin:0 0 10px;font:500 14.5px/1.4 system-ui,sans-serif;color:#3F4B6E}
-.convite-txt .convite-t{margin:2px 0 4px;font:800 17px/1.2 system-ui,sans-serif;color:#0A1A45;padding-right:22px}
-.convite-bts{display:flex;gap:8px;flex-wrap:wrap}
-.convite-bts button{min-height:44px;padding:10px 18px;border-radius:30px;border:none;font:800 15px system-ui,sans-serif;cursor:pointer}
+/* v159: convite no meio da tela, sem X; treme e as letras mexem ao tocar */
+.convite-fundo{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(6,15,43,.62);opacity:0;transition:opacity .25s}
+.convite-fundo.ver{opacity:1}
+html.convite-aberto,html.convite-aberto body{overflow:hidden}
+.convite{position:relative;width:100%;max-width:380px;padding:26px 22px 20px;border-radius:22px;background:#fff;color:#0A1A45;text-align:center;box-shadow:0 18px 48px rgba(0,0,0,.45);border-top:5px solid var(--vermelho);transform:scale(.92);transition:transform .25s}
+.convite-fundo.ver .convite{transform:none}
+.convite img{display:block;margin:0 auto 12px;border-radius:50%;background:#fff;box-shadow:0 4px 14px rgba(6,15,43,.22)}
+.convite-t{margin:0 0 8px;font:800 21px/1.2 system-ui,sans-serif;color:#0A1A45}
+.cv-pal{display:inline-block;white-space:nowrap}
+.cv-l{display:inline-block}
+.convite-p{margin:0 0 18px;font:500 15px/1.45 system-ui,sans-serif;color:#3F4B6E}
+.convite-bts{display:flex;flex-direction:column;gap:10px}
+.convite-bts button{min-height:48px;padding:12px 18px;border-radius:30px;border:none;font:800 16px system-ui,sans-serif;cursor:pointer}
 .convite-sim{background:var(--amarelo);color:#0A1A45}
 .convite-nao{background:#EEF1F8;color:#3F4B6E}
-.convite-x{position:absolute;top:6px;right:8px;width:36px;height:36px;border:none;background:none;font-size:24px;line-height:1;color:#7A849E;cursor:pointer}
 .convite button:focus-visible{outline:3px solid var(--azul-escuro);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){.convite{transition:none}}
+.convite.treme{animation:cv-treme .45s ease-in-out}
+.convite.treme .cv-l{animation:cv-letra .15s ease-in-out 3;animation-delay:calc(var(--k) * 12ms)}
+@keyframes cv-treme{0%,100%{transform:none}15%{transform:translateX(-10px) rotate(-2deg)}30%{transform:translateX(9px) rotate(2deg)}45%{transform:translateX(-7px) rotate(-1.5deg)}60%{transform:translateX(6px) rotate(1deg)}75%{transform:translateX(-3px)}90%{transform:translateX(2px)}}
+@keyframes cv-letra{0%,100%{transform:none}33%{transform:translateY(-3px) rotate(-8deg)}66%{transform:translateY(2px) rotate(8deg)}}
+@media (prefers-reduced-motion:reduce){.convite-fundo,.convite{transition:none}.convite.treme,.convite.treme .cv-l{animation:none}}

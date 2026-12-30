@@ -1828,47 +1828,58 @@
   });
 })();
 
-// v158: primeiro acesso, um passo de cada vez: 1) convite pra baixar o app; 2) já com o app aberto, convite pra ativar as notificações. Cada escolha fica guardada.
+// v159: primeiro acesso, um passo de cada vez, no meio da tela: 1) convite pra baixar o app; 2) já com o app aberto, convite pra ativar as notificações. Sem X, com "Agora não". Ao tocar, o cartão treme e as letras mexem. Cada escolha fica guardada.
 (() => {
   const guarda = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
   const instalado = (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches)) || navigator.standalone === true;
   const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const celular = ios || /Android/i.test(navigator.userAgent);
-  let card = null;
-  const fechar = (chave, valor) => { if (chave) guarda(chave, valor || 'fechou'); if (card) { card.classList.remove('ver'); const c = card; card = null; setTimeout(() => c.remove(), 300); } };
-  const mostrar = (titulo, texto, botoes, chave) => {
-    if (card) return;
-    card = document.createElement('div');
-    card.className = 'convite';
-    card.setAttribute('role', 'dialog'); card.setAttribute('aria-labelledby', 'convite-t');
-    card.innerHTML = `<button type="button" class="convite-x" aria-label="Fechar">×</button>
-      <img src="favicon-96.webp" alt="" width="52" height="52" decoding="async">
-      <div class="convite-txt"><p class="convite-t" id="convite-t">${titulo}</p><p>${texto}</p>
+  const calmo = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let fundo = null;
+  const letras = t => t.split(/(\s+)/).map(p => /\s/.test(p) ? p : `<span class="cv-pal">${[...p].map((c, k) => `<span class="cv-l" style="--k:${k % 6}">${c}</span>`).join('')}</span>`).join('');
+  const tremer = () => new Promise(res => {
+    if (!fundo || calmo) return res();
+    const c = fundo.querySelector('.convite');
+    c.classList.remove('treme'); void c.offsetWidth; c.classList.add('treme');
+    setTimeout(res, 480);
+  });
+  const fechar = (chave, valor) => { if (chave) guarda(chave, valor || 'fechou'); if (fundo) { fundo.classList.remove('ver'); const f = fundo; fundo = null; document.documentElement.classList.remove('convite-aberto'); setTimeout(() => f.remove(), 300); } };
+  const mostrar = (titulo, texto, botoes) => {
+    if (fundo || document.getElementById('aviso')?.classList.contains('ativo')) return;
+    fundo = document.createElement('div');
+    fundo.className = 'convite-fundo';
+    fundo.innerHTML = `<div class="convite" role="dialog" aria-modal="true" aria-labelledby="convite-t">
+      <img src="favicon-192.webp" alt="" width="84" height="84" decoding="async">
+      <p class="convite-t" id="convite-t" aria-label="${titulo}"><span aria-hidden="true">${letras(titulo)}</span></p>
+      <p class="convite-p">${texto}</p>
       <div class="convite-bts">${botoes.map((b, i) => `<button type="button" data-i="${i}" class="${i === 0 ? 'convite-sim' : 'convite-nao'}">${b.rot}</button>`).join('')}</div></div>`;
-    card.querySelector('.convite-x').addEventListener('click', () => fechar(chave));
-    card.querySelectorAll('[data-i]').forEach(el => el.addEventListener('click', () => botoes[+el.dataset.i].faz()));
-    document.body.appendChild(card);
-    requestAnimationFrame(() => requestAnimationFrame(() => card && card.classList.add('ver')));
+    fundo.addEventListener('click', e => { if (e.target === fundo) tremer(); });
+    fundo.querySelectorAll('[data-i]').forEach(el => el.addEventListener('click', async () => {
+      if (el.disabled) return; fundo.querySelectorAll('[data-i]').forEach(b => b.disabled = true);
+      await tremer(); botoes[+el.dataset.i].faz();
+    }));
+    document.body.appendChild(fundo);
+    document.documentElement.classList.add('convite-aberto');
+    requestAnimationFrame(() => requestAnimationFrame(() => { if (fundo) { fundo.classList.add('ver'); fundo.querySelector('.convite-sim').focus({ preventScroll: true }); } }));
   };
   const depois = fn => setTimeout(fn, 3500);
 
   if (!instalado) {
-    // passo 1: baixar o app
-    if (guarda('cc-baixar')) return;
+    // passo 1: baixar o app (só no celular)
+    if (guarda('cc-baixar') || !celular) return;
     if (ios) {
       depois(() => mostrar('Baixe o app do Clube Centaurus',
         'No Safari, toque em <b>Compartilhar</b> (o quadrado com a setinha pra cima) e depois em <b>Adicionar à Tela de Início</b>.',
-        [{ rot: 'Entendi', faz: () => fechar('cc-baixar', 'ios') }], 'cc-baixar'));
+        [{ rot: 'Entendi', faz: () => fechar('cc-baixar', 'ios') }, { rot: 'Agora não', faz: () => fechar('cc-baixar') }]));
       return;
     }
     let pedido = null;
     addEventListener('beforeinstallprompt', e => {
-      if (!celular) return;
       e.preventDefault(); pedido = e;
       if (guarda('cc-baixar')) return;
       depois(() => mostrar('Baixe o app do Clube Centaurus', 'Fica na tela do celular, abre mais rápido e funciona até sem internet.',
         [{ rot: 'Baixar', faz: async () => { const p = pedido; fechar(); if (!p) return; p.prompt(); try { const r = await p.userChoice; guarda('cc-baixar', r && r.outcome === 'accepted' ? 'baixou' : 'fechou'); } catch (err) { guarda('cc-baixar', 'fechou'); } } },
-         { rot: 'Agora não', faz: () => fechar('cc-baixar') }], 'cc-baixar'));
+         { rot: 'Agora não', faz: () => fechar('cc-baixar') }]));
     });
     addEventListener('appinstalled', () => { guarda('cc-baixar', 'baixou'); fechar(); });
     return;
@@ -1886,5 +1897,5 @@
           try { const reg = await navigator.serviceWorker.ready; reg.showNotification('Notificações ativadas', { body: 'Você vai receber os avisos do Clube Centaurus.', icon: 'favicon-192.png', badge: 'favicon-96.png', tag: 'cc-boas-vindas' }); } catch (e) {}
         }
       } },
-     { rot: 'Agora não', faz: () => fechar('cc-notif') }], 'cc-notif'));
+     { rot: 'Agora não', faz: () => fechar('cc-notif') }]));
 })();
