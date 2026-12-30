@@ -3125,3 +3125,9 @@ html.convite-aberto,html.convite-aberto body{overflow:hidden}
 .convite-bts button:disabled{cursor:default;opacity:1}
 .convite-bts .convite-sim:disabled{filter:saturate(.9) brightness(.96)}
 .convite-bts button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+/* v171: botão "Abrir no Google Chrome" */
+.cv-alt{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:0 0 12px;padding:10px 14px;border:2px solid #DCE3F2;border-radius:30px;background:#fff;color:#1B2A57;font:800 15px system-ui,sans-serif;cursor:pointer;opacity:0;transform:translateX(-40px);transition:opacity .45s ease,transform .5s cubic-bezier(.2,.8,.2,1);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.cv-alt.entra{opacity:1;transform:none}
+.cv-alt svg{width:20px;height:20px}
+.cv-video+.cv-alt{margin-top:-4px}
+@media (prefers-reduced-motion:reduce){.cv-alt{transition:none;opacity:1;transform:none}}

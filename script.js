@@ -1839,6 +1839,22 @@
   const android = /Android/i.test(ua);
   const calmo = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const K_BAIXAR = 'cc-baixar-2', K_NOTIF = 'cc-notif-2';
+  // v171: opção de abrir o site no Google Chrome (só aparece quando não está no Chrome)
+  const noChrome = /CriOS/.test(ua) || (!ios && /Chrome\/\d/.test(ua) && !/EdgA|Edg\/|OPR|SamsungBrowser|Firefox|FxiOS|YaBrowser|UCBrowser|Instagram|FBAN|FBAV|FB_IAB|; wv\)/.test(ua) && !navigator.brave);
+  const CHROME_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12 3.34 7A10 10 0 0 1 20.66 7z" fill="#EA4335"/><path d="M12 12 20.66 7A10 10 0 0 1 12 22z" fill="#FBBC04"/><path d="M12 12 12 22A10 10 0 0 1 3.34 7z" fill="#34A853"/><circle cx="12" cy="12" r="4.6" fill="#fff"/><circle cx="12" cy="12" r="3.6" fill="#4285F4"/></svg>';
+  const botaoChrome = () => noChrome ? '' : `<button type="button" class="cv-alt cv-chrome">${CHROME_SVG}Abrir no Google Chrome</button>`;
+  const abrirChrome = () => {
+    const resto = location.host + location.pathname;
+    if (ios) {
+      const loja = 'https://apps.apple.com/app/google-chrome/id535886823';
+      let saiu = false; const viu = () => { if (document.hidden) saiu = true; };
+      document.addEventListener('visibilitychange', viu);
+      setTimeout(() => { document.removeEventListener('visibilitychange', viu); if (!saiu && !document.hidden) location.href = loja; }, 1800);
+      location.href = 'googlechromes://' + resto;
+    } else {
+      location.href = 'intent://' + resto + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent('https://play.google.com/store/apps/details?id=com.android.chrome') + ';end';
+    }
+  };
   let fundo = null;
   // v166: tudo se digita letra por letra ao abrir, como máquina de escrever; os passos entram da esquerda e o ícone pisca
   const espera = ms => new Promise(r => setTimeout(r, ms));
@@ -1872,10 +1888,10 @@
     const nTit = esvaziar(tit);
     const nPassos = passos.map(p => esvaziar(p.querySelector('.cv-txt')));
     const nTxt = passos.length ? null : esvaziar(txt);
-    if (calmo) { [nTit, nTxt, ...nPassos].forEach(ns => ns && ns.forEach(([no, o]) => { no.nodeValue = o; })); passos.forEach(p => p.classList.add('entra', 'pisca')); cv.querySelector('.cv-video')?.classList.add('entra'); return; }
+    if (calmo) { [nTit, nTxt, ...nPassos].forEach(ns => ns && ns.forEach(([no, o]) => { no.nodeValue = o; })); passos.forEach(p => p.classList.add('entra', 'pisca')); cv.querySelectorAll('.cv-video, .cv-alt').forEach(b => b.classList.add('entra')); return; }
     await espera(250);
     await digitar(tit, nTit);
-    if (nTxt) { await espera(150); await digitar(txt, nTxt); return; }
+    if (nTxt) { await espera(150); await digitar(txt, nTxt); fundo && fundo.querySelectorAll('.cv-video, .cv-alt').forEach(b => b.classList.add('entra')); return; }
     for (let k = 0; k < passos.length; k++) {
       if (!fundo) return;
       await espera(200);
@@ -1884,7 +1900,7 @@
       await digitar(passos[k].querySelector('.cv-txt'), nPassos[k]);
       passos[k].classList.add('pisca');
     }
-    const bv = fundo && fundo.querySelector('.cv-video'); if (bv) bv.classList.add('entra');
+    fundo && fundo.querySelectorAll('.cv-video, .cv-alt').forEach(b => b.classList.add('entra'));
   };
   // v168: "Entendi" desfaz o cartão como poeira, da esquerda pra direita
   const poeira = el => new Promise(res => {
@@ -1943,6 +1959,7 @@
       <p class="convite-p">${texto}</p>${extra || ''}
       <div class="convite-bts">${botoes.map((b, i) => `<button type="button" data-i="${i}" class="${i === 0 ? 'convite-sim' : 'convite-nao'}">${b.rot}</button>`).join('')}</div></div>`;
     const bv = fundo.querySelector('.cv-video'); if (bv) aoTocar(bv, abrirVideo);
+    const bc = fundo.querySelector('.cv-chrome'); if (bc) aoTocar(bc, abrirChrome);
     let ocupado = false;
     fundo.querySelectorAll('[data-i]').forEach(el => aoTocar(el, () => {
       if (ocupado) return;
@@ -1967,7 +1984,7 @@
         + `<span class="cv-passo"><span class="cv-num">Passo 2</span><span class="cv-txt">Toque em <b>Ver mais</b> ou role a lista</span><svg class="cv-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10.5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`
         + `<span class="cv-passo"><span class="cv-num">Passo 3</span><span class="cv-txt">Toque em <b>Adicionar à Tela de Início</b></span><svg class="cv-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v8M8 12h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>`,
         [{ rot: 'Entendi', faz: () => desfazer(K_BAIXAR, 'ios') }],
-        `<button type="button" class="cv-video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>Ver o vídeo de como fazer</button>`));
+        `<button type="button" class="cv-video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>Ver o vídeo de como fazer</button>` + botaoChrome()));
       return;
     }
     // Android: usa o botão de instalar do Chrome; se ele não vier (app já instalado antes, outro navegador), mostra o caminho pelo menu
@@ -1978,7 +1995,7 @@
     addEventListener('appinstalled', () => { guarda(K_BAIXAR, 'baixou'); fechar(); });
     setTimeout(() => { if (mostrou || pedido || guarda(K_BAIXAR)) return; mostrou = true;
       mostrar('Baixe o app do Clube Centaurus', 'Toque nos <b>três pontinhos</b> do navegador e depois em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.',
-        [{ rot: 'Entendi', faz: () => desfazer(K_BAIXAR, 'menu') }]); }, 4500);
+        [{ rot: 'Entendi', faz: () => desfazer(K_BAIXAR, 'menu') }], botaoChrome()); }, 4500);
     return;
   }
 
