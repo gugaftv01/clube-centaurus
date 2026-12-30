@@ -3121,3 +3121,7 @@ html.convite-aberto,html.convite-aberto body{overflow:hidden}
 .cv-vcaixa video{display:block;max-height:calc(100vh - 110px);max-height:calc(100dvh - 110px);max-width:100%;border-radius:22px;background:#000;box-shadow:0 12px 40px rgba(0,0,0,.45)}
 .cv-vfechar{min-height:46px;padding:10px 26px;border:none;border-radius:30px;background:#fff;color:#1B2A57;font:800 15px system-ui,sans-serif;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.cv-video{transition:none;opacity:1;transform:none}.cv-vfundo{transition:none}}
+/* v169: botão tocado fica parado (não dá pra tocar de novo) */
+.convite-bts button:disabled{cursor:default;opacity:1}
+.convite-bts .convite-sim:disabled{filter:saturate(.9) brightness(.96)}
+.convite-bts button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}

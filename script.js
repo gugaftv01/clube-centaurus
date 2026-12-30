@@ -1842,7 +1842,7 @@
   let fundo = null;
   // v166: tudo se digita letra por letra ao abrir, como máquina de escrever; os passos entram da esquerda e o ícone pisca
   const espera = ms => new Promise(r => setTimeout(r, ms));
-  const POR_LETRA = 55;
+  const POR_LETRA = 28;
   const esvaziar = el => {
     const nos = []; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n;
     while ((n = w.nextNode())) if (n.nodeValue.trim()) nos.push([n, n.nodeValue]);
@@ -1914,13 +1914,21 @@
   const abrirVideo = () => {
     if (document.querySelector('.cv-vfundo')) return;
     const v = document.createElement('div'); v.className = 'cv-vfundo';
-    v.innerHTML = `<div class="cv-vcaixa"><video src="como-baixar-iphone.mp4?v=1" playsinline muted autoplay loop controls preload="auto" aria-label="Vídeo mostrando como baixar o app do clube no iPhone"></video><button type="button" class="cv-vfechar">Fechar o vídeo</button></div>`;
+    v.innerHTML = `<div class="cv-vcaixa"><video src="como-baixar-iphone.mp4?v=2" playsinline muted autoplay loop controls preload="auto" aria-label="Vídeo mostrando como baixar o app do clube no iPhone"></video><button type="button" class="cv-vfechar">Fechar o vídeo</button></div>`;
     const sair = () => { v.classList.remove('ver'); setTimeout(() => v.remove(), 250); };
     v.querySelector('.cv-vfechar').addEventListener('click', sair);
     v.addEventListener('click', e => { if (e.target === v) sair(); });
     document.body.appendChild(v);
     requestAnimationFrame(() => requestAnimationFrame(() => v.classList.add('ver')));
     const vid = v.querySelector('video'); try { const p = vid.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+  };
+  // v169: o iPhone não manda o "click" no primeiro toque enquanto o texto está se digitando (acha que é um "passar o dedo").
+  // Por isso o botão responde no fim do toque (pointerup), e o click fica só de reserva, sem contar duas vezes.
+  const aoTocar = (el, fn) => {
+    let ult = 0, x0 = 0, y0 = 0;
+    el.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; });
+    el.addEventListener('pointerup', e => { if (e.pointerType === 'mouse' || Math.hypot(e.clientX - x0, e.clientY - y0) > 14) return; ult = Date.now(); fn(e); });
+    el.addEventListener('click', e => { if (Date.now() - ult < 800) return; fn(e); });
   };
   const fechar = (chave, valor) => { if (chave) guarda(chave, valor || 'fechou'); if (fundo) { fundo.classList.remove('ver'); const f = fundo; fundo = null; document.documentElement.classList.remove('convite-aberto'); setTimeout(() => f.remove(), 300); } };
   const portalAberto = () => document.getElementById('aviso')?.classList.contains('ativo');
@@ -1934,14 +1942,15 @@
       <p class="convite-t" id="convite-t">${titulo}</p>
       <p class="convite-p">${texto}</p>${extra || ''}
       <div class="convite-bts">${botoes.map((b, i) => `<button type="button" data-i="${i}" class="${i === 0 ? 'convite-sim' : 'convite-nao'}">${b.rot}</button>`).join('')}</div></div>`;
-    const bv = fundo.querySelector('.cv-video'); if (bv) bv.addEventListener('click', abrirVideo);
+    const bv = fundo.querySelector('.cv-video'); if (bv) aoTocar(bv, abrirVideo);
     let ocupado = false;
-    fundo.querySelectorAll('[data-i]').forEach(el => el.addEventListener('click', async () => {
+    fundo.querySelectorAll('[data-i]').forEach(el => aoTocar(el, () => {
       if (ocupado) return;
       const b = botoes[+el.dataset.i];
       if (el.classList.contains('convite-nao') && !el.classList.contains('armado')) { el.classList.add('armado'); return; }
       ocupado = true;
-      b.faz(); // Baixar, Entendi e Ativar funcionam no primeiro toque, na hora
+      fundo.querySelectorAll('[data-i]').forEach(x => { x.disabled = true; x.setAttribute('aria-disabled', 'true'); });
+      b.faz(); // Baixar, Entendi e Ativar funcionam no primeiro toque, na hora, e não deixam tocar de novo
     }));
     document.body.appendChild(fundo);
     document.documentElement.classList.add('convite-aberto');
@@ -1952,25 +1961,24 @@
   if (!instalado) {
     // passo 1: baixar o app (só no celular)
     if ((guarda(K_BAIXAR) && !teste) || !(ios || android)) return;
-    const agoraNao = { rot: 'Agora não', faz: () => fechar(K_BAIXAR) };
     if (ios) {
       depois(() => mostrar('Baixe o app do Clube Centaurus',
         `<span class="cv-passo"><span class="cv-num">Passo 1</span><span class="cv-txt">Toque em <b>Compartilhar</b></span><svg class="cv-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 10H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>`
         + `<span class="cv-passo"><span class="cv-num">Passo 2</span><span class="cv-txt">Toque em <b>Ver mais</b> ou role a lista</span><svg class="cv-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10.5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`
         + `<span class="cv-passo"><span class="cv-num">Passo 3</span><span class="cv-txt">Toque em <b>Adicionar à Tela de Início</b></span><svg class="cv-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v8M8 12h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>`,
-        [{ rot: 'Entendi', faz: () => desfazer(K_BAIXAR, 'ios') }, agoraNao],
+        [{ rot: 'Entendi', faz: () => desfazer(K_BAIXAR, 'ios') }],
         `<button type="button" class="cv-video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>Ver o vídeo de como fazer</button>`));
       return;
     }
     // Android: usa o botão de instalar do Chrome; se ele não vier (app já instalado antes, outro navegador), mostra o caminho pelo menu
     let pedido = null, mostrou = false;
     const comBotao = () => { mostrou = true; mostrar('Baixe o app do Clube Centaurus', 'Fica na tela do celular, abre mais rápido e funciona até sem internet.',
-      [{ rot: 'Baixar', faz: async () => { const p = pedido; fechar(); if (!p) return; p.prompt(); try { const r = await p.userChoice; guarda(K_BAIXAR, r && r.outcome === 'accepted' ? 'baixou' : 'fechou'); } catch (err) { guarda(K_BAIXAR, 'fechou'); } } }, agoraNao]); };
+      [{ rot: 'Baixar', faz: async () => { const p = pedido; fechar(); if (!p) return; p.prompt(); try { const r = await p.userChoice; guarda(K_BAIXAR, r && r.outcome === 'accepted' ? 'baixou' : 'fechou'); } catch (err) { guarda(K_BAIXAR, 'fechou'); } } }]); };
     addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedido = e; if (!mostrou && !fundo && !guarda(K_BAIXAR)) comBotao(); });
     addEventListener('appinstalled', () => { guarda(K_BAIXAR, 'baixou'); fechar(); });
     setTimeout(() => { if (mostrou || pedido || guarda(K_BAIXAR)) return; mostrou = true;
       mostrar('Baixe o app do Clube Centaurus', 'Toque nos <b>três pontinhos</b> do navegador e depois em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.',
-        [{ rot: 'Entendi', faz: () => desfazer(K_BAIXAR, 'menu') }, agoraNao]); }, 4500);
+        [{ rot: 'Entendi', faz: () => desfazer(K_BAIXAR, 'menu') }]); }, 4500);
     return;
   }
 
