@@ -1827,3 +1827,64 @@
     } finally { b.disabled = false; b.classList.remove('gerando'); }
   });
 })();
+
+// v158: primeiro acesso, um passo de cada vez: 1) convite pra baixar o app; 2) já com o app aberto, convite pra ativar as notificações. Cada escolha fica guardada.
+(() => {
+  const guarda = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
+  const instalado = (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches)) || navigator.standalone === true;
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const celular = ios || /Android/i.test(navigator.userAgent);
+  let card = null;
+  const fechar = (chave, valor) => { if (chave) guarda(chave, valor || 'fechou'); if (card) { card.classList.remove('ver'); const c = card; card = null; setTimeout(() => c.remove(), 300); } };
+  const mostrar = (titulo, texto, botoes, chave) => {
+    if (card) return;
+    card = document.createElement('div');
+    card.className = 'convite';
+    card.setAttribute('role', 'dialog'); card.setAttribute('aria-labelledby', 'convite-t');
+    card.innerHTML = `<button type="button" class="convite-x" aria-label="Fechar">×</button>
+      <img src="favicon-96.webp" alt="" width="52" height="52" decoding="async">
+      <div class="convite-txt"><p class="convite-t" id="convite-t">${titulo}</p><p>${texto}</p>
+      <div class="convite-bts">${botoes.map((b, i) => `<button type="button" data-i="${i}" class="${i === 0 ? 'convite-sim' : 'convite-nao'}">${b.rot}</button>`).join('')}</div></div>`;
+    card.querySelector('.convite-x').addEventListener('click', () => fechar(chave));
+    card.querySelectorAll('[data-i]').forEach(el => el.addEventListener('click', () => botoes[+el.dataset.i].faz()));
+    document.body.appendChild(card);
+    requestAnimationFrame(() => requestAnimationFrame(() => card && card.classList.add('ver')));
+  };
+  const depois = fn => setTimeout(fn, 3500);
+
+  if (!instalado) {
+    // passo 1: baixar o app
+    if (guarda('cc-baixar')) return;
+    if (ios) {
+      depois(() => mostrar('Baixe o app do Clube Centaurus',
+        'No Safari, toque em <b>Compartilhar</b> (o quadrado com a setinha pra cima) e depois em <b>Adicionar à Tela de Início</b>.',
+        [{ rot: 'Entendi', faz: () => fechar('cc-baixar', 'ios') }], 'cc-baixar'));
+      return;
+    }
+    let pedido = null;
+    addEventListener('beforeinstallprompt', e => {
+      if (!celular) return;
+      e.preventDefault(); pedido = e;
+      if (guarda('cc-baixar')) return;
+      depois(() => mostrar('Baixe o app do Clube Centaurus', 'Fica na tela do celular, abre mais rápido e funciona até sem internet.',
+        [{ rot: 'Baixar', faz: async () => { const p = pedido; fechar(); if (!p) return; p.prompt(); try { const r = await p.userChoice; guarda('cc-baixar', r && r.outcome === 'accepted' ? 'baixou' : 'fechou'); } catch (err) { guarda('cc-baixar', 'fechou'); } } },
+         { rot: 'Agora não', faz: () => fechar('cc-baixar') }], 'cc-baixar'));
+    });
+    addEventListener('appinstalled', () => { guarda('cc-baixar', 'baixou'); fechar(); });
+    return;
+  }
+
+  // passo 2: com o app aberto, ativar as notificações
+  if (!('Notification' in window) || Notification.permission !== 'default' || guarda('cc-notif')) return;
+  depois(() => mostrar('Ativar as notificações?', 'Assim você fica sabendo das reuniões e dos avisos do clube.',
+    [{ rot: 'Ativar', faz: async () => {
+        fechar();
+        let r = 'default';
+        try { r = await Notification.requestPermission(); } catch (e) {}
+        guarda('cc-notif', r);
+        if (r === 'granted' && navigator.serviceWorker) {
+          try { const reg = await navigator.serviceWorker.ready; reg.showNotification('Notificações ativadas', { body: 'Você vai receber os avisos do Clube Centaurus.', icon: 'favicon-192.png', badge: 'favicon-96.png', tag: 'cc-boas-vindas' }); } catch (e) {}
+        }
+      } },
+     { rot: 'Agora não', faz: () => fechar('cc-notif') }], 'cc-notif'));
+})();

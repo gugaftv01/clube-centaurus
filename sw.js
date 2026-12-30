@@ -1,6 +1,6 @@
 // Clube Centaurus: guarda o site no aparelho para abrir rápido, até com internet fraca.
 // Troque o número da versão quando quiser forçar todo mundo a baixar tudo de novo.
-const VERSAO = 'centaurus-v157';
+const VERSAO = 'centaurus-v158';
 const BASE = ['./', 'index.html', 'style.css', 'script.js', 'escudo-novo-480.webp', 'icon-192.png', 'manifest.webmanifest', 'som-entrada.mp3', 'som-toque-portal.mp3'];
 
 self.addEventListener('install', e => {
@@ -46,4 +46,10 @@ self.addEventListener('fetch', e => {
 
   // Fotos, ícones e fontes: usa o guardado e só baixa se ainda não tiver
   e.respondWith(caches.match(req).then(r => r || fetch(req).then(res => guardar(req, res))));
+});
+
+// v158: tocar numa notificação abre o site do clube
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => { for (const c of l) { if ('focus' in c) return c.focus(); } return clients.openWindow('./'); }));
 });
