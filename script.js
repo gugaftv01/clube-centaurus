@@ -1949,9 +1949,13 @@
   if (!('Notification' in window) || Notification.permission !== 'default' || guarda(K_NOTIF)) return;
   depois(() => mostrar('Ativar as notificações?', 'Assim você fica sabendo das reuniões e dos avisos do clube.',
     [{ rot: 'Ativar', faz: async () => {
+        // pede a permissão na hora do toque (o iPhone exige) e, enquanto isso, o título se reescreve com a confirmação
+        let pedido; try { pedido = Notification.requestPermission(); } catch (e) { pedido = Promise.resolve('default'); }
+        const tit = fundo && fundo.querySelector('.convite-t');
+        if (tit) { tit.classList.remove('linhas', 'linhas-on'); tit.textContent = 'Você receberá notificações do Clube Centaurus de Formosa'; await letras(tit, 2400); await new Promise(r => setTimeout(r, 900)); }
         fechar();
         let r = 'default';
-        try { r = await Notification.requestPermission(); } catch (e) {}
+        try { r = await pedido; } catch (e) {}
         guarda(K_NOTIF, r);
         if (r === 'granted' && navigator.serviceWorker) {
           try { const reg = await navigator.serviceWorker.ready; reg.showNotification('Notificações ativadas', { body: 'Você vai receber os avisos do Clube Centaurus.', icon: 'favicon-192.png', badge: 'favicon-96.png', tag: 'cc-boas-vindas' }); } catch (e) {}
