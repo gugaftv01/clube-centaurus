@@ -3097,3 +3097,14 @@ html.convite-aberto,html.convite-aberto body{overflow:hidden}
 .cv-num{flex:none;padding:4px 10px;border-radius:20px;background:var(--azul-escuro,#16307F);color:#fff;font:800 12.5px system-ui,sans-serif;white-space:nowrap}
 .cv-txt{flex:1;font:500 14.5px/1.35 system-ui,sans-serif;color:#0A1A45}
 .cv-ico{flex:none;width:26px;height:26px;color:#1A73E8}
+/* v166: máquina de escrever, passos entram da esquerda, ícone pisca */
+.convite-t,.convite-p{min-height:1.2em}
+.cv-digitando::after{content:'';display:inline-block;width:2px;height:1em;margin-left:2px;vertical-align:-2px;background:currentColor;animation:cv-cursor .7s steps(1) infinite}
+@keyframes cv-cursor{50%{opacity:0}}
+.convite-p .cv-passo{opacity:0;transform:translateX(-40px);transition:opacity .45s ease,transform .5s cubic-bezier(.2,.8,.2,1)}
+.convite-p .cv-passo.entra{opacity:1;transform:none}
+.cv-passo .cv-ico{opacity:0}
+.cv-passo.pisca .cv-ico{animation:cv-pisca 1.6s ease-in-out infinite}
+@keyframes cv-pisca{0%,100%{opacity:1}50%{opacity:.12}}
+.cv-passo .cv-txt{min-height:1.35em}
+@media (prefers-reduced-motion:reduce){.convite-p .cv-passo{opacity:1;transform:none;transition:none}.cv-passo .cv-ico{opacity:1;animation:none!important}.cv-digitando::after{display:none}}

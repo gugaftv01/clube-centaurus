@@ -1829,7 +1829,7 @@
 })();
 
 // v160: primeiro acesso, um passo de cada vez, no meio da tela: 1) convite pra baixar o app; 2) já com o app aberto, convite pra ativar as notificações.
-// Sem X. "Agora não" fica vermelho no 1º toque e só fecha no 2º. Ao abrir e a cada toque, as palavras se escrevem como na Nossa história. Cada escolha fica guardada.
+// Sem X. "Agora não" fica vermelho no 1º toque e só fecha no 2º. Ao abrir, tudo se digita letra por letra. Cada escolha fica guardada.
 (() => {
   const guarda = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
   const instalado = (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches)) || navigator.standalone === true;
@@ -1840,60 +1840,50 @@
   const calmo = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const K_BAIXAR = 'cc-baixar-2', K_NOTIF = 'cc-notif-2';
   let fundo = null;
-  // v162: as palavras se escrevem igual à Nossa história (linha por linha, uma linha da esquerda e a outra da direita), sem tremer
-  const prepPal = el => {
-    if (el.querySelector('.pal')) return;
-    const andar = n => [...n.childNodes].forEach(c => {
-      if (c.nodeType === 3) {
-        const frag = document.createDocumentFragment();
-        c.textContent.split(/(\s+)/).forEach(t => { if (!t) return; if (/^\s+$/.test(t)) frag.appendChild(document.createTextNode(t)); else { const sp = document.createElement('span'); sp.className = 'pal'; sp.textContent = t; frag.appendChild(sp); } });
-        c.replaceWith(frag);
-      } else if (c.nodeType === 1) andar(c);
-    });
-    andar(el);
-  };
-  const escrever = () => new Promise(res => {
-    if (!fundo || calmo) return res();
-    const c = fundo.querySelector('.convite');
-    const blocos = [...c.querySelectorAll('.convite-t, .convite-p, .convite-bts button')];
-    const POR_LINHA = 600; let li = 0;
-    blocos.forEach(el => {
-      prepPal(el);
-      el.classList.add('linhas', 'sem-trans'); el.classList.remove('linhas-on'); void el.offsetWidth; el.classList.remove('sem-trans');
-      const linhas = []; let topo = null;
-      [...el.querySelectorAll('.pal')].forEach(p => { const t = p.offsetTop; if (topo === null || Math.abs(t - topo) > 4) { linhas.push([]); topo = t; } linhas[linhas.length - 1].push(p); });
-      linhas.forEach(ps => { const dir = li % 2 === 1; ps.forEach((p, n) => { p.classList.toggle('de-dir', dir); const pos = dir ? ps.length - 1 - n : n; p.style.transitionDelay = (li * POR_LINHA + pos / Math.max(1, ps.length) * POR_LINHA) + 'ms'; }); li++; });
-    });
-    void c.offsetWidth;
-    requestAnimationFrame(() => blocos.forEach(el => el.classList.add('linhas-on')));
-    setTimeout(res, Math.min(900, li * POR_LINHA + 600));
-  });
-  const tremer = escrever;
-  // v164: no 1º toque do "Agora não", os passos se reescrevem letra por letra, devagar (Passo 1, depois Passo 2)
-  const ORIG = new WeakMap();
-  const letras = (el, dur) => new Promise(res => {
-    if (calmo || !el) return res();
+  // v166: tudo se digita letra por letra ao abrir, como máquina de escrever; os passos entram da esquerda e o ícone pisca
+  const espera = ms => new Promise(r => setTimeout(r, ms));
+  const POR_LETRA = 55;
+  const esvaziar = el => {
     const nos = []; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n;
-    while ((n = w.nextNode())) { if (!ORIG.has(n)) ORIG.set(n, n.nodeValue); if (ORIG.get(n).trim()) nos.push([n, ORIG.get(n)]); }
-    const total = nos.reduce((s, [, o]) => s + o.length, 0) || 1, SORTE = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-    const t0 = performance.now(); let ultimo = 0;
-    const passo = agora => {
+    while ((n = w.nextNode())) if (n.nodeValue.trim()) nos.push([n, n.nodeValue]);
+    nos.forEach(([no]) => { no.nodeValue = ''; });
+    return nos;
+  };
+  const digitar = (el, nos) => new Promise(res => {
+    if (!el) return res();
+    nos = nos || esvaziar(el);
+    if (calmo) { nos.forEach(([no, o]) => { no.nodeValue = o; }); return res(); }
+    el.classList.add('cv-digitando');
+    let a = 0, c = 0;
+    const tique = () => {
       if (!fundo) return res();
-      const p = Math.min(1, (agora - t0) / dur), ate = Math.floor(total * p);
-      if (agora - ultimo > 55 || p === 1) {
-        ultimo = agora; let k = 0;
-        nos.forEach(([no, o]) => { no.nodeValue = [...o].map(c => { const i = k++; return i < ate || /\s/.test(c) ? c : SORTE[Math.random() * SORTE.length | 0]; }).join(''); });
-      }
-      if (p < 1) requestAnimationFrame(passo); else { nos.forEach(([no, o]) => { no.nodeValue = o; }); res(); }
+      if (a >= nos.length) { el.classList.remove('cv-digitando'); return res(); }
+      const [no, o] = nos[a]; c++; no.nodeValue = o.slice(0, c);
+      if (c >= o.length) { a++; c = 0; }
+      setTimeout(tique, POR_LETRA);
     };
-    requestAnimationFrame(passo);
+    tique();
   });
-  const refazerPassos = async () => {
+  const animarAbertura = async () => {
     if (!fundo) return;
-    const c = fundo.querySelector('.convite');
-    const passos = [...c.querySelectorAll('.cv-passo')];
-    if (!passos.length) { await letras(c.querySelector('.convite-p'), 2600); return; }
-    for (const p of passos) await letras(p, 2200);
+    const cv = fundo.querySelector('.convite');
+    const tit = cv.querySelector('.convite-t'), txt = cv.querySelector('.convite-p');
+    const passos = [...cv.querySelectorAll('.cv-passo')];
+    const nTit = esvaziar(tit);
+    const nPassos = passos.map(p => esvaziar(p.querySelector('.cv-txt')));
+    const nTxt = passos.length ? null : esvaziar(txt);
+    if (calmo) { [nTit, nTxt, ...nPassos].forEach(ns => ns && ns.forEach(([no, o]) => { no.nodeValue = o; })); passos.forEach(p => p.classList.add('entra', 'pisca')); return; }
+    await espera(250);
+    await digitar(tit, nTit);
+    if (nTxt) { await espera(150); await digitar(txt, nTxt); return; }
+    for (let k = 0; k < passos.length; k++) {
+      if (!fundo) return;
+      await espera(200);
+      passos[k].classList.add('entra');
+      await espera(450);
+      await digitar(passos[k].querySelector('.cv-txt'), nPassos[k]);
+      passos[k].classList.add('pisca');
+    }
   };
   const fechar = (chave, valor) => { if (chave) guarda(chave, valor || 'fechou'); if (fundo) { fundo.classList.remove('ver'); const f = fundo; fundo = null; document.documentElement.classList.remove('convite-aberto'); setTimeout(() => f.remove(), 300); } };
   const portalAberto = () => document.getElementById('aviso')?.classList.contains('ativo');
@@ -1907,18 +1897,17 @@
       <p class="convite-t" id="convite-t">${titulo}</p>
       <p class="convite-p">${texto}</p>
       <div class="convite-bts">${botoes.map((b, i) => `<button type="button" data-i="${i}" class="${i === 0 ? 'convite-sim' : 'convite-nao'}">${b.rot}</button>`).join('')}</div></div>`;
-    fundo.addEventListener('click', e => { if (e.target === fundo) tremer(); });
     let ocupado = false;
     fundo.querySelectorAll('[data-i]').forEach(el => el.addEventListener('click', async () => {
       if (ocupado) return;
       const b = botoes[+el.dataset.i];
-      if (el.classList.contains('convite-nao') && !el.classList.contains('armado')) { el.classList.add('armado'); refazerPassos(); return; }
+      if (el.classList.contains('convite-nao') && !el.classList.contains('armado')) { el.classList.add('armado'); return; }
       ocupado = true;
       b.faz(); // Baixar, Entendi e Ativar funcionam no primeiro toque, na hora
     }));
     document.body.appendChild(fundo);
     document.documentElement.classList.add('convite-aberto');
-    requestAnimationFrame(() => requestAnimationFrame(() => { if (fundo) { fundo.classList.add('ver'); tremer(); } }));
+    requestAnimationFrame(() => requestAnimationFrame(() => { if (fundo) { fundo.classList.add('ver'); animarAbertura(); } }));
   };
   const depois = fn => setTimeout(fn, 3000);
 
@@ -1952,7 +1941,7 @@
         // pede a permissão na hora do toque (o iPhone exige) e, enquanto isso, o título se reescreve com a confirmação
         let pedido; try { pedido = Notification.requestPermission(); } catch (e) { pedido = Promise.resolve('default'); }
         const tit = fundo && fundo.querySelector('.convite-t');
-        if (tit) { tit.classList.remove('linhas', 'linhas-on'); tit.textContent = 'Você receberá notificações do Clube Centaurus de Formosa'; await letras(tit, 2400); await new Promise(r => setTimeout(r, 900)); }
+        if (tit) { tit.textContent = 'Você receberá notificações do Clube Centaurus de Formosa'; await digitar(tit); await espera(900); }
         fechar();
         let r = 'default';
         try { r = await pedido; } catch (e) {}
