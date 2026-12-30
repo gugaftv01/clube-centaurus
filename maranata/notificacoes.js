@@ -31,10 +31,23 @@ const DATA = /^\d{4}-\d{2}-\d{2}$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const novoId = () => Math.random().toString(36).slice(2, 10);
 
-// confere se este e-mail pode ver a aba; devolve null se não pode
+// confere se este e-mail pode ver a aba.
+// 'ok' = liberado; 'sem-regras' = as regras novas ainda não foram coladas no Firebase (e a pessoa é da liderança);
+// null = não liberado (a aba some)
 export async function podeVer(fs, db) {
-  try { const s = await fs.getDoc(fs.doc(db, 'admin', 'notificadores')); return { emails: (s.exists() && s.data().emails) || [] }; }
-  catch (e) { return null; }
+  try { const s = await fs.getDoc(fs.doc(db, 'admin', 'notificadores')); return { estado: 'ok', emails: (s.exists() && s.data().emails) || [] }; }
+  catch (e) {}
+  // as regras novas deixam qualquer um ler admin/regras-notificacoes; se nem isso dá, elas ainda não foram coladas
+  let coladas = true;
+  try { await fs.getDoc(fs.doc(db, 'admin', 'regras-notificacoes')); } catch (e) { coladas = false; }
+  if (coladas) return null;
+  try { await fs.getDoc(fs.doc(db, 'admin', 'senha')); return { estado: 'sem-regras', emails: [] }; } catch (e) { return null; }
+}
+
+export function avisoSemRegras(caixa) {
+  caixa.innerHTML = `<div class="adm-campo"><span>Falta um passo no Firebase</span>
+    <p style="margin:0">Para esta aba funcionar, cole as regras novas no Firestore (o bloco está no chat com o Claude) e toque em Publicar. Depois, recarregue esta página.</p>
+    <a class="adm-bt" href="https://console.firebase.google.com/project/clube-centaurus/firestore/databases/-default-/rules" target="_blank" rel="noopener" style="justify-self:start">Abrir as regras do Firestore</a></div>`;
 }
 
 export async function montarNotificacoes(caixa, fs, db, user, acesso) {

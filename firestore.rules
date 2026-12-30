@@ -72,6 +72,11 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/admin/notificadores)
         && request.auth.token.email in get(/databases/$(database)/documents/admin/notificadores).data.emails);
     }
+    // só diz que estas regras já foram coladas (o documento nem existe)
+    match /admin/regras-notificacoes {
+      allow read: if true;
+      allow write: if false;
+    }
     match /admin/notificadores {
       allow read: if podeNotificar();
       allow write: if podeNotificar()

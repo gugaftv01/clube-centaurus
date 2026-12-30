@@ -3,7 +3,7 @@
 import { firebaseConfig } from '../firebase-config.js';
 import { montar, SDK } from '../agenda.js';
 import { resumir, confere, liberado, liberar, trancar } from '../senha.js';
-import { podeVer, montarNotificacoes } from './notificacoes.js?v=173';
+import { podeVer, montarNotificacoes, avisoSemRegras } from './notificacoes.js?v=174';
 
 const estado = document.getElementById('estado');
 const area = document.getElementById('area');
@@ -70,13 +70,21 @@ async function iniciar() {
 
 let editoresProntos = false;
 
+const mostrarAviso = t => { const p = document.createElement('p'); p.className = 'adm-dica'; p.style.marginTop = '10px'; p.textContent = t; document.getElementById('estado').appendChild(p); };
+
 // ===== aba Notificações: só para os e-mails liberados =====
 async function prepararNotificacoes(user, fs, db) {
   const aba = document.getElementById('t-notif');
   const acesso = await podeVer(fs, db);
+  const caixa = document.getElementById('notif-area');
   aba.hidden = !acesso;
-  if (!acesso) { if (aba.getAttribute('aria-selected') === 'true') abas[0].click(); return; }
-  await montarNotificacoes(document.getElementById('notif-area'), fs, db, user, acesso);
+  if (!acesso) {
+    if (aba.getAttribute('aria-selected') === 'true') abas[0].click();
+    if (location.hash === '#notificacoes') mostrarAviso('A aba Notificações é só para os e-mails liberados.');
+    return;
+  }
+  if (acesso.estado === 'sem-regras') avisoSemRegras(caixa);
+  else await montarNotificacoes(caixa, fs, db, user, acesso);
   if (location.hash === '#notificacoes') aba.click();
 }
 

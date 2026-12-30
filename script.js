@@ -990,7 +990,7 @@
   const menuPt = document.querySelector('.portal-menu');
   const abaLid = document.createElement('div');
   abaLid.className = 'lid-aba'; abaLid.hidden = true;
-  abaLid.innerHTML = '<button type="button" class="lid-aba-b" aria-expanded="false" aria-haspopup="true">Liderança</button><div class="lid-aba-menu" hidden><button type="button" data-lid="ficar">Continuar na página</button><button type="button" data-lid="sair" class="sair">Sair</button></div>';
+  abaLid.innerHTML = '<button type="button" class="lid-aba-b" aria-expanded="false" aria-haspopup="true">Liderança</button><div class="lid-aba-menu" hidden><button type="button" data-lid="ficar">Continuar na página</button><button type="button" data-lid="notif">Notificações</button><button type="button" data-lid="sair" class="sair">Sair</button></div>';
   if (menuPt) menuPt.prepend(abaLid);
   const lidMenu = abaLid.querySelector('.lid-aba-menu'), lidB = abaLid.querySelector('.lid-aba-b');
   const fecharLid = () => { lidMenu.hidden = true; lidB.setAttribute('aria-expanded', 'false'); };
@@ -999,7 +999,7 @@
     if (abrir) { const r = lidB.getBoundingClientRect(); lidMenu.style.left = Math.max(8, r.left) + 'px'; lidMenu.style.top = (r.bottom + 6) + 'px'; }
     lidMenu.hidden = !abrir; lidB.setAttribute('aria-expanded', String(abrir));
   });
-  lidMenu.addEventListener('click', e => { const b = e.target.closest('[data-lid]'); if (!b) return; fecharLid(); if (b.dataset.lid === 'sair') { if (aoSair) aoSair(); else location.href = 'maranata/'; } else lidB.focus(); });
+  lidMenu.addEventListener('click', e => { const b = e.target.closest('[data-lid]'); if (!b) return; fecharLid(); if (b.dataset.lid === 'sair') { if (aoSair) aoSair(); else location.href = 'maranata/'; } else if (b.dataset.lid === 'notif') location.href = 'maranata/#notificacoes'; else lidB.focus(); });
   document.addEventListener('click', e => { if (!lidMenu.hidden && !abaLid.contains(e.target)) fecharLid(); });
   const aviso2 = document.createElement('div');
   aviso2.className = 'lid-toast'; aviso2.hidden = true; aviso2.setAttribute('role', 'status'); aviso2.setAttribute('aria-live', 'polite');
