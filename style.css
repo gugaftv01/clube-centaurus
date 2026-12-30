@@ -3136,7 +3136,3 @@ html.convite-aberto,html.convite-aberto body{overflow:hidden}
 .portal-menu .lid-notif-b{background:var(--amarelo)!important;border-color:var(--amarelo)!important;color:var(--azul-noite)!important;flex:none;white-space:nowrap}
 .portal-menu .lid-notif-b[hidden]{display:none!important}
 
-/* v176: Passo 1 tocável (abre o menu de compartilhar) */
-.convite-p .cv-passo.cv-toca{cursor:pointer;border:2px solid #2F6FDE;-webkit-tap-highlight-color:transparent}
-.convite-p .cv-passo.cv-toca:active{background:#E3EBFB}
-.convite-p .cv-passo.cv-toca:focus-visible{outline:3px solid #F4C64B;outline-offset:2px}
